@@ -1363,7 +1363,13 @@ function seritYaz(){
   (trash?" · <b>Silinenler görünür</b>":"");}
 
 // klasöre erişim izni yenilenmeli: sessizce tarayıcı verisine DÜŞME, kullanıcıya sor
+function tarayiciKopyasi(){
+ try{const t=localStorage.getItem(KEY)||localStorage.getItem("zimmet-takip-v1");
+  if(!t)return null;const o=JSON.parse(t);
+  return {kalem:Object.values(o.fiz||{}).reduce((a,b)=>a+b.length,0),zim:(o.zim||[]).length,ts:o.ts||""}}
+ catch(e){return null}}
 function izinEkrani(durum){
+ const k=tarayiciKopyasi();
  $("hw").innerHTML=`<div class="hwk">
   <h2 style="margin:0 0 4px">Klasöre erişilemiyor</h2>
   <div class="s">${durum=="izin"
@@ -1372,9 +1378,13 @@ function izinEkrani(durum){
   <div class="sec"><button class="p" data-hw="izin">📁 Klasöre yeniden bağlan</button>
    <div class="s">Tarayıcının izin penceresinde <b>İzin ver</b> deyin.</div></div>
   <div class="sec"><button data-hw="baskaklasor">📂 Başka bir klasör seç</button></div>
-  <div class="sec"><button data-hw="tarayicizorla">🌐 Tarayıcıdaki kopyayla aç</button>
-   <div class="s"><b>Dikkat:</b> tarayıcıdaki kopya klasördekinden eski olabilir; bu kopyayla
-   çalışırsanız klasördeki son değişiklikler burada görünmez.</div></div>
+  <div class="sec"><button data-hw="tarayicizorla">${k?"🌐 Tarayıcıdaki kopyayla aç":"🌐 Boş başla (tarayıcıda kayıt yok)"}</button>
+   <div class="s">${k
+    ?`Tarayıcıda <b>${k.kalem} kalem</b>, <b>${k.zim} zimmet</b> kaydı var${k.ts?" (son kayıt "+esc(k.ts)+")":""}.
+      <b>Dikkat:</b> bu kopya klasördekinden eski olabilir; onunla çalışırsanız klasördeki son
+      değişiklikler burada görünmez.`
+    :`Bu tarayıcıda hiç kayıt yok; <b>boş bir listeyle</b> başlarsınız. Veriniz klasörde duruyorsa
+      önce yukarıdaki seçeneklerden biriyle klasöre bağlanın.`}</div></div>
  </div>`;
  $("hw").hidden=false}
 
@@ -1530,6 +1540,7 @@ async function basla2(){
   try{o=await DEPO.veriOku()}catch(e2){o=null}}
  const ilkAcilis=!o&&DEPO.ad=="tarayici";
  ST=o?gocur(o):fresh();
+ YAZ_HATA="";
  if(DEPO.ad=="klasor")DEPOLAR.klasor.sonTs=ST.ts||"";
  await varTazele();
  // klasöre yazılamadan kapanmış bir değişiklik var mı
