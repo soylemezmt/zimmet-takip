@@ -122,6 +122,44 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 .phmiss{display:inline-flex;align-items:center;justify-content:center;font-size:10px;line-height:1.1;
  text-align:center;color:#9a6b00;background:#fff7e6;border:1px dashed #d9a441;border-radius:6px;padding:2px 4px}
 .phmiss.th{width:44px;height:44px;flex:0 0 44px}
+/* --- ortak klasör kilidi --- */
+.kl-bende{color:var(--zim)}
+.kl-salt{color:var(--yok)}
+#bn button.sm{margin-left:4px;padding:2px 8px;font-size:12px}
+/* --- Yardım / kullanım kılavuzu --- */
+#yw{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:90;display:flex;align-items:center;justify-content:center;padding:10px}
+.ykart{background:var(--bg);border:1px solid var(--bd);border-radius:12px;width:100%;max-width:1100px;height:100%;max-height:900px;
+ display:grid;grid-template-columns:238px minmax(0,1fr);overflow:hidden}
+@media(max-width:820px){.ykart{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}}
+.ysol{background:var(--card);border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0}
+@media(max-width:820px){.ysol{border-right:0;border-bottom:1px solid var(--bd);max-height:38vh}}
+.ysol h3{margin:0;padding:12px 14px 8px;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.ytoc{overflow:auto;padding:0 8px 10px;display:flex;flex-direction:column;gap:2px}
+.ytoc button{width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:7px;font-size:13.5px;line-height:1.3}
+.ytoc button:hover{background:var(--card2)}
+.ytoc button.on{background:var(--ac);color:#fff}
+.ytoc .vd{font-size:11px;opacity:.75;margin-left:5px}
+.ysag{display:flex;flex-direction:column;min-height:0}
+.yust{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bd)}
+.yust .sp{flex:1 1 auto}
+.yic{overflow:auto;padding:14px 18px 26px}
+.yic h4{margin:0 0 4px;font-size:19px;font-weight:650}
+.yic .ozet{color:var(--mut);margin:0 0 14px;font-size:14px}
+.yic ol{margin:0 0 14px;padding-left:22px}
+.yic ol li{margin:0 0 9px}
+.yic .ipu{background:var(--card);border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:8px;padding:9px 12px;margin:12px 0;font-size:14px}
+.yic .ipu b{color:var(--ac)}
+.yic .uy{border-left-color:var(--yok)}
+.yic .uy b{color:var(--yok)}
+.yic figure{margin:0 0 16px}
+.yic figure svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.yic figcaption{font-size:12.5px;color:var(--mut);margin-top:5px}
+.yic video{width:100%;border:1px solid var(--bd);border-radius:10px;background:#000;display:block}
+.yic .vyok{background:var(--card);border:1px dashed var(--bd);border-radius:10px;padding:14px;color:var(--mut);font-size:13.5px}
+.yic kbd{background:var(--card2);border:1px solid var(--bd);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12.5px;font-family:inherit}
+.yic .tus{display:inline-block;background:var(--card2);border:1px solid var(--bd);border-radius:6px;padding:1px 7px;font-size:13px;white-space:nowrap}
+.yalt{display:flex;gap:8px;align-items:center;padding:9px 14px;border-top:1px solid var(--bd)}
+.yalt .sp{flex:1 1 auto}
 </style></head><body>
 <header>
 <h1>Zimmet Takip <small id="hs"></small></h1>
@@ -135,6 +173,7 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 <button id="dpb" class="sm">Depo</button>
 <button id="pyb" class="sm">Paylaş</button>
 <button id="trb" class="sm">Silinenler</button>
+<button id="ybb" class="sm" title="Kullanım kılavuzu (F1)">? Yardım</button>
 <input type="file" id="fi" accept=".json" hidden>
 <input type="file" id="up" accept="image/*" multiple hidden>
 </div>
@@ -155,11 +194,12 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 <div class="nav"><button id="vp">‹ Önceki</button><button id="vz">Yakınlaştır</button><button id="vn">Sonraki ›</button><button id="vx">Kapat</button></div></div>
 <div id="mw" hidden><div id="mc"></div></div>
 <div id="hw" hidden></div>
+<div id="yw" hidden></div>
 
 <script>
 const SEED={"zim": [], "fiz": {}}, FOTO={}, NM0={}, CIH={}, GAL={"cab": {}, "sh": {}}, MEKAN0=[{"id": "m1", "ad": "Mekan 1", "kon": ["Mekan 1"], "w": 320, "h": 240, "bol": [{"id": "b1", "ad": "Alan 1", "tip": "alan", "x": 20, "y": 20, "w": 160, "h": 100, "foto": []}]}];
 const KEY="zimmet-takip-v2";
-const SURUM="da\u011f\u0131t\u0131m 2026-12-10";
+const SURUM="da\u011f\u0131t\u0131m 2026-12-11";
 const $=i=>document.getElementById(i);
 function fold(s){return String(s==null?"":s).replace(/[İIı]/g,"i").replace(/[Şş]/g,"s").replace(/[Ğğ]/g,"g")
  .replace(/[Üü]/g,"u").replace(/[Öö]/g,"o").replace(/[Çç]/g,"c").toLowerCase()}
@@ -1575,5 +1615,670 @@ async function basla2(){
  if(ilkAcilis)karsilamaGoster();
 }
 basla();
+
+/* ===========================================================
+   Ortak klasörde çalışma kilidi  (kilit.json)
+   Amaç: Google Drive / OneDrive gibi paylaşılan bir klasörde
+   iki kişinin aynı anda yazıp birbirinin işini silmesini önlemek.
+   Yalnız KLASÖR kipinde çalışır; tarayıcı kipinde kilit yoktur.
+   =========================================================== */
+
+const KILIT_AD = "kilit.json";
+const KILIT_TAZELE = 25000;    // kilidi kaç ms'de bir tazeleyelim
+const KILIT_OMUR = 150000;     // bu süredir tazelenmemiş kilit "bayat" sayılır
+                               // (bulut eşitleme gecikmesi için bilerek geniş)
+const KILIT_BAK = 40000;       // görüntüleme kipindeyken kaç ms'de bir bakalım
+
+let KIL = {
+  sekme: "t" + Math.random().toString(36).slice(2, 9),
+  cihaz: "", ad: "",
+  bende: false, sahip: null, bakimTid: 0, sonBakis: 0
+};
+
+function kilitCihaz() {
+  if (KIL.cihaz) return KIL.cihaz;
+  try {
+    let c = localStorage.getItem(KEY + "-cihaz");
+    if (!c) { c = "c" + Math.random().toString(36).slice(2, 9); localStorage.setItem(KEY + "-cihaz", c); }
+    KIL.cihaz = c;
+  } catch (e) { KIL.cihaz = "c" + Math.random().toString(36).slice(2, 9); }
+  return KIL.cihaz;
+}
+function kilitAd(yeni) {
+  if (yeni !== undefined) { KIL.ad = yeni; try { localStorage.setItem(KEY + "-ad", yeni); } catch (e) { } return yeni; }
+  if (KIL.ad) return KIL.ad;
+  try { KIL.ad = localStorage.getItem(KEY + "-ad") || ""; } catch (e) { KIL.ad = ""; }
+  return KIL.ad;
+}
+function kilitAdSor() {
+  const a = prompt("Ortak klasörde kim olduğunuz görünsün diye adınız:", kilitAd() || "");
+  if (a === null) return kilitAd();
+  return kilitAd(a.trim().slice(0, 40));
+}
+
+/* kilit yalnız klasör kipinde anlamlı */
+function kilitVar() { return DEPO && DEPO.ad === "klasor" && DEPOLAR.klasor.kok; }
+/* başkası düzenliyorsa biz salt okuruz */
+function salt() { return kilitVar() && !KIL.bende; }
+
+async function kilitOku() {
+  try {
+    const f = await dosyaOku(DEPOLAR.klasor.kok, KILIT_AD);
+    if (!f) return null;
+    const o = JSON.parse(await f.text());
+    return (o && o.sekme) ? o : null;
+  } catch (e) { return null; }
+}
+async function kilitYaz() {
+  const o = { sekme: KIL.sekme, cihaz: kilitCihaz(), ad: kilitAd(), t: Date.now(), g: new Date().toLocaleString("tr-TR") };
+  try { await dosyaYaz(DEPOLAR.klasor.kok, KILIT_AD, JSON.stringify(o)); return true; }
+  catch (e) { return false; }
+}
+async function kilitSil() {
+  try { await DEPOLAR.klasor.kok.removeEntry(KILIT_AD); } catch (e) { }
+}
+function kilitYas(k) { return k ? Math.max(0, Date.now() - (+k.t || 0)) : Infinity; }
+function kilitBayat(k) { return kilitYas(k) > KILIT_OMUR; }
+
+/* Açılışta ya da klasör değişince: kilidi al ya da görüntüleme kipine geç. */
+async function kilitBaslat(sessiz) {
+  clearTimeout(KIL.bakimTid);
+  if (!kilitVar()) { KIL.bende = true; KIL.sahip = null; return "yok"; }
+  const k = await kilitOku();
+  KIL.sonBakis = Date.now();
+  if (!k || k.sekme === KIL.sekme || kilitBayat(k)) {
+    if (!kilitAd()) kilitAd(""); // ad sorulmasını kullanıcıya bırak
+    KIL.bende = await kilitYaz();
+    KIL.sahip = KIL.bende ? null : k;
+    kilitBakimKur();
+    if (typeof seritYaz === "function") seritYaz();
+    return KIL.bende ? "alindi" : "yazilamadi";
+  }
+  KIL.bende = false; KIL.sahip = k;
+  kilitBakimKur();
+  if (typeof seritYaz === "function") seritYaz();
+  if (!sessiz) kilitUyar(k);
+  return "baskasinda";
+}
+function kilitUyar(k) {
+  const kim = (k.ad || "").trim() || (k.cihaz === kilitCihaz() ? "bu tarayıcıdaki başka bir sekme" : "başka bir kullanıcı");
+  alert("Bu klasörü şu an " + kim + " düzenliyor." + NL + NL +
+    "Görüntüleme kipindesiniz: bakabilir, arayabilir, fotoğraflara girebilirsiniz; " +
+    "kayıt yapamazsınız." + NL + NL +
+    "O kişi işini bitirip sekmesini kapatınca üstteki şeritten düzenlemeyi devralabilirsiniz.");
+}
+function kilitBakimKur() {
+  clearTimeout(KIL.bakimTid);
+  const sure = KIL.bende ? KILIT_TAZELE : KILIT_BAK;
+  KIL.bakimTid = setTimeout(kilitBakim, sure);
+}
+async function kilitBakim() {
+  if (!kilitVar()) return;
+  if (document.visibilityState === "hidden" && !KIL.bende) { kilitBakimKur(); return; }
+  const k = await kilitOku();
+  KIL.sonBakis = Date.now();
+  if (KIL.bende) {
+    // kilidi başkası devralmışsa düzenlemeyi bırakalım
+    if (k && k.sekme !== KIL.sekme) {
+      KIL.bende = false; KIL.sahip = k; edit = false; kedit = false;
+      $("edb").className = "sm"; $("kdb").className = "sm";
+      render();
+      alert("Düzenlemeyi " + ((k.ad || "").trim() || "başka biri") + " devraldı." +
+        NL + "Görüntüleme kipine geçtiniz; kaydedilmemiş son değişiklikleriniz yazılmayabilir.");
+    } else { await kilitYaz(); }
+  } else if (!k) {
+    // kilit dosyası yok: düzenleyen çıkmış demektir, kendiliğinden devralalım
+    KIL.bende = await kilitYaz(); KIL.sahip = null;
+    if (typeof seritYaz === "function") seritYaz();
+  } else {
+    // kilit bayatladıysa kendiliğinden almayalım; kullanıcı devralsın, ama şeridi tazeleyelim
+    KIL.sahip = k;
+    if (typeof seritYaz === "function") seritYaz();
+  }
+  kilitBakimKur();
+}
+/* Kullanıcı "Devral" dedi */
+async function kilitDevral() {
+  const k = await kilitOku();
+  if (k && !kilitBayat(k) && k.sekme !== KIL.sekme) {
+    const kim = (k.ad || "").trim() || "başka biri";
+    if (!confirm(kim + " az önce (" + Math.round(kilitYas(k) / 1000) + " sn) etkindi." + NL + NL +
+      "Yine de düzenlemeyi devralmak istiyor musunuz?" + NL +
+      "İkiniz aynı anda yazarsanız biriniz ötekinin değişikliklerini silebilir.")) return false;
+  }
+  if (!kilitAd()) kilitAdSor();
+  await klasordenTazele();            // devralırken klasördeki en güncel veriyi al
+  KIL.bende = await kilitYaz();
+  KIL.sahip = null;
+  kilitBakimKur(); seritYaz(); render();
+  return KIL.bende;
+}
+/* Düzenlemeyi bırak */
+async function kilitBirak() {
+  if (!kilitVar() || !KIL.bende) return;
+  edit = false; kedit = false;
+  $("edb").className = "sm"; $("kdb").className = "sm";
+  await kilitSil();
+  KIL.bende = false; KIL.sahip = null;
+  kilitBakimKur(); seritYaz(); render();
+}
+
+/* --- yazmayı engelle --- */
+const _save_asil = save;
+save = function () {
+  if (salt()) { kilitRet(); return; }
+  _save_asil();
+};
+let kilitRetSon = 0;
+function kilitRet() {
+  const n = Date.now(); if (n - kilitRetSon < 1500) return; kilitRetSon = n;
+  const kim = KIL.sahip && (KIL.sahip.ad || "").trim();
+  alert("Görüntüleme kipindesiniz, değişiklik kaydedilmedi." + NL +
+    (kim ? "Klasörü şu an " + kim + " düzenliyor." : "Klasörü başka biri düzenliyor.") + NL + NL +
+    "Üstteki şeritten “Düzenlemeyi devral” diyebilirsiniz.");
+}
+
+/* --- düzenleme düğmeleri --- */
+/* Ortak klasörde ilk kez düzenlemeye başlarken adı bir kez soralım:
+   açılışta sormak rahatsız eder, ötekiler de "başka biri" yerine adı görsün. */
+function kilitAdiGerekirseSor() {
+  if (kilitVar() && KIL.bende && !kilitAd()) { kilitAdSor(); kilitYaz(); }
+}
+$("edb").onclick = () => {
+  if (salt()) { kilitRet(); return; }
+  if (!edit) kilitAdiGerekirseSor();
+  edit = !edit; $("edb").className = "sm" + (edit ? " p" : ""); render();
+};
+$("kdb").onclick = () => {
+  if (salt()) { kilitRet(); return; }
+  if (!kedit) kilitAdiGerekirseSor();
+  kedit = !kedit; $("kdb").className = "sm" + (kedit ? " p" : "");
+  if (kedit) { cab = null; sub = null; if (innerWidth < 900) setTab("kroki"); }
+  render();
+};
+
+/* --- üst şerit --- */
+const _serit_asil = seritYaz;
+seritYaz = function () {
+  _serit_asil();
+  if (!kilitVar()) return;
+  const b = $("bn");
+  let s = "";
+  if (KIL.bende) {
+    s = ` · <b class="kl-bende">🔓 Düzenleme sizde</b>${kilitAd() ? " (" + esc(kilitAd()) + ")" : ""}` +
+      ` <button class="sm" id="klad" title="Adınızı değiştirin">✎</button>` +
+      ` <button class="sm" id="klbirak">Düzenlemeyi bırak</button>`;
+  } else {
+    const k = KIL.sahip, kim = k && (k.ad || "").trim();
+    const yas = k ? Math.round(kilitYas(k) / 1000) : 0;
+    const bayat = !k || kilitBayat(k);
+    s = ` · <b class="kl-salt">👁 Görüntüleme kipi</b> — ` +
+      (bayat ? "kilit bayat (kimse etkin değil)"
+        : esc(kim || "başka biri") + " düzenliyor, " + (yas < 60 ? yas + " sn" : Math.round(yas / 60) + " dk") + " önce etkindi") +
+      ` <button class="sm" id="kldevral">Düzenlemeyi devral</button>` +
+      ` <button class="sm" id="klyenile">Yenile</button>`;
+  }
+  b.innerHTML += s;
+  const q = i => $(i);
+  if (q("klbirak")) q("klbirak").onclick = () => kilitBirak();
+  if (q("klad")) q("klad").onclick = () => { kilitAdSor(); kilitYaz(); seritYaz(); };
+  if (q("kldevral")) q("kldevral").onclick = () => kilitDevral();
+  if (q("klyenile")) q("klyenile").onclick = async () => {
+    await klasordenTazele(); await kilitBaslat(true); seritYaz();
+  };
+};
+
+/* --- sekme kapanırken kilidi bırak --- */
+addEventListener("pagehide", () => {
+  if (kilitVar() && KIL.bende) { try { DEPOLAR.klasor.kok.removeEntry(KILIT_AD); } catch (e) { } }
+});
+addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && kilitVar() && !KIL.bende) {
+    kilitBaslat(true).then(() => seritYaz());
+  }
+});
+
+/* --- klasöre bağlanınca kilidi kur --- */
+const _baglan_asil = DEPOLAR.klasor.baglan.bind(DEPOLAR.klasor);
+DEPOLAR.klasor.baglan = async function (kok) {
+  const r = await _baglan_asil(kok);
+  setTimeout(() => kilitBaslat(false), 300);
+  return r;
+};
+/* kilit.json fotoğraf/veri sayımına karışmasın diye bilgi amaçlı not */
+
+/* ===========================================================
+   Yardım — kullanım kılavuzu
+   Üst satırdaki "? Yardım" düğmesi ya da F1 ile açılır.
+   Görseller SVG olarak gömülüdür (tema renklerini kullanır).
+   Videolar programın yanındaki video/ klasöründen okunur;
+   klasör yoksa yerine açıklama kutusu görünür.
+   =========================================================== */
+
+const VIDEO_YOL = "video/";
+
+/* --- küçük SVG yardımcıları --- */
+function svgKutu(x, y, w, h, etiket, vurgu, kucuk) {
+  const f = vurgu ? "var(--hl)" : "var(--bg)";
+  const k = vurgu ? "var(--ac)" : "var(--bd)";
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${f}" stroke="${k}" stroke-width="1.5"/>` +
+    (etiket ? `<text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="${kucuk ? 10 : 12}"
+       fill="var(--fg)" font-family="system-ui,sans-serif">${etiket}</text>` : "");
+}
+function svgOk(x1, y1, x2, y2) {
+  return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="var(--ac)" stroke-width="1.8" fill="none" marker-end="url(#ucu)"/>`;
+}
+function svgNot(x, y, metin, orta) {
+  return `<text x="${x}" y="${y}" text-anchor="${orta ? "middle" : "start"}" font-size="11"
+    fill="var(--mut)" font-family="system-ui,sans-serif">${metin}</text>`;
+}
+function svgSar(ic, w, h) {
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img">
+   <defs><marker id="ucu" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+   <path d="M0,0 L0,6 L8,3 z" fill="var(--ac)"/></marker></defs>${ic}</svg>`;
+}
+
+/* --- görseller --- */
+function gorselEkran() {
+  let s = "";
+  s += svgKutu(14, 12, 572, 44, "", false);
+  s += svgNot(26, 30, "Zimmet Takip");
+  s += svgKutu(150, 20, 100, 22, "Ara…", false, true);
+  s += svgKutu(258, 20, 74, 22, "Kayıt düz.", false, true);
+  s += svgKutu(336, 20, 74, 22, "Kroki düz.", false, true);
+  s += svgKutu(414, 20, 52, 22, "Depo", false, true);
+  s += svgKutu(470, 20, 52, 22, "Paylaş", false, true);
+  s += svgKutu(526, 20, 52, 22, "? Yardım", true, true);
+  s += svgKutu(14, 62, 110, 20, "Liste", true, true);
+  s += svgKutu(128, 62, 120, 20, "Zimmet Listesi", false, true);
+  s += svgKutu(252, 62, 56, 20, "Kroki", false, true);
+  s += svgKutu(14, 92, 282, 168, "", false);
+  s += svgNot(26, 110, "SOL — liste");
+  for (let i = 0; i < 4; i++) {
+    s += svgKutu(26, 120 + i * 34, 258, 28, "", false);
+    s += `<rect x="32" y="126${""}" width="0" height="0"/>`;
+    s += svgKutu(32, 126 + i * 34, 18, 16, "", false, true);
+    s += svgNot(58, 138 + i * 34, i === 0 ? "Monitör (ViewSonic)" : i === 1 ? "Yazıcı (Samsung M2020)" : i === 2 ? "Klavye" : "Çekmeceli keson");
+  }
+  s += svgKutu(304, 92, 282, 168, "", false);
+  s += svgNot(316, 110, "SAĞ — kroki");
+  s += svgKutu(316, 120, 128, 60, "Çalışma masası", true, true);
+  s += svgKutu(452, 120, 122, 60, "Toplantı masası", false, true);
+  s += svgKutu(316, 188, 128, 60, "Dosya dolapları", false, true);
+  s += svgKutu(452, 188, 122, 60, "Duvar / tahta", false, true);
+  s += svgOk(300, 150, 312, 150);
+  s += svgNot(300, 276, "Krokiden bir bölgeye dokunduğunuzda soldaki liste o bölgeye daralır.", true);
+  return svgSar(s, 600, 288);
+}
+function gorselBolgeTur() {
+  let s = "";
+  s += svgNot(100, 18, "Düz alan", true);
+  s += svgKutu(20, 26, 160, 92, "", false);
+  s += svgNot(34, 48, "Masa · duvar · raf gibi");
+  s += svgNot(34, 66, "tek parça yerler.");
+  s += svgNot(34, 92, "Bütün kalemler aynı");
+  s += svgNot(34, 108, "bölümde durur.");
+
+  s += svgNot(300, 18, "Alt bölümlü alan", true);
+  s += svgKutu(220, 26, 160, 92, "", false);
+  s += svgKutu(230, 38, 44, 32, "Sol", false, true);
+  s += svgKutu(278, 38, 44, 32, "Orta", false, true);
+  s += svgKutu(326, 38, 44, 32, "Sağ", false, true);
+  s += svgNot(230, 94, "Kendi adını verdiğiniz");
+  s += svgNot(230, 108, "alt bölümler.");
+
+  s += svgNot(500, 18, "Dolap grubu", true);
+  s += svgKutu(420, 26, 160, 92, "", false);
+  for (let i = 0; i < 3; i++) {
+    s += svgKutu(430 + i * 50, 36, 44, 72, "", i === 0);
+    for (let j = 0; j < 3; j++) s += svgKutu(434 + i * 50, 40 + j * 22, 36, 18, (i + 1) + "." + (j + 1), false, true);
+  }
+  s += svgNot(300, 140, "Dolap grubunda her dolabın numarası, her dolapta eşit sayıda bölme vardır (1.1, 1.2 …).", true);
+  return svgSar(s, 600, 152);
+}
+function gorselZimmet() {
+  let s = "";
+  s += svgKutu(16, 30, 180, 120, "", false);
+  s += svgNot(26, 50, "ZİMMET LİSTESİ");
+  s += svgKutu(26, 60, 160, 26, "DOSYA DOLAPLARI", false, true);
+  s += svgKutu(26, 92, 160, 26, "SAMSUNG SL-M2020", false, true);
+  s += svgKutu(26, 124, 160, 20, "VIEWSONIC VX3276", false, true);
+
+  s += svgKutu(404, 30, 180, 120, "", false);
+  s += svgNot(414, 50, "KROKİDEKİ YER");
+  s += svgKutu(414, 60, 160, 26, "Dosya dolabı 3", false, true);
+  s += svgKutu(414, 92, 160, 26, "Yazıcı (kalem)", false, true);
+  s += svgKutu(414, 124, 160, 20, "Monitör (kalem)", false, true);
+
+  s += svgOk(200, 73, 400, 73);
+  s += svgOk(200, 105, 400, 105);
+  s += svgOk(200, 134, 400, 134);
+  s += svgNot(300, 20, "🔗 Buraya zimmet bağla", true);
+  s += svgNot(300, 172, "Bir zimmet kaydı; tek bir kaleme, bir dolabın tamamına, bir bölgeye ya da mekânın tamamına bağlanabilir.", true);
+  return svgSar(s, 600, 186);
+}
+function gorselDepo() {
+  let s = "";
+  s += svgKutu(20, 40, 150, 90, "", true);
+  s += svgNot(95, 64, "📁 KLASÖRÜNÜZ", true);
+  s += svgNot(95, 86, "veri.json", true);
+  s += svgNot(95, 104, "foto/ (fotoğraflar)", true);
+
+  s += svgKutu(225, 40, 150, 90, "", false);
+  s += svgNot(300, 64, "UYGULAMA", true);
+  s += svgNot(300, 86, "yalnız program", true);
+  s += svgNot(300, 104, "(veri taşımaz)", true);
+
+  s += svgKutu(430, 40, 150, 90, "", false);
+  s += svgNot(505, 64, "YEDEK / PAYLAŞIM", true);
+  s += svgNot(505, 86, "Tam yedek .json", true);
+  s += svgNot(505, 104, "ya da klasörün .zip'i", true);
+
+  s += svgOk(172, 70, 223, 70);
+  s += svgOk(223, 100, 172, 100);
+  s += svgOk(377, 85, 428, 85);
+  s += svgNot(300, 158, "Veriniz hep sizin klasörünüzde kalır; program onu yalnız okur ve yazar. Sunucuya hiçbir şey gitmez.", true);
+  return svgSar(s, 600, 172);
+}
+function gorselDolapDuzey() {
+  let s = "";
+  const ad = ["Bölgenin tamamı", "Bir dolabın tamamı", "Tek bölme"];
+  for (let k = 0; k < 3; k++) {
+    const ox = 14 + k * 196;
+    s += svgNot(ox + 86, 18, ad[k], true);
+    s += svgKutu(ox, 26, 172, 96, "", k === 0);
+    for (let i = 0; i < 3; i++) {
+      const vd = (k === 1 && i === 1);
+      s += svgKutu(ox + 10 + i * 52, 36, 46, 76, "", vd);
+      for (let j = 0; j < 3; j++) {
+        const vb = (k === 2 && i === 1 && j === 1);
+        s += svgKutu(ox + 14 + i * 52, 40 + j * 24, 38, 20, (i + 1) + "." + (j + 1), vb, true);
+      }
+    }
+  }
+  s += svgNot(300, 144, "Aynı dolap duvarını üç ayrı düzeyde görebilir, her düzeye ayrı fotoğraf ekleyebilirsiniz.", true);
+  return svgSar(s, 600, 156);
+}
+
+/* --- kılavuz içeriği --- */
+const YARDIM = [
+  {
+    id: "baslarken", baslik: "Başlarken", video: "",
+    ozet: "Uygulama ne yapar, veriniz nerede durur?",
+    icerik: () => `
+   <p>Zimmet Takip, bir odadaki ya da laboratuvardaki eşyanın <b>nerede durduğunu</b> krokiyle,
+   <b>kime zimmetli olduğunu</b> zimmet listesiyle birlikte tutar. İkisini birbirine bağlarsınız:
+   "şu sicil numaralı dosya dolabı, odamdaki 3 numaralı dolap" gibi.</p>
+   <figure>${gorselDepo()}<figcaption>Veri akışı</figcaption></figure>
+   <div class="ipu"><b>Veriniz sizde kalır.</b> Program bir web adresinden açılır ama veriyi oraya göndermez.
+   Bütün kayıtlar ve fotoğraflar sizin seçtiğiniz klasörde durur.</div>
+   <ol>
+    <li>Uygulamayı açtığınızda karşınıza bir karşılama ekranı gelir.</li>
+    <li><span class="tus">Klasör seç</span> deyip verinizin duracağı klasörü gösterin.
+        (Masaüstü Chrome ya da Edge gerekir.)</li>
+    <li>Klasörde <code>veri.json</code> ve <code>foto</code> klasörü oluşur. Bundan sonra her değişiklik
+        birkaç saniye içinde oraya yazılır — ayrıca kaydet demenize gerek yoktur.</li>
+    <li>Başlıktaki <i>son kayıt</i> yazısı en son ne zaman yazıldığını gösterir.</li>
+   </ol>
+   <div class="ipu uy"><b>Klasör seçemiyorsanız</b> (telefon, Safari, Firefox) uygulama veriyi tarayıcının
+   kendi deposunda tutar. Bu da çalışır, ama tarayıcı verisini temizlerseniz kaybolur —
+   düzenli olarak <span class="tus">Dışa aktar</span> ile yedek alın.</div>` },
+
+  {
+    id: "ekran", baslik: "Ekranın bölümleri", video: "",
+    ozet: "Üst çubuk, sol liste, sağ kroki.",
+    icerik: () => `
+   <figure>${gorselEkran()}<figcaption>Pencerenin düzeni</figcaption></figure>
+   <ol>
+    <li><b>Üst çubuk</b> — arama kutusu ve bütün işlem düğmeleri.</li>
+    <li><b>Sekmeler</b> — <span class="tus">Liste</span> bütün fiziksel kalemleri,
+        <span class="tus">Zimmet Listesi</span> zimmet kayıtlarını gösterir.
+        <span class="tus">Kroki</span> dar ekranda sağ bölüme geçirir.</li>
+    <li><b>Sol bölüm</b> — o anda seçili yerdeki kalemler. Fotoğrafı olanlar küçük resimle görünür.</li>
+    <li><b>Sağ bölüm</b> — kroki. Önce mekânlar (ör. <i>Odam</i>), içinde bölgeler, dolap bölgelerinde
+        dolaplar ve bölmeler.</li>
+   </ol>
+   <div class="ipu"><b>Küçük resimler</b> düğmesi küçük resimleri gizler/gösterir;
+   <b>Tümünü göster</b> kroki seçimini bırakıp bütün listeyi getirir.</div>
+   <p>Hiçbir bölgeye konulmamış kalemler kroki sekmelerindeki <b>Diğer</b> başlığında toplanır.</p>` },
+
+  {
+    id: "arama", baslik: "Arama ve süzme", video: "",
+    ozet: "Ad, marka, sicil ya da numara ile bulma.",
+    icerik: () => `
+   <ol>
+    <li>Üstteki kutuya aradığınızı yazın: <i>monitör</i>, <i>Siemens</i>, <i>8290</i>, <i>Philips</i>…</li>
+    <li>Arama hem fiziksel kalemlerde hem zimmet kayıtlarında çalışır; büyük/küçük harf ve
+        Türkçe harf farkı gözetmez (<i>ışık</i> ile <i>ISIK</i> aynıdır).</li>
+    <li>Krokide, arama sonucu bulunan bölgeler <b>kırmızı çerçeve</b> ile işaretlenir.</li>
+    <li>Bir kaydın yanındaki <span class="tus">📍</span> düğmesi o kalemin krokideki yerine götürür.</li>
+   </ol>
+   <div class="ipu"><b>Zimmet listesinden krokiye:</b> bir zimmet kaydında <span class="tus">📍</span>
+   düğmesine bastığınızda uygulama <i>Liste</i> sekmesine geçer, doğru bölmeyi seçer ve ilgili satırı
+   vurgular.</div>` },
+
+  {
+    id: "mekan", baslik: "Mekân ekleme", video: "mekan-ekleme",
+    ozet: "Yeni bir oda ya da laboratuvar açmak.",
+    icerik: () => `
+   <ol>
+    <li>Üst çubuktan <span class="tus">Kroki düzenle</span> düğmesine basın.</li>
+    <li>Mekân sekmelerinin yanındaki <span class="tus">＋ Mekân</span> düğmesine basın.</li>
+    <li>Açılan panelde <b>Mekân adı</b> yazın (ör. <i>Odam</i>).</li>
+    <li><b>Zimmet konum adları</b> kutusuna, zimmet listenizde bu yer için kullanılan adları
+        virgülle yazın (ör. <i>MTS Oda, MTS Oda (?)</i>). Böylece zimmet kayıtları bu mekâna sayılır.</li>
+    <li><b>Genişlik</b> ve <b>Yükseklik</b> krokinin çizim alanıdır; bölgeleri yerleştirdikçe
+        istediğiniz gibi büyütebilirsiniz.</li>
+    <li>Bitince yine <span class="tus">Kroki düzenle</span> düğmesine basıp düzenleme kipinden çıkın.</li>
+   </ol>
+   <div class="ipu uy"><b>Mekânı sil</b> düğmesi mekânı ve içindeki bölgeleri kaldırır.
+   Kalemler silinmez; <b>Diğer</b> sekmesine düşer, oradan yeni yerlerine taşıyabilirsiniz.</div>` },
+
+  {
+    id: "kroki", baslik: "Kroki düzenleme", video: "kroki-duzenleme",
+    ozet: "Bölge ekleme, taşıma, boyutlandırma, dolap kurma.",
+    icerik: () => `
+   <ol>
+    <li><span class="tus">Kroki düzenle</span> kipini açın ve bir mekân seçin.</li>
+    <li><span class="tus">＋ Bölge ekle</span> ile yeni bölge açın; <b>Ad</b> verin (ör. <i>Dosya dolapları</i>).</li>
+    <li><b>Tür</b> seçin:</li>
+   </ol>
+   <figure>${gorselBolgeTur()}<figcaption>Üç bölge türü</figcaption></figure>
+   <ol start="4">
+    <li><b>Dolap grubu</b> seçtiyseniz <b>Dolap sayısı</b> ve <b>Bölme/dolap</b> değerlerini girin.
+        <b>Sıra</b> dolapların kaç satır hâlinde dizileceğini belirler.</li>
+    <li>Bölgeyi krokide <b>sürükleyerek</b> taşıyın, <b>sağ alt köşesinden</b> çekerek boyutlandırın.
+        İsterseniz x, y, en, boy değerlerini elle de yazabilirsiniz.</li>
+    <li><span class="tus">📷 Fotoğraf ekle</span> ile bölgenin genel fotoğrafını koyabilirsiniz.</li>
+   </ol>
+   <figure>${gorselDolapDuzey()}<figcaption>Dolap bölgesinde üç görüntüleme düzeyi</figcaption></figure>
+   <div class="ipu"><b>Dolap sayısını azaltırsanız</b> kaldırılan dolaplardaki kalemler kaybolmaz;
+   kalan ilk bölmeye taşınır.</div>` },
+
+  {
+    id: "kayit", baslik: "Kayıt düzenleme", video: "kayit-duzenleme",
+    ozet: "Kalem ekleme, düzeltme, fotoğraf ekleme ve silme.",
+    icerik: () => `
+   <ol>
+    <li>Üst çubuktan <span class="tus">Kayıt düzenle</span> kipini açın.</li>
+    <li>Krokiden kalemin duracağı yeri seçin: bir bölge, bir dolap ya da tek bir bölme.</li>
+    <li><span class="tus">+ Kalem ekle</span> düğmesine basıp <b>adet</b> ve <b>adı</b> yazın.</li>
+    <li>Var olan bir kalemin adına dokunup düzeltebilir, adedini değiştirebilirsiniz.</li>
+    <li>Kaleme fotoğraf eklemek için satırındaki <span class="tus">📷</span> düğmesini kullanın;
+        birden çok fotoğraf ekleyebilirsiniz.</li>
+    <li>Bir fotoğrafı kaldırmak için üzerindeki <span class="tus">×</span> işaretine basın.</li>
+    <li>Kalemi kaldırmak için satırındaki silme düğmesini kullanın.</li>
+   </ol>
+   <div class="ipu"><b>Hiçbir şey gerçekten silinmez.</b> Sildiğiniz kalemler
+   <span class="tus">Silinenler</span> penceresinde durur, oradan geri alabilirsiniz.</div>
+   <div class="ipu uy"><b>Fotoğraflar klasöre yazılır.</b> Her fotoğraf klasörünüzdeki
+   <code>foto</code> içine ayrı bir dosya olarak konur; dosya adını değiştirmeyin.</div>` },
+
+  {
+    id: "zimmet", baslik: "Zimmet kaydını yere bağlama", video: "",
+    ozet: "Hangi zimmet kaydı krokide nereye denk geliyor?",
+    icerik: () => `
+   <figure>${gorselZimmet()}<figcaption>Zimmet kaydı ile krokideki yerin eşleşmesi</figcaption></figure>
+   <ol>
+    <li><span class="tus">Kayıt düzenle</span> kipinde krokiden bağlamak istediğiniz yeri seçin.</li>
+    <li>Sol bölümdeki <span class="tus">🔗 Buraya zimmet bağla</span> düğmesine basın.</li>
+    <li>Açılan listeden zimmet kaydını seçin. Arama kutusunu kullanabilirsiniz.</li>
+    <li>Bir zimmet kaydı tek bir kaleme bağlanabileceği gibi, bir <b>dolabın tamamına</b>,
+        bir <b>bölgeye</b> ya da <b>mekânın tamamına</b> da bağlanabilir.</li>
+   </ol>
+   <div class="ipu"><b>Ne işe yarar?</b> Bağladıktan sonra zimmet listesindeki
+   <span class="tus">📍</span> düğmesi doğrudan o yeri açar; krokide de hangi kayıtların
+   nereye denk geldiğini görürsünüz.</div>` },
+
+  {
+    id: "foto", baslik: "Fotoğraflar", video: "",
+    ozet: "Üç düzeyde fotoğraf ve galeri.",
+    icerik: () => `
+   <ol>
+    <li><b>Kalem fotoğrafı</b> — tek bir eşyanın fotoğrafı. Listede küçük resim olarak görünür.</li>
+    <li><b>Dolap / bölme fotoğrafı</b> — bir dolabın ya da tek bir bölmenin içi.</li>
+    <li><b>Bölge fotoğrafı</b> — dolap duvarının ya da masanın genel görünümü.</li>
+   </ol>
+   <p>Bir fotoğrafa dokununca tam ekran açılır. <span class="tus">‹ Önceki</span> /
+   <span class="tus">Sonraki ›</span> ile gezebilir, <span class="tus">Yakınlaştır</span> ile
+   büyütebilirsiniz.</p>
+   <div class="ipu"><b>Küçük resimleri kapatmak</b> listeyi hızlandırır: sol üstteki
+   <span class="tus">🖼 Küçük resimler</span> düğmesi.</div>` },
+
+  {
+    id: "veri", baslik: "Veriyi dışa ve içe aktarma", video: "veri-aktarma",
+    ozet: "Yedek alma, başka bilgisayara taşıma, paylaşma.",
+    icerik: () => `
+   <ol>
+    <li><span class="tus">Dışa aktar</span> iki seçenek sunar:
+      <ul>
+       <li><b>Veri yedeği (JSON)</b> — kalemler, zimmet listesi, eşleştirmeler ve kroki.
+           Küçük dosya; fotoğrafların görüntüsü içinde yoktur.</li>
+       <li><b>Tam yedek (fotoğraflı)</b> — yukarıdakilerin hepsi artı bütün fotoğraflar.
+           Dosya büyüktür; başka bilgisayara taşımak için budur.</li>
+      </ul></li>
+    <li><span class="tus">İçe aktar</span> ile daha önce aldığınız yedeği geri yükleyebilirsiniz.</li>
+    <li><span class="tus">Paylaş</span> penceresi klasörünüzü sıkıştırıp göndermenin adımlarını anlatır.</li>
+   </ol>
+   <div class="ipu uy"><b>Birleştirme yoktur.</b> Bir yedeği ya da başkasının klasörünü açmak
+   kendi verinizin <i>yerine geçer</i>. Önce kendi yedeğinizi alın.</div>
+   <div class="ipu"><b>Düzenli yedek:</b> ayda bir <b>Tam yedek</b> alıp başka bir diskte saklamak
+   en güvenlisidir.</div>` },
+
+  {
+    id: "depo", baslik: "Depo — veri nerede duruyor", video: "",
+    ozet: "Klasör kipi, tarayıcı kipi ve çakışmalar.",
+    icerik: () => `
+   <ol>
+    <li><span class="tus">Depo</span> düğmesi verinizin hangi kipte tutulduğunu gösterir.</li>
+    <li><b>📁 Klasör kipi</b> — veriler seçtiğiniz klasörde. Önerilen kip.</li>
+    <li><b>🌐 Tarayıcı kipi</b> — veriler tarayıcının kendi deposunda. Klasör seçilemeyen
+        tarayıcılarda otomatik olarak bu kip kullanılır.</li>
+    <li>Kip değiştirirken klasördeki dosyalar silinmez; yalnız kopyası alınır.</li>
+   </ol>
+   <div class="ipu uy"><b>Aynı klasörü iki sekmede açarsanız</b> program uyarır:
+   "<i>Bu klasöre başka bir yerden yazılmış</i>". <b>İPTAL</b> klasördeki (daha yeni) sürümü alır,
+   <b>TAMAM</b> ise ekrandakini yazar. Emin değilseniz İPTAL deyin.</div>` },
+
+  {
+    id: "ortak", baslik: "Ortak çalışma (Drive / OneDrive)", video: "",
+    ozet: "Aynı klasörü birkaç kişinin kullanması.",
+    icerik: () => `
+   <p>Verinizi <b>Google Drive</b> ya da <b>OneDrive</b> klasöründe tutarsanız, aynı klasörü seçen
+   herkes aynı kayıtlar üzerinde çalışır. Bunun için o bulut hizmetinin <b>masaüstü uygulaması</b>
+   kurulu olmalı ve klasör bilgisayarda görünmelidir; tarayıcıdaki Drive sayfası seçilemez.</p>
+   <div class="ipu uy"><b>Aynı anda iki kişi yazamaz.</b> Program her kayıtta
+   <code>veri.json</code> dosyasının tamamını yeniden yazar; iki kişi aynı anda yazarsa biri
+   ötekinin işini siler. Bunu önlemek için <b>kilit</b> vardır.</div>
+   <ol>
+    <li>Klasörü açan ilk kişi kilidi alır; üst şeritte <b class="kl-bende">🔓 Düzenleme sizde</b> yazar.</li>
+    <li>Aynı klasörü açan ikinci kişi <b class="kl-salt">👁 Görüntüleme kipine</b> girer:
+        bakabilir, arayabilir, fotoğraflara girebilir; kayıt yapamaz.</li>
+    <li>Düzenleyen kişi işini bitirince <span class="tus">Düzenlemeyi bırak</span> der ya da
+        sekmesini kapatır. Kilit serbest kalır.</li>
+    <li>Bekleyen kişi <span class="tus">Yenile</span> ile hem en güncel veriyi alır hem kilidi devralır.</li>
+    <li>Karşı taraf sekmeyi açık unutmuşsa <span class="tus">Düzenlemeyi devral</span> kullanılabilir;
+        program ne kadar süredir etkin olmadığını söyler.</li>
+   </ol>
+   <div class="ipu"><b>Adınızı bir kez sorar.</b> Düzenlemeye ilk başladığınızda sorulan ad,
+   ötekilerin şeridinde "<i>Ahmet düzenliyor</i>" diye görünür. Üstteki <span class="tus">✎</span>
+   ile değiştirebilirsiniz.</div>
+   <div class="ipu uy"><b>Bulut gecikmesine dikkat.</b> Drive değişiklikleri anında taşımaz.
+   Sıradaki kişi, öncekinin eşitlemesi bitmeden (bulut simgesi yeşillenmeden) başlamasın.
+   Kilit bu yüzden iki buçuk dakika boyunca geçerli sayılır.</div>` },
+
+  {
+    id: "silinen", baslik: "Silinenler ve geri alma", video: "",
+    ozet: "Yanlışlıkla silineni geri getirme.",
+    icerik: () => `
+   <ol>
+    <li>Üst çubuktaki <span class="tus">Silinenler</span> düğmesine basın.</li>
+    <li>Silinmiş kalemler listelenir; her birinin yanındaki geri al düğmesiyle eski yerine döner.</li>
+    <li>Eski yeri artık yoksa kalem <b>Diğer</b> sekmesine gelir.</li>
+   </ol>
+   <div class="ipu"><b>Silme neden kalıcı değil?</b> Zimmet kayıtlarında bir kalemin
+   geçmişi önemlidir; program hiçbir şeyi gerçekten atmaz, yalnız gizler.</div>` }
+];
+
+/* --- pencere --- */
+let yardimSec = 0;
+
+function yardimVideoHtml(ad, baslik) {
+  if (!ad) return "";
+  return `<figure>
+   <video controls preload="metadata" playsinline poster="${VIDEO_YOL}${ad}.jpg"
+     onerror="this.closest('figure').innerHTML='<div class=&quot;vyok&quot;>Bu bölümün anlatım videosu bulunamadı. Videolar programın yanındaki <code>${VIDEO_YOL}</code> klasöründedir; paylaşılan sürümde bu klasör yoksa video görünmez.</div>'">
+    <source src="${VIDEO_YOL}${ad}.mp4" type="video/mp4">
+    <track kind="subtitles" src="${VIDEO_YOL}${ad}.vtt" srclang="tr" label="Türkçe" default>
+   </video>
+   <figcaption>🎬 ${esc(baslik)} — sesli ve alt yazılı anlatım</figcaption></figure>`;
+}
+
+function yardimCiz() {
+  const y = YARDIM[yardimSec];
+  const toc = YARDIM.map((b, i) =>
+    `<button data-yi="${i}" class="${i === yardimSec ? "on" : ""}">${esc(b.baslik)}${b.video ? '<span class="vd">🎬</span>' : ""}</button>`).join("");
+  $("yw").innerHTML = `<div class="ykart">
+   <div class="ysol"><h3>Kullanım kılavuzu</h3><div class="ytoc">${toc}</div></div>
+   <div class="ysag">
+    <div class="yust"><b>${esc(y.baslik)}</b><span class="sp"></span>
+     <button id="ykap" class="sm">Kapat</button></div>
+    <div class="yic" id="yicerik">
+     <h4>${esc(y.baslik)}</h4><p class="ozet">${esc(y.ozet)}</p>
+     ${yardimVideoHtml(y.video, y.baslik)}
+     ${y.icerik()}
+    </div>
+    <div class="yalt">
+     <button id="yonce" class="sm" ${yardimSec === 0 ? "disabled" : ""}>‹ Önceki</button>
+     <span class="sp"></span>
+     <small style="color:var(--mut)">${yardimSec + 1} / ${YARDIM.length}</small>
+     <span class="sp"></span>
+     <button id="ysonra" class="sm" ${yardimSec === YARDIM.length - 1 ? "disabled" : ""}>Sonraki ›</button>
+    </div></div></div>`;
+  $("yicerik").scrollTop = 0;
+}
+
+function yardimAc(id) {
+  if (id) { const i = YARDIM.findIndex(x => x.id === id); if (i >= 0) yardimSec = i; }
+  $("yw").hidden = false; yardimCiz();
+}
+function yardimKapat() {
+  const v = $("yw").querySelector("video"); if (v) { try { v.pause(); } catch (e) { } }
+  $("yw").hidden = true;
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("#yw [data-yi]");
+  if (b) { yardimSec = +b.dataset.yi; yardimCiz(); return; }
+  if (e.target.closest("#ykap")) { yardimKapat(); return; }
+  if (e.target.closest("#yonce")) { if (yardimSec > 0) { yardimSec--; yardimCiz(); } return; }
+  if (e.target.closest("#ysonra")) { if (yardimSec < YARDIM.length - 1) { yardimSec++; yardimCiz(); } return; }
+  if (e.target.id === "yw") yardimKapat();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "F1") { e.preventDefault(); $("yw").hidden ? yardimAc() : yardimKapat(); }
+  else if (e.key === "Escape" && !$("yw").hidden) yardimKapat();
+});
+$("ybb").onclick = () => yardimAc();
 
 </script></body></html>
