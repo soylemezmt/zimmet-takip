@@ -1149,9 +1149,20 @@ function render(){reindex();renderSol();renderKroki();sekmeSayilari();sekmeIsik(
 // ---- keep items when a zone's shape changes ------------------------------
 function rekey(b,oldKeys){
  const nk=keysOf(b), keep=new Set(nk), dest=nk[0];
- oldKeys.forEach(k=>{if(!keep.has(k)&&ST.fiz[k]&&ST.fiz[k].length){
-  ST.fiz[dest]=(ST.fiz[dest]||[]).concat(ST.fiz[k]);delete ST.fiz[k]}});
+ oldKeys.forEach(k=>{if(keep.has(k))return;
+  const a=ST.fiz[k]||[];
+  if(a.length)ST.fiz[dest]=(ST.fiz[dest]||[]).concat(a);
+  delete ST.fiz[k]});                 // boş kalsa da anahtarı bırakma
  nk.forEach(k=>ST.fiz[k]=ST.fiz[k]||[])}
+// Eski sürümlerden kalmış, hiçbir bölgeye ait olmayan BOŞ bölüm anahtarlarını temizler.
+// Kalem içerenlere dokunulmaz; onlar "Diğer" sekmesinde görünür.
+function bosYetimTemizle(){
+ const bek=new Set();
+ (ST.mekan||[]).forEach(m=>(m.bol||[]).forEach(b=>keysOf(b).forEach(k=>bek.add(k))));
+ let n=0;
+ for(const k of Object.keys(ST.fiz)){
+  if(!bek.has(k)&&(!ST.fiz[k]||!ST.fiz[k].length)){delete ST.fiz[k];n++}}
+ return n}
 
 // ---- drag / resize on the floor plan -------------------------------------
 let drag=null;
@@ -1555,10 +1566,12 @@ async function basla2(){
   if(al)setTimeout(()=>{save()},50)}
  else if(g)gunlukSil();
  if(!ST.cihaz)ST.cihaz=uid("c");
+ const _temiz=bosYetimTemizle();
  SEL=selYukle();
  $("hs").textContent=(SURUM?SURUM+" · ":"")+(ST.ts?"son kayıt "+ST.ts:"");
  setTab("sol");render();
  if(acilisNot)$("bn").innerHTML=acilisNot;
+ if(_temiz)save();            // kullanilmayan bos anahtarlar temizlendi
  if(ilkAcilis)karsilamaGoster();
 }
 basla();
