@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Zimmet Takip</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#fff;--fg:#17191c;--mut:#5f6773;--card:#f4f5f7;--card2:#e9ecef;--bd:#d2d7de;--ac:#2563eb;--hl:#dbeafe;
+--zim:#15803d;--zimbg:#dcfce7;--yok:#b45309;--yokbg:#fef3c7;--dus:#b91c1c;--dusbg:#fee2e2}
+@media(prefers-color-scheme:dark){:root{--bg:#131619;--fg:#e9eaec;--mut:#99a1ad;--card:#1d2126;--card2:#272c33;--bd:#39414b;--ac:#6fa0ff;--hl:#1b3566;
+--zim:#86efac;--zimbg:#14532d;--yok:#fcd34d;--yokbg:#4a3209;--dus:#fca5a5;--dusbg:#4c1313}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--bd);padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+h1{font-size:16px;margin:0 0 7px;font-weight:650}
+h1 small{font-weight:400;color:var(--mut);font-size:11.5px;margin-left:6px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+input,button,select,textarea{font:inherit;padding:7px 10px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fg)}
+button{cursor:pointer;white-space:nowrap}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.sm{padding:4px 9px;font-size:13px}
+button.dn{color:var(--dus)}
+button.dim{opacity:.55}
+#q{flex:1 1 200px;min-width:0}
+main{display:grid;gap:12px;padding:12px;max-width:1280px;margin:auto;align-items:start}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;min-width:0}
+section>h2{font-size:12.5px;margin:0 0 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tabs{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap;align-items:center}
+.tabs .n{font-weight:400;opacity:.85;font-size:12px;margin-left:4px}
+.ltabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ltabs .sp{flex:1 1 auto}
+#p-sol>h2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+@media(min-width:900px){[data-tab="kroki"]{display:none}}
+svg{width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:8px;display:block}
+#plan.ked{touch-action:none}
+.z{fill:var(--bg);stroke:var(--fg);stroke-width:1.4;cursor:pointer}
+.z:hover{fill:var(--hl)}.z.on{fill:var(--hl);stroke:var(--ac);stroke-width:3}.z.hit{stroke:#e11d48;stroke-width:3}
+#plan.ked .z{cursor:move}
+.rz{fill:var(--ac);stroke:#fff;stroke-width:1;cursor:nwse-resize}
+text{fill:var(--fg);font-size:11px;pointer-events:none}.cnt{font-size:9.5px;fill:var(--mut)}
+.cl{font-size:9px;fill:var(--mut)}
+.sh{fill:var(--card2);stroke:var(--bd);stroke-width:.8;cursor:pointer}
+.sh:hover{fill:var(--hl)}.sh.mt{fill:var(--bg)}
+.sh.on{fill:var(--hl);stroke:var(--ac);stroke-width:2}
+.sh.cabon{stroke:var(--ac);stroke-width:1.3}
+.sh.zm{stroke:var(--zim);stroke-width:2;stroke-dasharray:3 2}
+.cb{fill:var(--card2);stroke:var(--bd);stroke-width:.8;cursor:pointer}
+.cb:hover{fill:var(--hl)}.cb.on{fill:var(--hl);stroke:var(--ac);stroke-width:2}
+.sl{font-size:8.5px;fill:var(--mut)}.sn{font-size:9px;fill:var(--fg);font-weight:600}
+.g{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+ul{list-style:none;margin:0;padding:0}
+li{padding:7px 2px;border-bottom:1px solid var(--bd)}li:last-child{border-bottom:0}
+li[data-sec-mark]{background:var(--hl);border-radius:7px}
+li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);transition:box-shadow .3s}
+.hd{display:flex;gap:9px;align-items:flex-start}
+.tgw{cursor:pointer;flex-shrink:0}
+.qty{color:var(--mut);font-size:12px;min-width:24px;text-align:right;padding-top:2px;flex-shrink:0;cursor:pointer}
+.nmx{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.loc{flex-shrink:0;align-self:flex-start;font-size:11.5px;padding:3px 7px;max-width:40%;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.loc:hover{color:var(--ac);border-color:var(--ac)}
+.s{color:var(--mut);font-size:12px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.th{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--bd);cursor:zoom-in;background:var(--card2);display:block}
+.thw{position:relative;display:inline-block;width:44px;height:44px;flex:0 0 44px;vertical-align:top}
+.thw.bos{border:1px dashed var(--bd);border-radius:6px;opacity:.45}
+.thn{position:absolute;right:-3px;bottom:-3px;background:var(--ac);color:#fff;font-size:9.5px;line-height:1;
+ padding:2px 4px;border-radius:999px;pointer-events:none}
+@media(max-width:899px){.th,.thw{width:40px;height:40px;flex-basis:40px}}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.serit{display:flex;gap:7px;overflow-x:auto;padding:4px 2px;margin:7px 0;-webkit-overflow-scrolling:touch}
+.serit .fw{flex:0 0 auto}
+.serit img{width:76px;height:76px;object-fit:cover;border-radius:7px;border:1px solid var(--bd);cursor:zoom-in;background:var(--card2);display:block}
+.fw{position:relative;display:inline-block}
+.fet{display:block;font-size:9.5px;color:var(--mut);text-align:center;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx{position:absolute;top:-5px;right:-5px;background:var(--dusbg);color:var(--dus);border:1px solid var(--dus);
+ border-radius:999px;font-size:11px;line-height:1;padding:1px 5px;cursor:pointer}
+.thumbs img{width:76px;height:76px;object-fit:cover;border-radius:7px;border:1px solid var(--bd);cursor:zoom-in;background:var(--card2)}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:999px;margin-left:5px;white-space:nowrap}
+.t-zim{background:var(--zimbg);color:var(--zim)}.t-yok{background:var(--yokbg);color:var(--yok)}
+.t-dus{background:var(--dusbg);color:var(--dus)}.t-f{background:var(--card2);color:var(--mut)}
+.note{background:var(--card2);border-radius:7px;padding:7px 9px;font-size:12.5px;color:var(--mut);margin:6px 0}
+.crumb{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px;flex-wrap:wrap}
+.det{margin:8px 0 2px;padding:9px;background:var(--bg);border:1px solid var(--bd);border-radius:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
+.kv dt{color:var(--mut);white-space:nowrap}.kv dd{margin:0;overflow-wrap:anywhere}
+.ed{display:grid;gap:6px;margin-top:7px}
+.ed label{font-size:11.5px;color:var(--mut)}
+.ed input,.ed textarea,.ed select{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.lnk{background:var(--zimbg);color:var(--zim);border-radius:7px;padding:6px 8px;font-size:12.5px;margin:5px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lnk button{background:transparent;border:1px solid currentColor;color:inherit;font-size:11.5px;padding:2px 7px}
+.ep{margin-top:10px;padding:10px;border:1px dashed var(--ac);border-radius:9px;background:var(--bg)}
+.eph{font-size:12px;font-weight:600;color:var(--ac);text-transform:uppercase;letter-spacing:.04em}
+.rp{margin:8px 0;max-height:210px;overflow:auto}
+.ep hr{border:0;border-top:1px solid var(--bd);margin:12px 0}
+#vw{position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:60;padding:10px}
+#vw[hidden]{display:none}
+#vi{max-width:96vw;max-height:74vh;border-radius:6px;transition:transform .15s;cursor:zoom-in}
+#vi.zm{transform:scale(2.2);cursor:zoom-out}
+#vc{color:#ddd;font-size:13px;text-align:center}
+#vw .nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#vw .nav button{background:#222;color:#eee;border-color:#555}
+#mw{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+#mw[hidden]{display:none}
+#mc{background:var(--bg);width:100%;max-width:720px;max-height:88vh;border-radius:12px 12px 0 0;padding:12px;overflow:auto;border:1px solid var(--bd)}
+@media(min-width:700px){#mw{align-items:center}#mc{border-radius:12px}}
+.mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cand{border-bottom:1px solid var(--bd);padding:8px 2px;display:flex;gap:9px;align-items:flex-start}
+.sc{font-size:10.5px;color:var(--mut);border:1px solid var(--bd);border-radius:999px;padding:1px 6px;flex-shrink:0;align-self:center}
+.scroll{max-height:62vh;overflow:auto}
+.empty{color:var(--mut);padding:14px 2px;font-size:13.5px}
+.banner{border-radius:8px;padding:8px 10px;font-size:12.5px;margin:0 12px;background:var(--card2);color:var(--mut)}
+.banner.hata{background:var(--dusbg);color:var(--dus)}
+.kipk{font-weight:600}
+#hw{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:12px}
+#hw[hidden]{display:none}
+.hwk{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.hwk .sec{margin-top:14px}
+.hwk .sec button{width:100%;text-align:left;padding:10px 12px;font-size:14.5px}
+.hwk .sec .s{margin-top:5px}
+.phmiss{display:inline-flex;align-items:center;justify-content:center;font-size:10px;line-height:1.1;
+ text-align:center;color:#9a6b00;background:#fff7e6;border:1px dashed #d9a441;border-radius:6px;padding:2px 4px}
+.phmiss.th{width:44px;height:44px;flex:0 0 44px}
+</style></head><body>
+<header>
+<h1>Zimmet Takip <small id="hs"></small></h1>
+<div class="bar">
+<input id="q" placeholder="Ara: monitör, Siemens, 8290, Philips…">
+<button id="edb" class="sm">Kayıt düzenle</button>
+<button id="kdb" class="sm">Kroki düzenle</button>
+<button id="exb" class="sm">Dışa aktar</button>
+<button id="imb" class="sm">İçe aktar</button>
+<button id="labb" class="sm" title="Lab Kroki dosyasında bu tarayıcıya yüklenmiş fotoğrafları alır">Lab'dan aktar</button>
+<button id="dpb" class="sm">Depo</button>
+<button id="pyb" class="sm">Paylaş</button>
+<button id="trb" class="sm">Silinenler</button>
+<input type="file" id="fi" accept=".json" hidden>
+<input type="file" id="up" accept="image/*" multiple hidden>
+</div>
+<div class="tabs">
+<button data-liste="fiz" class="p sm">Liste<span class="n" id="cfiz"></span></button>
+<button data-liste="zim" class="sm">Zimmet Listesi<span class="n" id="czim"></span></button>
+<button data-tab="kroki" class="sm">Kroki</button>
+</div>
+</header>
+<div class="banner" id="bn"></div>
+<main>
+<section id="p-sol">
+<div class="ltabs"><span class="sp"></span><button id="thb" class="sm">🖼 Küçük resimler</button><button id="allb" class="sm">Tümünü göster</button></div>
+<h2><span id="lh">Liste</span></h2><div id="lb" class="scroll"></div></section>
+<section id="p-kroki"><h2>Kroki</h2><div id="kb"></div></section>
+</main>
+<div id="vw" hidden><img id="vi" alt=""><div id="vc"></div>
+<div class="nav"><button id="vp">‹ Önceki</button><button id="vz">Yakınlaştır</button><button id="vn">Sonraki ›</button><button id="vx">Kapat</button></div></div>
+<div id="mw" hidden><div id="mc"></div></div>
+<div id="hw" hidden></div>
+
+<script>
+const SEED={"zim": [], "fiz": {}}, FOTO={}, NM0={}, CIH={}, GAL={"cab": {}, "sh": {}}, MEKAN0=[{"id": "m1", "ad": "Mekan 1", "kon": ["Mekan 1"], "w": 320, "h": 240, "bol": [{"id": "b1", "ad": "Alan 1", "tip": "alan", "x": 20, "y": 20, "w": 160, "h": 100, "foto": []}]}];
+const KEY="zimmet-takip-v2";
+const SURUM="da\u011f\u0131t\u0131m 2026-12-10";
+const $=i=>document.getElementById(i);
+function fold(s){return String(s==null?"":s).replace(/[İIı]/g,"i").replace(/[Şş]/g,"s").replace(/[Ğğ]/g,"g")
+ .replace(/[Üü]/g,"u").replace(/[Öö]/g,"o").replace(/[Çç]/g,"c").toLowerCase()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function uid(p){return (p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+
+// ---- state ---------------------------------------------------------------
+let ST;
+function fresh(){return {v:4,gal:{},gizli:[],zim:JSON.parse(JSON.stringify(SEED.zim)),fiz:JSON.parse(JSON.stringify(SEED.fiz)),
+ link:{},mekan:JSON.parse(JSON.stringify(MEKAN0)),ts:""}}
+// kayıttan okunan nesneyi güncel biçime taşır (saf işlev; depo nereden okuduğunu bilmez)
+function gocur(o){
+ try{
+  if(o&&o.zim&&o.fiz){o.mekan=o.mekan||JSON.parse(JSON.stringify(MEKAN0));o.link=o.link||{};
+  o.gal=o.gal||{};o.gizli=o.gizli||[];
+  if(!(o.v>=4)){   // bağlantılar artık önekli: çıplak değerler kalem bağlantısıdır
+   for(const sc in (o.link||{}))o.link[sc]=(o.link[sc]||[]).map(v=>String(v).indexOf(":")<0?"f:"+v:v);
+   o.v=4}
+  if(!(o.v>=3)){   // görev 01'in bölgeye koyduğu "kalemi bulunamadı" fotoğraflarını raf düzeyine taşı
+   (o.mekan||[]).forEach(m=>(m.bol||[]).forEach(b=>{
+    (b.fotoNot||[]).forEach(n=>{const k=n.sec;if(!k||String(k).indexOf(".")<0)return;
+     o.gal[k]=(o.gal[k]||[]).concat((n.f||[]).filter(x=>(o.gal[k]||[]).indexOf(x)<0));
+     b.foto=(b.foto||[]).filter(x=>(n.f||[]).indexOf(x)<0)});
+    if(b.fotoNot)b.fotoNot=b.fotoNot.filter(n=>!n.sec||String(n.sec).indexOf(".")<0)}));
+   o.v=3}
+  return o}
+ }catch(e){}
+ return fresh()}
+
+
+// ---- place / zone helpers ------------------------------------------------
+function mek(){return ST.mekan.find(m=>m.id==cur)||ST.mekan[0]}
+function konList(m){return (m.kon&&m.kon.length?m.kon:[m.ad]).map(fold)}
+function mekanOfKonum(k){const f=fold(k||"");if(!f)return null;return ST.mekan.find(m=>konList(m).includes(f))||null}
+function zimOfMekan(m){const L=konList(m);return ZIX.filter(z=>L.includes(fold(z.konum||"")))}
+function bolOf(m,id){return (m.bol||[]).find(b=>b.id==id)}
+function cabKey(b,i,j){return b.pre+i+"."+j}
+// every section key a zone owns
+function keysOf(b){
+ if(b.tip=="dolap"){const a=[];for(let i=1;i<=b.sayi;i++)for(let j=1;j<=b.bolme;j++)a.push(cabKey(b,i,j));return a}
+ if(b.tip=="alt")return b.alt.map(x=>x.k);
+ return [b.id]}
+// find which place/zone a section key belongs to
+let KIX={};
+function buildKix(){KIX={};ST.mekan.forEach(m=>(m.bol||[]).forEach(b=>keysOf(b).forEach(k=>{KIX[k]={m:m.id,b:b.id}})))}
+function secName(k){
+ const o=KIX[k];if(!o)return NM0[k]||k;
+ const m=ST.mekan.find(x=>x.id==o.m),b=bolOf(m,o.b);
+ if(!b)return NM0[k]||k;
+ if(b.tip=="dolap"){const p=k.slice(b.pre.length).split(".");return `${m.ad} · ${b.ad} ${p[0]}.${p[1]}`}
+ if(b.tip=="alt"){const a=b.alt.find(x=>x.k==k);return `${m.ad} · ${b.ad}${a&&a.ad!="Genel"?" · "+a.ad:""}`}
+ return `${m.ad} · ${b.ad}`}
+function secShort(k){const o=KIX[k];if(!o)return NM0[k]||k;
+ const m=ST.mekan.find(x=>x.id==o.m),b=bolOf(m,o.b);if(!b)return NM0[k]||k;
+ if(b.tip=="dolap"){const p=k.slice(b.pre.length).split(".");return `${b.ad} ${p[0]}.${p[1]}`}
+ if(b.tip=="alt"){const a=b.alt.find(x=>x.k==k);return a&&a.ad!="Genel"?b.ad+" · "+a.ad:b.ad}
+ return b.ad}
+function secCount(k){return (ST.fiz[k]||[]).filter(x=>!x._del).length}
+function bolCount(b){return keysOf(b).reduce((t,k)=>t+secCount(k),0)}
+
+// ---- indexes -------------------------------------------------------------
+let ZIX,FIX,KEYZIM={};
+function reindex(){
+ buildKix();
+ ZIX=ST.zim.filter(z=>trash||!z._del);
+ FIX=[];for(const k in ST.fiz)ST.fiz[k].forEach(it=>{if(trash||!it._del)FIX.push(Object.assign({_sec:k},it))});
+ ST.zim.forEach(z=>{const c=CIH[z.sicil]||{};
+  z._k=fold([z.sicil,z.kat,z.cins,z.fis,z.tarih,z.kod,z.fiyat,z.yer,z.konum,z.kisi,z.proje,z.acik,z.durum,
+   z.ad||c.ad,z.sorumlu||c.sorumlu,c.marka,c.model,
+   String(z.fiyat).replace(/\./g,""),String(z.fiyat).replace(/\./g,"").replace(",",".")].join(" "))});
+ FIX.forEach(f=>f._k=fold(f.n+" "+secName(f._sec)));
+ KEYZIM={};ZIX.forEach(z=>(ST.link[z.sicil]||[]).forEach(v=>{if(linkGecerli(v))
+  linkAnahtarlari(v).forEach(k=>{KEYZIM[k]=(KEYZIM[k]||0)+1})}))}
+function fizById(id){for(const k in ST.fiz){const i=ST.fiz[k].findIndex(x=>x.id==id);if(i>=0)return{sec:k,i,it:ST.fiz[k][i]}}return null}
+function zimBySicil(s){const i=ST.zim.findIndex(z=>z.sicil==s);return i<0?null:{i,z:ST.zim[i]}}
+function linksOf(s){return (ST.link[s]||[]).filter(linkGecerli)}
+function zimOfFiz(id){const r=[];for(const s in ST.link)if((ST.link[s]||[]).includes("f:"+id))r.push(s);return r}
+function adOf(z){const c=CIH[z.sicil]||{};return z.ad||c.ad||""}
+function sorumluOf(z){const c=CIH[z.sicil]||{};return z.sorumlu||c.sorumlu||""}
+
+// ---- photos: seeded map + IndexedDB for uploads --------------------------
+let dbp,UC={};
+function idb(){return dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open("zimmet-fotolar",1);
+ r.onupgradeneeded=()=>r.result.createObjectStore("p");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+function idbPut(k,v){return idb().then(d=>new Promise((res,rej)=>{const t=d.transaction("p","readwrite");
+ t.objectStore("p").put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)}))}
+function idbDel(k){return idb().then(d=>new Promise((res)=>{const t=d.transaction("p","readwrite");
+ t.objectStore("p").delete(k);t.oncomplete=res;t.onerror=res})).catch(()=>null)}
+function idbGet(k){return idb().then(d=>new Promise((res,rej)=>{const r=d.transaction("p").objectStore("p").get(k);
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})).catch(()=>null)}
+// ---- depo katmanı --------------------------------------------------------
+// Veri ve fotoğraflar tek bir arayüzden okunup yazılır. Bugün tek arka uç var
+// (tarayıcı deposu); görev 12 kullanıcının seçtiği klasörü ikinci arka uç olarak ekleyecek.
+// Klasöre yazmak eşzamansız olduğu için save() artık doğrudan yazmıyor: biriktirip sıraya alıyor.
+const DEPOLAR={};
+DEPOLAR.tarayici={
+ ad:"tarayici",
+ yazma:0,                                  // denetim/ölçüm için
+ hazir(){return Promise.resolve(true)},
+ veriOku(){for(const k of [KEY,"zimmet-takip-v1"]){
+   try{const s=localStorage.getItem(k);if(s)return Promise.resolve(JSON.parse(s))}catch(e){}}
+  return Promise.resolve(null)},
+ veriYaz(o){this.yazma++;localStorage.setItem(KEY,JSON.stringify(o,(k,v)=>k=="_k"?undefined:v));return Promise.resolve()},
+ veriYazSenkron(o){try{this.yazma++;localStorage.setItem(KEY,JSON.stringify(o,(k,v)=>k=="_k"?undefined:v));return true}catch(e){return false}},
+ fotoOku(id){return idbGet(id)},
+ fotoYaz(id,b){return idbPut(id,b).then(r=>{VAR.add(String(id));return r})},
+ fotoSil(id){return idbDel(id).then(r=>{VAR.delete(String(id));return r})},
+ fotoListesi(){return idb().then(d=>new Promise(res=>{try{
+   const r=d.transaction("p").objectStore("p").getAllKeys();
+   r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([])}catch(e){res([])}})).catch(()=>[])},
+ bilgi(){return {ad:"tarayici",yer:"Bu tarayıcı",yazilabilir:true}}
+};
+let DEPO=DEPOLAR.tarayici;
+
+// ---- yazma: biriktir, sıraya al, hatayı göster ---------------------------
+let yazZaman=null, yazSira=Promise.resolve(), yazBekleyen=false, YAZ_HATA="";
+function save(){
+ ST.ts=new Date().toLocaleString("tr-TR");
+ if(!ST.cihaz)ST.cihaz=uid("c");
+ yazBekleyen=true;
+ $("hs").textContent=(SURUM?SURUM+" · ":"")+(ST.ts?"son kayıt "+ST.ts:"");
+ clearTimeout(yazZaman);yazZaman=setTimeout(yazBosalt,400)}
+function yazBosalt(){
+ clearTimeout(yazZaman);yazZaman=null;
+ if(!yazBekleyen)return yazSira;
+ yazBekleyen=false;
+ const kopya=ST;
+ yazSira=yazSira.then(()=>DEPO.veriYaz(kopya)).then(()=>{
+   if(YAZ_HATA){YAZ_HATA="";render()}
+  }).catch(e=>{YAZ_HATA=String(e&&e.message||e);
+   if($("bn")&&typeof seritYaz=="function")seritYaz();});
+ return yazSira}
+addEventListener("beforeunload",()=>{
+ if(!yazBekleyen)return;
+ if(DEPO.veriYazSenkron){yazBekleyen=false;DEPO.veriYazSenkron(ST);return}
+ // klasöre eşzamanlı yazılamıyor: son hâli günlüğe al, açılışta sorulacak
+ if(typeof gunlukYaz=="function")gunlukYaz()});
+addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"&&yazBekleyen)yazBosalt()});
+
+// ---- klasör arka ucu (File System Access) --------------------------------
+// Klasör düzeni:  veri.json  ·  foto\<id>.jpg  ·  BENIOKU.txt
+// Uygulamaya gömülü 457 fotoğraf klasöre KOPYALANMAZ; onlar programın parçası.
+// Desteği olmayan tarayıcıda bu arka uç hiç kullanılmaz (bkz. klasorDesteği).
+const KLASOR_DB="zimmet-depo";
+function klasorDestegi(){return typeof window!=="undefined"&&"showDirectoryPicker" in window}
+function kdb(){return new Promise((res,rej)=>{const r=indexedDB.open(KLASOR_DB,1);
+ r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("h"))r.result.createObjectStore("h")};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function kdbYaz(k,v){return kdb().then(d=>new Promise((res,rej)=>{const t=d.transaction("h","readwrite");
+ t.objectStore("h").put(v,k);t.oncomplete=()=>{d.close();res()};t.onerror=()=>{d.close();rej(t.error)}}))}
+function kdbOku(k){return kdb().then(d=>new Promise(res=>{const r=d.transaction("h").objectStore("h").get(k);
+ r.onsuccess=()=>{d.close();res(r.result||null)};r.onerror=()=>{d.close();res(null)}})).catch(()=>null)}
+function kdbSil(k){return kdb().then(d=>new Promise(res=>{const t=d.transaction("h","readwrite");
+ t.objectStore("h").delete(k);t.oncomplete=()=>{d.close();res()};t.onerror=()=>{d.close();res()}})).catch(()=>null)}
+
+async function izinVar(h,iste){
+ if(!h||typeof h.queryPermission!=="function")return true;   // OPFS gibi izin sormayan tutamaçlar
+ const o={mode:"readwrite"};
+ if(await h.queryPermission(o)==="granted")return true;
+ if(!iste)return false;
+ return (await h.requestPermission(o))==="granted"}
+async function dosyaYaz(dir,ad,veri){const h=await dir.getFileHandle(ad,{create:true});
+ const w=await h.createWritable();await w.write(veri);await w.close()}
+async function dosyaOku(dir,ad){try{const h=await dir.getFileHandle(ad);return await h.getFile()}catch(e){return null}}
+const FOTO_AD=id=>String(id)+".jpg";
+
+DEPOLAR.klasor={
+ ad:"klasor", kok:null, fotoDir:null, yazma:0, sonHata:"",
+ async baglan(kok){this.kok=kok;this.fotoDir=await kok.getDirectoryHandle("foto",{create:true});
+  await this.beniOku();return true},
+ hazir(){return Promise.resolve(!!this.kok)},
+ async veriOku(){const f=await dosyaOku(this.kok,"veri.json");if(!f)return null;
+  const t=await f.text();try{return JSON.parse(t)}catch(e){throw new Error("veri.json okunamadı (bozuk olabilir)")}},
+ async veriYaz(o){
+  // Başka bir yazıcı (başka cihaz ya da başka sekme) araya girdiyse körü körüne üzerine yazma.
+  // Karşılaştırma yalnız ts ile: cihaz kimliği kayıtla birlikte kopyalandığı için ayırt etmez.
+  const metin=JSON.stringify(o,(k,v)=>k=="_k"?undefined:v), yazilanTs=o.ts||"";
+  const f=await dosyaOku(this.kok,"veri.json");
+  if(f){let v=null;try{v=JSON.parse(await f.text())}catch(e){v=null}
+   if(v&&v.ts&&this.sonTs&&v.ts!=this.sonTs){
+    const devam=confirm("Bu klasöre başka bir yerden yazılmış ("+v.ts+")."+NL+NL+
+     "TAMAM: buradaki veriyi yazayım (oradaki değişiklikler kaybolur)."+NL+
+     "İPTAL: klasördeki sürümü al (buradaki son değişiklikler kaybolur).");
+    if(!devam){await klasordenTazele();throw new Error("klasördeki sürüm alındı — yazılmadı")}}}
+  this.yazma++;
+  await dosyaYaz(this.kok,"veri.json",metin);
+  this.sonTs=yazilanTs;gunlukSil()},
+ async fotoOku(id){const f=await dosyaOku(this.fotoDir,FOTO_AD(id));return f||null},
+ async fotoYaz(id,b){await dosyaYaz(this.fotoDir,FOTO_AD(id),b);VAR.add(String(id))},
+ async fotoSil(id){try{await this.fotoDir.removeEntry(FOTO_AD(id))}catch(e){}VAR.delete(String(id))},
+ async fotoListesi(){const a=[];try{for await(const [ad] of this.fotoDir.entries())
+   if(ad.slice(-4)==".jpg")a.push(ad.slice(0,-4))}catch(e){}return a},
+ bilgi(){return {ad:"klasor",yer:this.kok?this.kok.name:"—",yazilabilir:!!this.kok}},
+ async beniOku(){try{await dosyaYaz(this.kok,"BENIOKU.txt",
+"Zimmet Takip — veri klasörü\r\n"+
+"\r\n"+
+"Bu klasör bir programın verisidir, elle düzenlemeyin.\r\n"+
+"  veri.json   kalemler, zimmet listesi, eşleştirmeler ve kroki\r\n"+
+"  foto\        bu klasöre yüklediğiniz fotoğraflar\r\n"+
+"\r\n"+
+"Paylaşmak için: bu klasörü sıkıştırın (sağ tık > Sıkıştır) ve gönderin.\r\n"+
+"Alan kişi: dosyayı açsın, uygulamada 'Klasör seç' deyip bu klasörü göstersin.\r\n"+
+"DİKKAT: Açmak kendi verisinin yerine geçer; iki klasör birleştirilmez.\r\n")}catch(e){}}
+};
+
+// ---- depo değiştirme -----------------------------------------------------
+// Klasöre ilk geçişte bellekteki veri ve yüklenmiş fotoğrafların hepsi kopyalanır.
+async function klasoreGec(kok){
+ const eski=DEPO, ids=yuklenenNumaralar(), bloblar=[];
+ for(const id of ids){try{const b=await eski.fotoOku(id);if(b)bloblar.push([id,b])}catch(e){}}
+ const d=DEPOLAR.klasor;
+ await d.baglan(kok);
+ let n=0;
+ for(const q of bloblar){try{await d.fotoYaz(q[0],q[1]);n++}catch(e){}}
+ DEPO=d;d.sonTs="";
+ await varTazele();
+ await d.veriYaz(ST);
+ await kdbYaz("kok",kok);
+ return {foto:ids.length,kopyalanan:n,eksik:ids.length-n}}
+async function tarayiciyaGec(){
+ const eski=DEPO, d=DEPOLAR.tarayici, ids=yuklenenNumaralar(), bloblar=[];
+ for(const id of ids){try{const b=await eski.fotoOku(id);if(b)bloblar.push([id,b])}catch(e){}}
+ let n=0;
+ for(const q of bloblar){try{await d.fotoYaz(q[0],q[1]);n++}catch(e){}}
+ DEPO=d;
+ await varTazele();
+ await d.veriYaz(ST);
+ await kdbSil("kok");
+ return {foto:ids.length,kopyalanan:n,eksik:ids.length-n}}
+
+// açılışta: saklanan klasörü geri bağla
+// "yok" | "izin" | "hata" | "tamam"
+async function klasorGeriBagla(iste){
+ const kok=await kdbOku("kok");
+ if(!kok)return "yok";
+ try{
+  if(!await izinVar(kok,iste))return "izin";
+  await DEPOLAR.klasor.baglan(kok);DEPO=DEPOLAR.klasor;return "tamam"
+ }catch(e){DEPOLAR.klasor.sonHata=String(e&&e.message||e);return "hata"}}
+// --- klasör yazma: çakışma yalnız ts'e bakar, İPTAL klasördekini alır ---
+async function klasordenTazele(){
+ const d=DEPOLAR.klasor, o=await d.veriOku();
+ if(o){ST=gocur(o);d.sonTs=ST.ts||"";SEL=selYukle();render();}
+ return !!o}
+// --- bekleyen yazma günlüğü (klasörde eşzamanlı yazma yok) ---
+const GUNLUK=KEY+"-bekleyen";
+// tr-TR damgasını karşılaştırılabilir sayıya çevirir ("10.12.2026 14:07:56")
+function tsSayi(t){const m=String(t||"").match(/(\d{1,2})\.(\d{1,2})\.(\d{4})[^\d]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+ if(!m)return 0;return (+m[3])*1e10+(+m[2])*1e8+(+m[1])*1e6+(+m[4])*1e4+(+m[5])*100+(+(m[6]||0))}
+function gunlukYaz(){try{localStorage.setItem(GUNLUK,JSON.stringify(ST,(k,v)=>k=="_k"?undefined:v))}catch(e){}}
+function gunlukOku(){try{const t=localStorage.getItem(GUNLUK);return t?JSON.parse(t):null}catch(e){return null}}
+function gunlukSil(){try{localStorage.removeItem(GUNLUK)}catch(e){}}
+
+
+function src(id){return FOTO[id]||UC[id]||""}
+// Program artık fotoğraf taşımıyor; hangi fotoğrafın var olduğunu DEPO söyler.
+let VAR=new Set();
+async function varTazele(){try{VAR=new Set((await DEPO.fotoListesi()).map(String))}catch(e){VAR=new Set()}}
+function has(id){id=String(id);return VAR.has(id)||!!UC[id]||!!FOTO[id]}
+// Fotoğraflar işaretlemeye GÖMÜLMEZ. Gömülü fotoğraflar ortalama 32 KB'lık data-URI olduğu için
+// 540 satırlık liste her çizimde ~8 MB HTML kuruyordu. Artık <img> yalnız numarayı taşır;
+// görünür alana girdiğinde doldurulur (IntersectionObserver).
+let PO=null;
+function fotoDoldur(im){const id=im.dataset.pid;if(!id)return;
+ im.removeAttribute("data-pid");
+ const s=src(id);
+ if(s){im.src=s;return}
+ DEPO.fotoOku(id).then(b=>{
+  if(b){UC[id]=URL.createObjectURL(b);im.src=UC[id];return}
+  // görüntüsü bu tarayıcıda yok: boş resim kutusu yerine açıklama
+  const n=document.createElement("span");n.className="phmiss "+(im.className||"");
+  n.title="Fotoğraf "+id+" — yalnız yüklendiği tarayıcıda kayıtlı";
+  n.textContent="⃠ foto yok";
+  if(im.parentNode)im.parentNode.replaceChild(n,im)})}
+function hydrate(){
+ if(!PO&&window.IntersectionObserver)PO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){PO.unobserve(e.target);fotoDoldur(e.target)}}),{rootMargin:"300px"});
+ document.querySelectorAll("img[data-pid]").forEach(im=>PO?PO.observe(im):fotoDoldur(im))}
+function imgTag(id,cls,extra){
+ return `<img class="${cls}" data-pid="${esc(id)}" ${extra||""} alt="">`}
+// satır başındaki küçük resim hücresi: yoksa aynı ölçüde boş kutu, birden çoksa adet rozeti
+function thumbCell(ph){
+ if(!SEL.kucuk)return "";
+ if(!ph.length)return '<span class="thw bos"></span>';
+ return `<span class="thw">${imgTag(ph[0],"th",`data-ph="${ph.join(",")}"`)}`+
+  (ph.length>1?`<span class="thn">${ph.length}</span>`:"")+`</span>`}
+function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  c.toBlob(b=>b?res(b):rej(new Error("x")),"image/jpeg",.82)};im.onerror=()=>rej(new Error("x"));im.src=u})}
+async function upload(files,sink){let n=0;
+ for(const f of files){try{const b=await shrink(f),id=uid("u");await DEPO.fotoYaz(id,b);UC[id]=URL.createObjectURL(b);sink(id);n++}catch(e){}}
+ return n}
+
+// ---- eski "Lab Kroki ve Malzeme Listesi" dosyasından aktarma --------------
+// O dosya kendi yüklemelerini "lab-fotolar" IndexedDB'sinde, listesini de
+// "lab-kroki-v4" localStorage anahtarında tutuyordu. İkisi de HTML dosyasına yazılmaz.
+const LAB_KEY="lab-kroki-v4", LAB_DB="lab-fotolar", NL=String.fromCharCode(10);
+// Dikkat: surumsuz open() veritabani yoksa onu BOS olarak yaratir; eski Lab dosyasi sonra
+// ayni surumu actiginda "p" deposu hic olusmaz ve o dosyada fotograf yuklemesi bozulur.
+// Bu yuzden once var mi diye bakiyor, yoksa ozgun dosyadaki gibi depoyu kendimiz aciyoruz.
+async function labIdb(){
+ try{if(indexedDB.databases){const ls=await indexedDB.databases();
+  if(!ls.some(d=>d.name==LAB_DB))return null}}catch(e){}
+ return new Promise((res,rej)=>{try{const r=indexedDB.open(LAB_DB,1);
+  r.onupgradeneeded=()=>{try{if(!r.result.objectStoreNames.contains("p"))r.result.createObjectStore("p")}catch(e){}};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function labGet(d,k){return new Promise(res=>{try{
+ if(!d.objectStoreNames.contains("p"))return res(null);
+ const r=d.transaction("p").objectStore("p").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)
+ }catch(e){res(null)}})}
+// tohumdaki (SEED) fotoğraf numaraları — farkı bulmak için
+function seedRefs(k,ad){const L=SEED.fiz[k]||[];
+ const it=L.find(x=>fold(x.n)==fold(ad));return it&&it.f?it.f:[]}
+
+async function labAktar(){
+ let sv=null;
+ try{const t=localStorage.getItem(LAB_KEY);if(t)sv=JSON.parse(t)}catch(e){}
+ if(!sv||typeof sv!="object"){
+  alert("Bu tarayıcıda Lab dosyasının kaydı bulunamadı."+NL+NL+
+   "Tarayıcı deposu açılış yoluna bağlıdır: Lab dosyasını çift tıklayarak açıyorsanız "+
+   "bu dosyayı da aynı yoldan açın.");return}
+
+ const yeni={};           // kalem kimliği -> eklenecek numaralar
+ const artan=[];          // eşleşmeyen: [bölüm anahtarı, ad, numaralar]
+ let n=0;
+ for(const k in sv){
+  const kullanildi=new Set();
+  (sv[k]||[]).forEach(li=>{
+   if(li.g)return;                                   // galeri sözde satırı
+   const f=(li.f||[]).filter(Boolean);if(!f.length)return;
+   const taban=seedRefs(k,li.n||"");
+   const fark=f.filter(x=>taban.indexOf(x)<0);        // tohumda olmayan her numara
+   if(!fark.length)return;
+   const hedef=(ST.fiz[k]||[]).find(x=>fold(x.n)==fold(li.n||"")&&!kullanildi.has(x.id));
+   if(hedef){kullanildi.add(hedef.id);
+    const ek=fark.filter(x=>(hedef.f||[]).indexOf(x)<0);
+    if(ek.length){(yeni[hedef.id]=yeni[hedef.id]||[]).push(...ek);n+=ek.length}}
+   else artan.push([k,li.n||"",fark])})}
+
+ if(!n&&!artan.length){alert("Aktarılacak fotoğraf bulunamadı — Lab dosyasının bu tarayıcıdaki "+
+  "kaydında tohumda olmayan fotoğraf yok.");return}
+
+ // --- numaraları yerleştir (ikinci kez çalıştırmak hiçbir şey eklememeli) ---
+ const eklenen=new Set();
+ for(const id in yeni){const r=fizById(id);if(!r)continue;
+  const ek=yeni[id].filter(x=>(r.it.f||[]).indexOf(x)<0);
+  if(ek.length){r.it.f=(r.it.f||[]).concat(ek);ek.forEach(x=>eklenen.add(x))}}
+ const kalemEk=eklenen.size;
+ let bolgeEk=0,yersiz=0;
+ artan.forEach(([k,ad,f])=>{
+  const o=KIX[k];
+  const m=o&&ST.mekan.find(x=>x.id==o.m),b=m&&bolOf(m,o.b);
+  if(!b){yersiz+=f.length;return}
+  b.foto=b.foto||[];
+  const ek=f.filter(x=>b.foto.indexOf(x)<0);
+  if(!ek.length)return;
+  b.foto=b.foto.concat(ek);bolgeEk+=ek.length;ek.forEach(x=>eklenen.add(x));
+  // nereden geldiği kayıtta kalsın (görev 07 bunları raf düzeyine taşıyacak)
+  b.fotoNot=(b.fotoNot||[]).concat([{ad:ad,sec:k,f:ek}])});
+
+ if(!eklenen.size){alert("Aktarılacak yeni fotoğraf yok — Lab dosyasındaki fotoğrafların hepsi "+
+  "zaten ekli."+(yersiz?NL+yersiz+" fotoğrafın bölümü bu krokide yok, yerleştirilemedi.":""));return}
+
+ // --- görüntüleri taşı ---
+ let tasinan=0,bulunamayan=0,d=null;
+ try{d=await labIdb()}catch(e){d=null}
+ for(const id of eklenen){
+  if(FOTO[id])continue;                              // gömülü fotoğraf, taşımaya gerek yok
+  const b=d?await labGet(d,id):null;
+  if(b){await DEPO.fotoYaz(id,b);UC[id]=URL.createObjectURL(b);tasinan++}else bulunamayan++}
+ if(d&&d.close)d.close();
+
+ save();render();
+ alert(kalemEk+" fotoğraf kalemlere eklendi."+
+  (bolgeEk?NL+bolgeEk+" fotoğrafın kalemi bulunamadı; bulundukları bölgenin fotoğrafı olarak eklendi.":"")+
+  (yersiz?NL+yersiz+" fotoğrafın bölümü bu krokide yok, yerleştirilemedi.":"")+
+  (tasinan?NL+tasinan+" görüntü bu dosyanın deposuna taşındı.":"")+
+  (bulunamayan?NL+bulunamayan+" görüntü bu tarayıcıda bulunamadı (numarası yine de eklendi).":""))}
+
+// ---- bölge / dolap / bölme fotoğrafları -----------------------------------
+// Liste anahtarı (lk): "b:<bolgeId>" | "c:<bolgeId>:<dolap>" | "s:<bolumAnahtari>" | "f:<kalemId>"
+// Tohum fotoğraflar (GAL) silinmez; listeden kaldırılanlar ST.gizli'ye yazılır.
+function gizliMi(lk,id){return (ST.gizli||[]).indexOf(lk+"|"+id)>=0}
+function suz(lk,arr){return (arr||[]).filter(x=>has(x)&&!gizliMi(lk,x))}
+function cabFoto(b,i){return suz("c:"+b.id+":"+i,((GAL.cab||{})[b.pre+i]||[]).concat(((b.cfoto||{})[i])||[]))}
+function shFoto(k){return suz("s:"+k,((GAL.sh||{})[k]||[]).concat((ST.gal||{})[k]||[]))}
+function bolgeOwnFoto(b){return suz("b:"+b.id,b.foto||[])}
+function fizFoto(f){return suz("f:"+f.id,f.f||[])}
+// bölge şeridi = bölgenin kendi fotoğrafları + içindeki dolap ve bölmelerin tekrarsız birleşimi
+function bolgeFotoListe(b){const o=[],s=new Set();
+ const ek=(a,et)=>a.forEach(x=>{if(!s.has(x)){s.add(x);o.push({id:x,et:et})}});
+ ek(bolgeOwnFoto(b),"");
+ if(b.tip=="dolap"){for(let i=1;i<=b.sayi;i++){ek(cabFoto(b,i),"Dolap "+i);
+   for(let j=1;j<=b.bolme;j++)ek(shFoto(cabKey(b,i,j)),"Dolap "+i+"."+j)}}
+ else keysOf(b).forEach(k=>ek(shFoto(k),secShort(k)));
+ return o}
+function dolapFotoListe(b,i){const o=[],s=new Set();
+ const ek=(a,et)=>a.forEach(x=>{if(!s.has(x)){s.add(x);o.push({id:x,et:et})}});
+ ek(cabFoto(b,i),"");
+ for(let j=1;j<=b.bolme;j++)ek(shFoto(cabKey(b,i,j)),"bölme "+j);
+ return o}
+// şerit: yatay kaydırılır, ilk 24 gösterilir, gerisi "tamamını aç" ile
+let SERIT=[];
+function serit(liste,lk){
+ if(!liste.length)return "";
+ SERIT=liste.map(x=>x.id);
+ const n=liste.length;
+ return `<div class="serit">`+liste.slice(0,24).map((x,i)=>
+  `<span class="fw">${imgTag(x.id,"",`data-ser="${i}"`)}`+
+  (x.et?`<span class="fet">${esc(x.et)}</span>`:"")+
+  (edit&&lk?`<button class="fx" data-fsil="${esc(lk)}~${esc(x.id)}" title="Bu listeden kaldır">×</button>`:"")+
+  `</span>`).join("")+`</div>`+
+  (n>24?`<div class="acts"><button class="sm" data-phall="1">📷 ${n} fotoğrafın tamamını aç</button></div>`:"");}
+function fotoKullanimda(id){
+ for(const k in ST.fiz)if(ST.fiz[k].some(it=>(it.f||[]).indexOf(id)>=0))return true;
+ for(const m of ST.mekan)for(const b of (m.bol||[])){
+  if((b.foto||[]).indexOf(id)>=0)return true;
+  const cf=b.cfoto||{};for(const i in cf)if((cf[i]||[]).indexOf(id)>=0)return true}
+ const g=ST.gal||{};for(const k in g)if((g[k]||[]).indexOf(id)>=0)return true;
+ return false}
+function fotoKaldir(lk,id){
+ const p=lk.split(":"),t=p[0],m0=mek();
+ if(t=="b"){const b=bolOf(m0,p[1]);if(b){b.foto=(b.foto||[]).filter(x=>x!=id);
+  (b.fotoNot||[]).forEach(n=>n.f=(n.f||[]).filter(x=>x!=id))}}
+ else if(t=="c"){const b=bolOf(m0,p[1]);if(b){b.cfoto=b.cfoto||{};b.cfoto[p[2]]=(b.cfoto[p[2]]||[]).filter(x=>x!=id)}}
+ else if(t=="s"){ST.gal=ST.gal||{};ST.gal[p[1]]=(ST.gal[p[1]]||[]).filter(x=>x!=id)}
+ else if(t=="f"){const r=fizById(p[1]);if(r)r.it.f=(r.it.f||[]).filter(x=>x!=id)}
+ ST.gizli=ST.gizli||[];
+ if(!gizliMi(lk,id))ST.gizli.push(lk+"|"+id);
+ let mesaj="";
+ if(!fotoKullanimda(id)){DEPO.fotoSil(id);delete UC[id];
+  mesaj="Bu fotoğraf başka hiçbir yerde kullanılmıyordu; görüntüsü de silindi."}
+ else mesaj="Fotoğraf yalnız bu listeden kaldırıldı; başka yerde kullanıldığı için görüntüsü duruyor.";
+ save();render();if(mesaj)$("bn").innerHTML=esc(mesaj)}
+
+// ---- bağlantılar: kalem ya da konum --------------------------------------
+// ST.link = { "<sicil>": ["f:<kalemId>" | "s:<bolumAnahtari>" | "d:<mekan>/<bolge>/<dolapNo>"
+//                        | "b:<mekan>/<bolge>" | "m:<mekan>"] }
+// Önekler ayrı tutulmak zorunda: "İlk alan" bölgesinin kimliği de 1, "Genel" bölüm anahtarı da 1.
+function linkParca(v){const i=String(v).indexOf(":");return i<0?["f",String(v)]:[v.slice(0,i),v.slice(i+1)]}
+function linkMekBol(a){const p=String(a).split("/");const m=ST.mekan.find(x=>x.id==p[0]);
+ return {m:m,b:m?bolOf(m,p[1]):null,n:+p[2]}}
+function linkGecerli(v){const q=linkParca(v),t=q[0],a=q[1];
+ if(t=="f")return !!fizById(a);
+ if(t=="s")return !!KIX[a];
+ if(t=="d"){const o=linkMekBol(a);return !!(o.b&&o.b.tip=="dolap"&&o.n>=1&&o.n<=o.b.sayi)}
+ if(t=="b"){const o=linkMekBol(a);return !!o.b}
+ if(t=="m")return !!ST.mekan.find(x=>x.id==a);
+ return false}
+function linkAd(v){const q=linkParca(v),t=q[0],a=q[1];
+ if(t=="f"){const r=fizById(a);return r?r.it.n:"(silinmiş kalem)"}
+ if(t=="s")return secName(a);
+ if(t=="d"){const o=linkMekBol(a);return o.b?`${o.m.ad} · ${o.b.ad} ${o.n} — dolabın tamamı`:"(silinmiş dolap)"}
+ if(t=="b"){const o=linkMekBol(a);return o.b?`${o.m.ad} · ${o.b.ad} — bölgenin tamamı`:"(silinmiş bölge)"}
+ if(t=="m"){const m=ST.mekan.find(x=>x.id==a);return m?m.ad+" — mekânın tamamı":"(silinmiş mekân)"}
+ return String(v)}
+function linkAnahtarlari(v){const q=linkParca(v),t=q[0],a=q[1];
+ if(t=="f"){const r=fizById(a);return r?[r.sec]:[]}
+ if(t=="s")return KIX[a]?[a]:[];
+ if(t=="d"){const o=linkMekBol(a);if(!o.b)return [];const r=[];
+  for(let j=1;j<=o.b.bolme;j++)r.push(cabKey(o.b,o.n,j));return r}
+ if(t=="b"){const o=linkMekBol(a);return o.b?keysOf(o.b):[]}
+ if(t=="m"){const m=ST.mekan.find(x=>x.id==a);return m?(m.bol||[]).reduce((r,b)=>r.concat(keysOf(b)),[]):[]}
+ return []}
+function linkFoto(v){const q=linkParca(v),t=q[0],a=q[1];
+ if(t=="s")return shFoto(a);
+ if(t=="d"){const o=linkMekBol(a);return o.b?dolapFotoListe(o.b,o.n).map(x=>x.id):[]}
+ if(t=="b"){const o=linkMekBol(a);return o.b?bolgeFotoListe(o.b).map(x=>x.id):[]}
+ return []}
+// o anda seçili düzeyin bağlantı değeri
+function seciliLink(m,bz){
+ if(!bz)return "m:"+m.id;
+ if(bz.tip=="dolap"&&cab)return sub?"s:"+cabKey(bz,cab,sub):"d:"+m.id+"/"+bz.id+"/"+cab;
+ if(bz.tip=="alt"&&subalt&&bz.alt.some(a=>a.k==subalt))return "s:"+subalt;
+ return "b:"+m.id+"/"+bz.id}
+function zimOfLink(v){const ks=linkAnahtarlari(v),s=new Set(ks);
+ return ZIX.filter(z=>linksOf(z.sicil).some(w=>w==v||linkAnahtarlari(w).some(k=>s.has(k))))}
+
+// ---- photo viewer --------------------------------------------------------
+let vl=[],vn=0;
+function openPh(list,start){vl=(list||[]).filter(has);if(!vl.length)return;vn=start||0;showPh();$("vw").hidden=false}
+function showPh(){const id=vl[vn],s=src(id);const im=$("vi");im.classList.remove("zm");
+ if(s)im.src=s;else{im.removeAttribute("src");DEPO.fotoOku(id).then(b=>{if(vl[vn]!=id)return;
+  if(b){UC[id]=URL.createObjectURL(b);im.src=UC[id]}
+  else $("vc").textContent="Fotoğraf "+id+" — bu fotoğraf yalnız yüklendiği tarayıcıda kayıtlı, burada bulunamadı."})}
+ $("vc").textContent="Fotoğraf "+id+(vl.length>1?"  ("+(vn+1)+"/"+vl.length+")":"")}
+
+// ---- view state ----------------------------------------------------------
+// Seçimin tek kaynağı SEL. cur / zon / cab / sub / subalt bunun alanlarına bakan
+// takma adlardır; eski kod olduğu gibi çalışır ama durum tek yerde tutulur.
+//   liste  : soldaki etkin liste — "fiz" (fiziksel) | "zim" (zimmet)
+//   kapsam : "tumu" (krokideki seçim yok sayılır) | "secim"
+//   mekan  : mekân kimliği, ya da "diger" (hiçbir mekâna düşmeyenler — görev 04)
+//   bolge / dolap / bolme / alt : mekânın altındaki seçim; null = o düzeyin tamamı
+const SEL_KEY="zimmet-takip-sel";
+function SEL0(){return {liste:"fiz",kapsam:"tumu",mekan:ST.mekan[0].id,
+ bolge:null,dolap:null,bolme:null,alt:null,kucuk:true}}
+function selGecerli(s){
+ if(!s||typeof s!="object")return false;
+ if(s.liste!="fiz"&&s.liste!="zim")return false;
+ if(s.kapsam!="tumu"&&s.kapsam!="secim")return false;
+ if("kucuk" in s&&typeof s.kucuk!="boolean")return false;
+ if(s.mekan!="diger"&&!ST.mekan.some(m=>m.id==s.mekan))return false;
+ if(s.bolge){const m=ST.mekan.find(x=>x.id==s.mekan);if(!m||!bolOf(m,s.bolge))return false}
+ return true}
+let SEL=null;
+function selYukle(){try{const t=localStorage.getItem(SEL_KEY);if(t){const o=JSON.parse(t);
+ if(selGecerli(o))return Object.assign(SEL0(),o)}}catch(e){}return SEL0()}
+function selKaydet(){try{localStorage.setItem(SEL_KEY,JSON.stringify(SEL))}catch(e){}}
+[["cur","mekan"],["zon","bolge"],["cab","dolap"],["sub","bolme"],["subalt","alt"]]
+ .forEach(([ad,alan])=>Object.defineProperty(globalThis,ad,{configurable:true,
+  get(){return SEL[alan]},set(v){SEL[alan]=v;selKaydet()}}));
+// krokide bölge/dolap/bölme/alt seçmek kapsamı kendiliğinden daraltır (görev 03 bunu kullanır)
+function kapsamDaralt(){if(SEL.kapsam!="secim"){SEL.kapsam="secim";selKaydet()}}
+let tab="liste", term="",
+    edit=false, kedit=false, trash=false, open1=null, flash=null;
+
+// ---- kapsam: listeleri süzen tek yer -------------------------------------
+// null döner => sınır yok (her şey). Dizi döner => yalnız bu bölüm anahtarları.
+function kapsamAnahtarlari(){
+ if(SEL.kapsam=="tumu")return null;
+ if(SEL.mekan=="diger")return [];   // fizKapsam bunu digerFiz() ile karşılar
+ const m=mek();if(!m)return [];
+ const bl=SEL.bolge?[bolOf(m,SEL.bolge)].filter(Boolean):(m.bol||[]);
+ let ks=[];
+ bl.forEach(b=>{
+  if(b.tip=="dolap"&&SEL.bolge&&SEL.dolap){
+   if(SEL.bolme)ks.push(cabKey(b,SEL.dolap,SEL.bolme));
+   else for(let j=1;j<=b.bolme;j++)ks.push(cabKey(b,SEL.dolap,j))}
+  else if(b.tip=="alt"&&SEL.bolge&&SEL.alt&&b.alt.some(a=>a.k==SEL.alt))ks.push(SEL.alt);
+  else ks=ks.concat(keysOf(b))});
+ return ks}
+// "Diğer": hiçbir mekâna düşmeyenler
+// fiziksel -> bölüm anahtarı hiçbir mekânın ürettiği anahtara denk gelmiyor (KIX'te yok)
+// zimmet   -> konumu hiçbir mekânın takma adına uymuyor VE bir mekândaki kaleme bağlı değil
+function digerFiz(){return FIX.filter(f=>!KIX[f._sec])}
+function digerZim(){
+ const yerli=new Set();
+ ST.mekan.forEach(m=>zimOfMekan(m).forEach(z=>yerli.add(z.sicil)));
+ ZIX.forEach(z=>{if(linksOf(z.sicil).some(v=>linkAnahtarlari(v).some(k=>KIX[k])))yerli.add(z.sicil)});
+ return ZIX.filter(z=>!yerli.has(z.sicil))}
+function digerSayi(){return SEL.liste=="zim"?digerZim().length:digerFiz().length}
+function fizKapsam(){const ks=kapsamAnahtarlari();
+ if(SEL.mekan=="diger"&&SEL.kapsam=="secim")return digerFiz();
+ if(ks===null)return FIX.slice();
+ const s=new Set(ks);return FIX.filter(f=>s.has(f._sec))}
+// Zimmet kaydında konum yalnız oda düzeyindedir. Mekân düzeyinde konum adı eşleşmesi
+// artı bağlantılar; mekândan aşağıda YALNIZ bağlantı yoluyla gelenler.
+function zimKapsam(){
+ if(SEL.kapsam=="tumu")return ZIX.slice();
+ if(SEL.mekan=="diger")return digerZim();
+ const m=mek();if(!m)return [];
+ const ks=new Set(kapsamAnahtarlari()||[]);
+ const bagli=ZIX.filter(z=>linksOf(z.sicil).some(v=>linkAnahtarlari(v).some(k=>ks.has(k))));
+ if(SEL.bolge)return bagli;
+ const sicil=new Set(zimOfMekan(m).map(z=>z.sicil));
+ bagli.forEach(z=>sicil.add(z.sicil));
+ return ZIX.filter(z=>sicil.has(z.sicil))}
+const SEC_YOKSAYILDI='<div class="note">Kroki seçimi yok sayılıyor — <b>Seçime göre</b> düğmesine basınca liste seçili bölüme daralır.</div>';
+const ZIM_KAPSAM_NOT="Zimmet kayıtlarında konum yalnız oda düzeyinde tutulur; bu bölümde "+
+ "zimmetli kalem görünmesi için zimmet kalemini buradaki bir eşya ya da dolapla eşleştirin.";
+
+// ---- floor plan ----------------------------------------------------------
+function planSvg(){
+ const m=mek(), hz=hitZones();
+ const body=(m.bol||[]).map(b=>{
+  const c=bolCount(b), on=zon==b.id, hit=hz.has(b.id);
+  const ic=b.tip=="dolap"?"▦ ":b.tip=="alt"?"▤ ":"";
+  return `<g><rect class="z${on?" on":""}${hit?" hit":""}" data-b="${esc(b.id)}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3"/>`+
+   `<text x="${b.x+8}" y="${b.y+18}">${ic}${esc(b.ad)}</text>`+
+   `<text class="cnt" x="${b.x+8}" y="${b.y+32}">${c} kalem${b.tip=="dolap"?" · "+b.sayi+" dolap":""}${(b.foto||[]).length?" · 📷"+b.foto.length:""}</text>`+
+   (kedit?`<rect class="rz" data-rz="${esc(b.id)}" x="${b.x+b.w-9}" y="${b.y+b.h-9}" width="9" height="9"/>`:"")+`</g>`}).join("");
+ return `<svg viewBox="0 0 ${m.w} ${m.h}" id="plan" class="${kedit?"ked":""}">${body}</svg>`}
+
+// ---- cabinet rack: cabinets laid out in rows, each split into shelves -----
+function rackSvg(b){
+ const cols=Math.ceil(b.sayi/b.sira), W=320, pad=4;
+ const cw=(W-pad*2)/cols, lab=15, shh=15, ch=lab+b.bolme*shh, H=pad*2+b.sira*(ch+8);
+ let s=`<svg viewBox="0 0 ${W} ${H}" id="rack">`;
+ for(let i=1;i<=b.sayi;i++){
+  const r=Math.floor((i-1)/cols), c=(i-1)%cols;
+  const x=pad+c*cw, y=pad+r*(ch+8);
+  const dolapSecili=cab==i&&!sub;
+  s+=`<rect class="cb${dolapSecili?" on":""}" data-cabhd="${i}" x="${x+1}" y="${y+1}" width="${cw-3}" height="${lab-2}"/>`+
+     `<text class="cl" x="${x+cw/2}" y="${y+11}" text-anchor="middle">Dolap ${i}${cabFoto(b,i).length?" 📷":""}</text>`;
+  for(let j=1;j<=b.bolme;j++){
+   const k=cabKey(b,i,j), n=secCount(k), on=cab==i&&sub==j;
+   const yy=y+lab+(j-1)*shh;
+   s+=`<rect class="sh${on?" on":""}${dolapSecili?" cabon":""}${n?"":" mt"}${KEYZIM[k]?" zm":""}" data-cab="${i}" data-sub="${j}" x="${x+1}" y="${yy}" width="${cw-3}" height="${shh-1.5}"/>`+
+      `<text class="sl" x="${x+5}" y="${yy+shh-5.5}">${i}.${j}</text>`+
+      `<text class="sn" x="${x+cw-6}" y="${yy+shh-5.5}" text-anchor="end">${n||""}</text>`}}
+ return s+`</svg>`}
+
+function hitZones(){const s=new Set();if(!term)return s;const t=fold(term);
+ FIX.forEach(f=>{if(f._k.includes(t)){const o=KIX[f._sec];if(o&&o.m==cur)s.add(o.b)}});return s}
+
+// ---- navigation ----------------------------------------------------------
+// Bir kaleme ya da konuma gidince: Liste sekmesi açılır, kroki seçimi yapılır,
+// ilgili satır açılır, görünür alana kaydırılır ve kısa süre vurgulanır.
+let vurgu=null, SECNOT="", vurguNo=0;
+// art arda iki atlamada eski zamanlayıcı yenisini söndürmesin diye sayaç
+function vurguBitir(no){if(vurgu&&(no===undefined||no===vurguNo)){vurgu=null;render()}}
+function kaydirVurgu(){const el=document.querySelector("[data-vur]")||document.querySelector("[data-sec-mark]");
+ if(el)el.scrollIntoView({block:"center"})}
+function gitSonu(){if(innerWidth<900)setTab("sol");selKaydet();render();kaydirVurgu();
+ if(vurgu){const no=++vurguNo;setTimeout(()=>vurguBitir(no),2400)}}
+function goSec(k,o){o=o||{};const x=KIX[k];if(!x)return false;
+ cur=x.m;const b=bolOf(mek(),x.b);zon=x.b;cab=null;sub=null;subalt=null;
+ if(b&&b.tip=="dolap"){const p=k.slice(b.pre.length).split(".");cab=+p[0];sub=+p[1]}
+ if(b&&b.tip=="alt")subalt=k;
+ kapsamDaralt();SEL.liste="fiz";SECNOT=o.not||"";
+ term="";$("q").value="";flash=k;setTimeout(()=>{flash=null;render()},2400);
+ if(o.fiz){open1="f:"+o.fiz;vurgu={tip:"fiz",id:o.fiz}}
+ gitSonu();return true}
+// bağlantı değerine göre doğru düzeyi seç (bölme / dolap / bölge / mekân)
+function goKonum(v,not){const q=linkParca(v),t=q[0],a=q[1];
+ if(t=="s")return goSec(a,{not:not});
+ const o=linkMekBol(a);
+ if(t=="d"&&o.b){cur=o.m.id;zon=o.b.id;cab=o.n;sub=null;subalt=null}
+ else if(t=="b"&&o.b){cur=o.m.id;zon=o.b.id;cab=null;sub=null;subalt=null}
+ else if(t=="m"){const m=ST.mekan.find(x=>x.id==a);if(!m)return false;cur=m.id;zon=null;cab=null;sub=null;subalt=null}
+ else return false;
+ kapsamDaralt();SEL.liste="fiz";SECNOT=not||"";term="";$("q").value="";
+ gitSonu();return true}
+function jumpLink(z,v){const q=linkParca(v),ad=adOf(z)||z.kat;
+ if(q[0]=="f"){const r=fizById(q[1]);
+  return r?goSec(r.sec,{fiz:q[1],not:`<div class="note">📍 <b>${esc(ad)}</b> (${esc(z.sicil)}) bu kalemle eşleştirilmiş.</div>`}):false}
+ return goKonum(v,`<div class="note">📍 <b>${esc(ad)}</b> (${esc(z.sicil)}) buraya bağlı — ${esc(linkAd(v))}.</div>`)}
+function secimListesi(z,ls){
+ $("mc").innerHTML=`<div class="mh"><div><b>${esc(adOf(z)||z.kat)}</b>
+   <div class="s">${ls.length} yerde bağlı — hangisine gidilsin?</div></div>
+  <button class="sm" id="mx">Vazgeç</button></div>`+
+  ls.map(v=>`<div class="cand"><div class="nmx">${esc(linkAd(v))}</div>
+   <button class="p sm" data-git="${esc(z.sicil)}|${esc(v)}">Git</button></div>`).join("");
+ $("mw").hidden=false;$("mx").onclick=()=>{$("mw").hidden=true}}
+function jumpZim(z){
+ const ls=linksOf(z.sicil);
+ if(ls.length>1){secimListesi(z,ls);return}
+ if(ls.length==1&&jumpLink(z,ls[0]))return;
+ const m=mekanOfKonum(z.konum);
+ if(m){cur=m.id;zon=null;cab=null;sub=null;subalt=null;kapsamDaralt();SEL.liste="fiz";
+  SECNOT=`<div class="note"><b>${esc(adOf(z)||z.kat)}</b> (${esc(z.sicil)}) henüz bir eşya ile
+   eşleştirilmemiş — konumu "${esc(z.konum)}" olduğu için mekân düzeyinde gösteriliyor.
+   <button class="p sm" data-mz="${esc(z.sicil)}">Eşleştir</button></div>`;
+  term="";$("q").value="";gitSonu();return}
+ // hiçbir mekâna uymuyor ya da konum boş: Zimmet sekmesinde kal, "Diğer"i seç
+ SEL.mekan="diger";zon=null;cab=null;sub=null;subalt=null;kapsamDaralt();SEL.liste="zim";
+ open1="z:"+z.sicil;vurgu={tip:"zim",id:z.sicil};
+ SECNOT=`<div class="note">Bu kalem hiçbir mekâna bağlı değil${z.konum?` — konumu "${esc(z.konum)}" krokide tanımlı değil`:" — konumu girilmemiş"}.
+  <button class="p sm" data-mz="${esc(z.sicil)}">Eşleştir</button></div>`;
+ term="";$("q").value="";gitSonu()}
+function jumpFiz(f){
+ const zs=zimOfFiz(f.id);
+ const not=zs.length?`<div class="note">Bu kalem zimmetli — ${zs.map(s=>`<button class="sm" data-gz="${esc(s)}">${esc(s)}</button>`).join(" ")}</div>`:"";
+ goSec(f._sec,{fiz:f.id,not:not})}
+
+// ---- rows ----------------------------------------------------------------
+function zrow(z){
+ const op=open1=="z:"+z.sicil, ad=adOf(z), ls=linksOf(z.sicil), ph=[];
+ ls.forEach(v=>{const q=linkParca(v);
+  if(q[0]=="f"){const r=fizById(q[1]);if(r)fizFoto(Object.assign({id:q[1]},r.it)).forEach(x=>ph.push(x))}
+  else linkFoto(v).forEach(x=>ph.push(x))});
+ return `<li data-zs="${esc(z.sicil)}"${vurgu&&vurgu.tip=="zim"&&vurgu.id==z.sicil?' data-vur="1" class="vur"':""}>
+ <div class="hd"><div class="tgw" data-tg="z:${esc(z.sicil)}">
+  ${thumbCell(ph)}</div>
+  <div class="nmx" data-tg="z:${esc(z.sicil)}"><b>${esc(ad||z.kat||"—")}</b>
+   <span class="tag t-zim">zimmetli</span>${ls.length?`<span class="tag t-f">${ls.length} eşleşme</span>`:'<span class="tag t-yok">eşleşmedi</span>'}${z._del?'<span class="tag t-dus">silindi</span>':""}
+   <div class="s"><b>${esc(z.sicil)}</b> · ${esc(z.fiyat)} TL</div>
+   <div class="s clamp">${esc(z.cins)}</div></div>
+  <button class="loc" data-jz="${esc(z.sicil)}" title="Krokide göster">📍 ${z.konum?esc(z.konum):"konum yok"} ›</button>
+ </div>${op?zdet(z,ls,ph):""}</li>`}
+function zdet(z,ls,ph){const c=CIH[z.sicil]||{};
+ return `<div class="det">
+ ${ph.length?`<div class="thumbs">${ph.map((id,i)=>imgTag(id,"",`data-ph="${ph.join(",")}" data-pi="${i}"`)).join("")}</div>`:
+   '<div class="s">Fotoğraf yok — eşleştirilen fiziksel kalemin fotoğrafları burada görünür.</div>'}
+ <dl class="kv"><dt>Sicil</dt><dd>${esc(z.sicil)}</dd><dt>Kategori</dt><dd>${esc(z.kat)}</dd>
+  <dt>Resmî ad</dt><dd>${esc(z.cins)}</dd>
+  ${c.model?`<dt>Model</dt><dd>${esc(c.marka?c.marka+" ":"")}${esc(c.model)}</dd>`:""}
+  <dt>Fiş / tarih</dt><dd>${esc(z.fis)} · ${esc(z.tarih)}</dd>
+  <dt>Taşınır kodu</dt><dd>${esc(z.kod)}</dd><dt>Birim fiyat</dt><dd>${esc(z.fiyat)} TL</dd>
+  <dt>Konum</dt><dd>${esc(z.konum)||"<i>girilmedi</i>"}</dd>
+  ${z.kisi?`<dt>Kişi</dt><dd>${esc(z.kisi)}</dd>`:""}${sorumluOf(z)?`<dt>Sorumlu</dt><dd>${esc(sorumluOf(z))}</dd>`:""}
+  ${z.yer?`<dt>Kendi notunuz</dt><dd>${esc(z.yer)}</dd>`:""}${z.proje?`<dt>Proje</dt><dd>${esc(z.proje)}</dd>`:""}
+  ${z.acik?`<dt>Açıklama</dt><dd>⚠ ${esc(z.acik)}</dd>`:""}</dl>
+ ${ls.map(v=>{const q=linkParca(v),ks=linkAnahtarlari(v);
+   if(q[0]=="f"){const r=fizById(q[1]);return r?`<div class="lnk"><span>🔗 ${esc(r.it.q)} × ${esc(r.it.n)}</span>
+    <span><button data-gs="${esc(r.sec)}">Krokide</button> <button data-unl="${esc(z.sicil)}|${esc(v)}">Kaldır</button></span></div>`:""}
+   return `<div class="lnk"><span>📍 ${esc(linkAd(v))}</span><span>${ks.length?`<button data-gs="${esc(ks[0])}">Krokide</button> `:""}<button data-unl="${esc(z.sicil)}|${esc(v)}">Kaldır</button></span></div>`}).join("")}
+ ${edit?`<div class="ed">
+  <label>Okunabilir ad</label><input data-ze="${esc(z.sicil)}|ad" value="${esc(adOf(z))}">
+  <label>Kategori</label><input data-ze="${esc(z.sicil)}|kat" value="${esc(z.kat)}">
+  <label>Konum</label><input data-ze="${esc(z.sicil)}|konum" value="${esc(z.konum)}">
+  <label>Kişi</label><input data-ze="${esc(z.sicil)}|kisi" value="${esc(z.kisi)}">
+  <label>Kendi notunuz</label><input data-ze="${esc(z.sicil)}|yer" value="${esc(z.yer)}">
+  <label>Açıklama</label><textarea data-ze="${esc(z.sicil)}|acik" rows="2">${esc(z.acik)}</textarea></div>`:""}
+ <div class="acts"><button class="p sm" data-mz="${esc(z.sicil)}">Eşleştir</button>
+  ${z._del?`<button class="sm" data-zr="${esc(z.sicil)}">Geri al</button>`:`<button class="sm dn" data-zd="${esc(z.sicil)}">Sil</button>`}</div></div>`}
+
+function frow(f){
+ const op=open1=="f:"+f.id, ph=fizFoto(f), zs=zimOfFiz(f.id);
+ return `<li data-fid="${esc(f.id)}"${flash==f._sec?' data-sec-mark="1"':""}${vurgu&&vurgu.tip=="fiz"&&vurgu.id==f.id?' data-vur="1" class="vur"':""}>
+ <div class="hd"><div class="tgw" data-tg="f:${esc(f.id)}">${thumbCell(ph)}</div>
+  <span class="qty" data-tg="f:${esc(f.id)}">${esc(f.q)}</span>
+  <div class="nmx" data-tg="f:${esc(f.id)}">${esc(f.n)}
+   ${zs.length?'<span class="tag t-zim">zimmetli</span>':'<span class="tag t-f">zimmetsiz</span>'}${f._del?'<span class="tag t-dus">silindi</span>':""}
+   <div class="s">${esc(secShort(f._sec))}${ph.length>1?" · "+ph.length+" foto":""}</div></div>
+  <button class="loc" data-jf="${esc(f.id)}" title="Krokide göster">📍 ›</button>
+ </div>${op?fdet(f,ph,zs):""}</li>`}
+function fdet(f,ph,zs){
+ return `<div class="det">
+ ${ph.length?`<div class="thumbs">${ph.map((id,i)=>`<span class="fw">`+imgTag(id,"",`data-ph="${ph.join(",")}" data-pi="${i}"`)+
+   (edit?`<button class="fx" data-fsil="f:${esc(f.id)}~${esc(id)}" title="Bu kalemden kaldır">×</button>`:"")+`</span>`).join("")}</div>`:'<div class="s">Fotoğraf yok.</div>'}
+ ${edit?`<div class="acts"><button class="sm" data-upf="${esc(f.id)}">📷 Fotoğraf ekle</button></div>`:""}
+ ${zs.map(s=>{const r=zimBySicil(s);return r?`<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z)||r.z.kat)}</span><button data-unl="${esc(s)}|${esc(f.id)}">Kaldır</button></div>`:""}).join("")}
+ ${edit?`<div class="ed"><label>Adet</label><input data-fe="${esc(f.id)}|q" value="${esc(f.q)}">
+  <label>Ad</label><input data-fe="${esc(f.id)}|n" value="${esc(f.n)}"></div>`:""}
+ <div class="acts"><button class="p sm" data-mf="${esc(f.id)}">Eşleştir</button>
+  ${f._del?`<button class="sm" data-fr="${esc(f.id)}">Geri al</button>`:`<button class="sm dn" data-fd="${esc(f.id)}">Sil</button>`}</div></div>`}
+
+// ---- matching ------------------------------------------------------------
+const STOP=new Set(["ve","ile","diger","icin","adet","markasiz","muhtelif","tipi","tip","adi","bir",
+ "arastirma","uretim","amacli","cihaz","cihazlar","aletler","aletleri","makineleri","makine","grubu","gurubu",
+ "yukaridaki","gruplarda","siniflandirilamayan","ozel","genel","yeni","kalem","takim","parca"]);
+const SYN={monitor:["ekran"],ekran:["monitor"],bilgisayar:["kasa","desktop"],kasa:["bilgisayar"],
+ dizustu:["laptop","notebook"],laptop:["dizustu"],yazici:["printer"],printer:["yazici"],
+ lokomotif:["loko","tren"],sandalye:["koltuk"],koltuk:["sandalye"],dolap:["kabin"],
+ guc:["kaynagi","ups"],ups:["kesintisiz"],sensor:["dedektor"],dedektor:["sensor"]};
+function toks(s){return [...new Set(fold(s).split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!STOP.has(w)))]}
+function expand(a){const o=new Set(a);a.forEach(w=>(SYN[w]||[]).forEach(x=>o.add(x)));return [...o]}
+function score(a,b){const A=fold(a),B=fold(b),ta=expand(toks(a)),tb=expand(toks(b));
+ let s=0;const seen=new Set();
+ tb.forEach(w=>{if(!seen.has(w)&&A.includes(w)){s++;seen.add(w)}});
+ ta.forEach(w=>{if(!seen.has(w)&&B.includes(w)){s++;seen.add(w)}});return s}
+let mode=null,mkey=null,mq="";
+function openMatch(k,key){mode=k;mkey=key;mq="";drawMatch()}
+function drawMatch(){
+ let head,cands,linked;
+ const q=mq?fold(mq):null;
+ if(mode=="z"){const z=zimBySicil(mkey).z,base=[adOf(z),z.kat,z.cins,(CIH[z.sicil]||{}).model||""].join(" ");
+  head=`<b>${esc(adOf(z)||z.kat)}</b><div class="s">${esc(z.sicil)} · ${esc(z.cins)}</div>`;
+  linked=linksOf(mkey);
+  const bagli=new Set(linked.map(v=>linkParca(v)[1]));
+  cands=FIX.filter(f=>!f._del&&!bagli.has(f.id)).map(f=>({f,sc:q?(f._k.includes(q)?99:0):score(base,f.n)}))
+   .filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,60)
+   .map(x=>`<div class="cand">${thumbCell(fizFoto(x.f))}
+    <div class="nmx">${esc(x.f.n)}<div class="s">${esc(x.f.q)} adet · ${esc(secShort(x.f._sec))}</div></div>
+    <span class="sc">${x.sc==99?"arama":x.sc+" ortak"}</span>
+    <button class="p sm" data-ln="${esc(mkey)}|f:${esc(x.f.id)}">Bağla</button></div>`).join("")}
+ else if(mode=="k"){            // KONUM kipi: bölge / dolap / bölme ile eşleştirme
+  const ks=linkAnahtarlari(mkey),n=ks.reduce((t,k)=>t+secCount(k),0);
+  const o=linkMekBol(linkParca(mkey)[1]);
+  const mk=linkParca(mkey)[0]=="s"?(KIX[linkParca(mkey)[1]]?ST.mekan.find(x=>x.id==KIX[linkParca(mkey)[1]].m):null):o.m;
+  const takma=mk?konList(mk):[];
+  head=`<b>${esc(linkAd(mkey))}</b><div class="s">${ks.length} bölüm · ${n} fiziksel kalem</div>`;
+  linked=zimOfLink(mkey).filter(z=>linksOf(z.sicil).includes(mkey)).map(z=>z.sicil);
+  const base=linkAd(mkey);
+  cands=ZIX.filter(z=>!z._del&&!linked.includes(z.sicil))
+   .map(z=>({z,sc:q?(z._k.includes(q)?99:0)
+     :score(base,[adOf(z),z.kat,z.cins].join(" "))+(takma.includes(fold(z.konum||""))?2:0)}))
+   .filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,60)
+   .map(x=>`<div class="cand"><div class="nmx"><b>${esc(adOf(x.z)||x.z.kat)}</b>
+    <div class="s">${esc(x.z.sicil)} · ${esc(x.z.konum||"konum yok")} · ${esc(x.z.cins)}</div></div>
+    <span class="sc">${x.sc==99?"arama":x.sc+" puan"}</span>
+    <button class="p sm" data-ln="${esc(x.z.sicil)}|${esc(mkey)}">Bağla</button></div>`).join("")}
+ else{const r=fizById(mkey),f=r.it;
+  head=`<b>${esc(f.n)}</b><div class="s">${esc(f.q)} adet · ${esc(secShort(r.sec))}</div>`;
+  linked=zimOfFiz(mkey);
+  cands=ZIX.filter(z=>!z._del&&!linked.includes(z.sicil))
+   .map(z=>({z,sc:q?(z._k.includes(q)?99:0):score(f.n,[adOf(z),z.kat,z.cins].join(" "))}))
+   .filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,60)
+   .map(x=>`<div class="cand"><div class="nmx"><b>${esc(adOf(x.z)||x.z.kat)}</b>
+    <div class="s">${esc(x.z.sicil)} · ${esc(x.z.cins)}</div></div>
+    <span class="sc">${x.sc==99?"arama":x.sc+" ortak"}</span>
+    <button class="p sm" data-ln="${esc(x.z.sicil)}|f:${esc(mkey)}">Bağla</button></div>`).join("")}
+ const lh=linked.map(k=>{
+  if(mode=="z")return `<div class="lnk"><span>🔗 ${esc(linkAd(k))}</span><button data-unl="${esc(mkey)}|${esc(k)}">Kaldır</button></div>`;
+  const r=zimBySicil(k);return r?`<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z)||r.z.kat)}</span><button data-unl="${esc(k)}|${esc(mkey)}">Kaldır</button></div>`:""}).join("");
+ $("mc").innerHTML=`<div class="mh"><div>${head}</div><button class="sm" id="mx">Kapat</button></div>
+  ${lh?`<div class="note">Bağlı olanlar</div>${lh}`:""}
+  <div class="note">${mode=="k"?"Bu konumun tamamına bağlanacak zimmet kalemini seçin. Adaylar ad benzerliğine ve konum adına göre sıralı.":"Adaylar ad benzerliğine göre sıralı. Bulamazsanız arayın."}</div>
+  <input id="mqi" placeholder="Adda ara…" value="${esc(mq)}" style="width:100%;margin-bottom:8px">
+  ${cands||'<div class="empty">Aday yok — arama kutusuyla deneyin.</div>'}`;
+ $("mw").hidden=false;hydrate();
+ $("mx").onclick=()=>{$("mw").hidden=true};
+ $("mqi").oninput=e=>{mq=e.target.value.trim();drawMatch();const n=$("mqi");n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
+
+// ---- list pane -----------------------------------------------------------
+// kırıntı çubuğu: her parçası bir düzeye çıkarır
+function kirinti(m,bz){
+ let o=`<div class="crumb"><button class="sm" data-back="1">‹ ${esc(m.ad)}</button>`;
+ if(bz.tip=="dolap"){
+  o+=` › <button class="sm${cab?"":" p"}" data-crumb="b">${esc(bz.ad)}</button>`;
+  if(cab)o+=` › <button class="sm${sub?"":" p"}" data-crumb="c">Dolap ${cab}</button>`;
+  if(sub)o+=` › <button class="sm p" data-crumb="s">Bölme ${sub}</button>`}
+ else o+=` › <b>${esc(bz.ad)}</b>`;
+ return o+`</div>`}
+
+function renderSol(){SEL.liste=="zim"?renderZim():renderList()}
+
+function renderList(){
+ const b=$("lb"),h=$("lh"),m=mek(),ON=SECNOT;
+ if(term){const t=fold(term);
+  const ff=FIX.filter(f=>f._k.includes(t)),zn=ZIX.filter(z=>z._k.includes(t)).length;
+  h.textContent=`Arama: ${ff.length} fiziksel kalem`;
+  b.innerHTML=ON+(!zn&&ff.length?'<div class="note">Zimmet listesinde karşılığı yok — resmî terim farklı olabilir (monitör→EKRAN, bilgisayar→KASA).</div>':"")+
+   (zn?`<div class="note">Zimmet listesinde de ${zn} sonuç var — <button class="sm" data-liste="zim">Zimmet Listesi'ne geç</button></div>`:"")+
+   (ff.length?"<ul>"+ff.slice(0,300).map(frow).join("")+"</ul>":'<div class="empty">Eşleşen fiziksel kalem yok.</div>');return}
+ if(SEL.mekan=="diger"&&SEL.kapsam=="secim"){
+  const items=digerFiz();
+  h.textContent="Diğer — mekâna bağlı olmayan kalemler";
+  if(!items.length){b.innerHTML='<div class="note">Hiçbir mekâna bağlı olmayan fiziksel kalem yok — 540 kalemin hepsi bir bölüme düşüyor.</div>';return}
+  let o="",son=null;
+  items.forEach(f=>{if(f._sec!==son){if(son!==null)o+="</ul>";son=f._sec;
+    o+=`<div class="note">Bölüm "${esc(son)}" artık hiçbir mekânda tanımlı değil</div><ul>`}
+   o+=frow(f)});
+  b.innerHTML=ON+`<div class="note">Bu kalemlerin bölümü silinmiş ya da yeniden adlandırılmış.
+   Yerine koymak için kalemi bir eşyayla eşleştirin ya da krokide o bölümü yeniden oluşturun.</div>`+o+"</ul>";
+  return}
+ const bz=(SEL.kapsam=="secim"&&zon)?bolOf(m,zon):null;
+ if(bz){
+  h.textContent=bz.ad;
+  let head=ON+kirinti(m,bz),anahtarlar,fotoListe,fotoLk,ekleDugme="";
+  if(bz.tip=="dolap"){
+   anahtarlar=cab?(sub?[cabKey(bz,cab,sub)]:Array.from({length:bz.bolme},(_,j)=>cabKey(bz,cab,j+1))):keysOf(bz);
+   const n=anahtarlar.reduce((t,k)=>t+secCount(k),0);
+   if(sub){fotoListe=shFoto(anahtarlar[0]).map(x=>({id:x,et:""}));fotoLk="s:"+anahtarlar[0];
+    ekleDugme=`<button class="sm" data-ups="${esc(anahtarlar[0])}">📷 Bölmeye fotoğraf ekle</button>`}
+   else if(cab){fotoListe=dolapFotoListe(bz,cab);fotoLk="c:"+bz.id+":"+cab;
+    ekleDugme=`<button class="sm" data-upc="${esc(bz.id)}:${cab}">📷 Dolaba fotoğraf ekle</button>`}
+   else{fotoListe=bolgeFotoListe(bz);fotoLk="b:"+bz.id;
+    ekleDugme=`<button class="sm" data-upb="${esc(bz.id)}">📷 Bölgeye fotoğraf ekle</button>`}
+   head+=`<div class="note">`+(cab
+     ?(sub?`<b>Dolap ${cab} · bölme ${sub}</b> — ${n} kalem, ${fotoListe.length} fotoğraf`
+          :`<b>Dolap ${cab}</b> — ${bz.bolme} bölme, ${n} kalem, ${fotoListe.length} fotoğraf`)
+     :`<b>Bölgenin tamamı</b> — ${bz.sayi} dolap, ${bz.sayi*bz.bolme} bölme, ${n} kalem, ${fotoListe.length} fotoğraf`)+
+    `</div>`+
+    (cab?"":`<div class="s">Sağdaki dolap görünümünde bir dolabın başlığına dokununca o dolabın tamamı, bir bölmeye dokununca yalnız o bölme listelenir.</div>`)}
+  else if(bz.tip=="alt"){
+   const hepsi=!subalt||!bz.alt.some(a=>a.k==subalt);
+   anahtarlar=hepsi?bz.alt.map(a=>a.k):[subalt];
+   if(hepsi){fotoListe=bolgeFotoListe(bz);fotoLk="b:"+bz.id;
+    ekleDugme=`<button class="sm" data-upb="${esc(bz.id)}">📷 Bölgeye fotoğraf ekle</button>`}
+   else{fotoListe=shFoto(subalt).map(x=>({id:x,et:""}));fotoLk="s:"+subalt;
+    ekleDugme=`<button class="sm" data-ups="${esc(subalt)}">📷 Bu bölüme fotoğraf ekle</button>`}
+   head+=`<div class="g"><button class="sm ${hepsi?"p":""}" data-alt="">Tümü (${bolCount(bz)})</button>`+
+    bz.alt.map(a=>`<button class="sm ${!hepsi&&subalt==a.k?"p":""}" data-alt="${esc(a.k)}">${esc(a.ad)} (${secCount(a.k)})</button>`).join("")+`</div>`}
+  else{anahtarlar=[bz.id];fotoListe=bolgeFotoListe(bz);fotoLk="b:"+bz.id;
+   ekleDugme=`<button class="sm" data-upb="${esc(bz.id)}">📷 Bölgeye fotoğraf ekle</button>`}
+  head+=serit(fotoListe,fotoLk);
+  const kLink=seciliLink(m,bz),kBagli=ZIX.filter(z=>linksOf(z.sicil).includes(kLink));
+  head+=`<div class="acts"><button class="p sm" data-mkon="${esc(kLink)}">🔗 Buraya zimmet bağla</button>`+
+   ((edit||kedit)?ekleDugme:"")+`</div>`+
+   kBagli.map(z=>`<div class="lnk"><span>🔗 ${esc(adOf(z)||z.kat)} — ${esc(z.sicil)}</span>
+    <button data-unl="${esc(z.sicil)}|${esc(kLink)}">Kaldır</button></div>`).join("");
+  let out="";
+  anahtarlar.forEach(k=>{const items=FIX.filter(f=>f._sec==k);if(!items.length)return;
+   out+=(anahtarlar.length>1?`<div class="note">${esc(secShort(k))} — ${items.length}</div>`:"")+
+    "<ul>"+items.map(frow).join("")+"</ul>"});
+  b.innerHTML=head+(out||'<div class="empty">Bu bölümde kayıtlı kalem yok.</div>')+
+   (edit&&anahtarlar.length==1?`<div class="acts"><button class="p sm" data-add="${esc(anahtarlar[0])}">+ Kalem ekle</button></div>`:"");
+  return}
+ // kapsam görünümü — yalnız FİZİKSEL kalemler, bölümlere göre öbeklenmiş
+ const tumu=SEL.kapsam=="tumu", items=fizKapsam();
+ h.textContent=tumu?"Tüm fiziksel kalemler":m.ad;
+ let head=ON;
+ if(tumu&&(zon||cab||SEL.mekan=="diger"))head+=SEC_YOKSAYILDI;
+ else if(!tumu)head+=`<div class="note">${esc(m.ad)} · <b>${items.length}</b> fiziksel kalem.
+  Krokiden bir bölge seçin ya da bir kalemin 📍 düğmesine basın.</div>
+  <div class="note">Bu mekâna sayılan zimmet konumları: <b>${esc((m.kon||[m.ad]).join(", "))}</b>${kedit?" — Kroki düzenle panelinden değiştirin.":""}</div>`;
+ let out="",son=null;
+ items.forEach(f=>{if(f._sec!==son){if(son!==null)out+="</ul>";son=f._sec;
+   out+=`<div class="note">${esc(tumu?secName(son):secShort(son))} — ${secCount(son)}</div><ul>`}
+  out+=frow(f)});
+ if(son!==null)out+="</ul>";
+ b.innerHTML=head+(out||'<div class="empty">Bu kapsamda fiziksel kalem yok.</div>')}
+
+// ---- kroki pane ----------------------------------------------------------
+function renderKroki(){
+ const diger=SEL.mekan=="diger",dn=digerSayi();
+ const m=mek(),bz=diger?null:(zon?bolOf(m,zon):null);
+ let s=`<div class="g">`+ST.mekan.map(x=>`<button class="sm ${!diger&&x.id==cur?"p":""}" data-mk="${esc(x.id)}">${esc(x.ad)}</button>`).join("")+
+  `<button class="sm ${diger?"p":""}${dn?"":" dim"}" data-mk="diger" title="Hiçbir mekânda bulunmayan ${SEL.liste=="zim"?"zimmet":"fiziksel"} kalemler">Diğer (${dn})</button>`+
+  (kedit?`<button class="sm" data-newm="1">＋ Mekân</button>`:"")+`</div>`;
+ if(diger){
+  $("kb").innerHTML=s+`<div class="note"><b>Diğer</b> — hiçbir mekâna bağlı olmayan kalemler.
+   Burada krokide gösterilecek bir yer yok.</div>
+   <div class="note">Fiziksel: <b>${digerFiz().length}</b> kalem (bölümü hiçbir mekânda tanımlı değil).<br>
+   Zimmet: <b>${digerZim().length}</b> kalem (konumu hiçbir mekânın "zimmet konum adları" listesine
+   uymuyor ve bir eşyayla eşleştirilmemiş).</div>
+   ${dn?"":'<div class="note">Etkin listede mekân dışında kalan yok.</div>'}`;
+  return}
+ if(bz&&bz.tip=="dolap"&&!kedit){
+  s+=`<div class="crumb"><button class="sm" data-back="1">‹ Kroki</button> <b>${esc(bz.ad)}</b> — ${bz.sayi} dolap, ${bz.sira} sıra, dolap başına ${bz.bolme} bölme</div>`+rackSvg(bz)+
+   `<div class="s" style="margin-top:6px">Bir rafa/bölmeye dokunun. Dolu bölmeler koyu, sayılar kalem adedidir.</div>`}
+ else{s+=planSvg()+`<div class="s" style="margin-top:6px">${kedit?"Bölgeleri sürükleyin; sağ alt köşeden boyutlandırın.":"Bir bölgeye dokunun. Kırmızı çerçeve arama sonucudur."}</div>`}
+ if(kedit)s+=editPanel(m,bz);
+ $("kb").innerHTML=s}
+
+function editPanel(m,bz){
+ let s=`<div class="ep"><div class="eph">Kroki düzenle</div>
+  <div class="ed"><label>Mekân adı</label><input data-me="ad" value="${esc(m.ad)}">
+   <label>Zimmet konum adları (virgülle)</label><input data-me="kon" value="${esc((m.kon||[m.ad]).join(", "))}">
+   <div class="two"><div><label>Genişlik</label><input data-me="w" type="number" value="${m.w}"></div>
+    <div><label>Yükseklik</label><input data-me="h" type="number" value="${m.h}"></div></div></div>
+  <div class="acts"><button class="sm" data-newb="1">＋ Bölge ekle</button>
+   ${ST.mekan.length>1?`<button class="sm dn" data-delm="1">Mekânı sil</button>`:""}</div>`;
+ if(bz){s+=`<hr><div class="eph">Bölge: ${esc(bz.ad)}</div>
+  <div class="ed"><label>Ad</label><input data-be="ad" value="${esc(bz.ad)}">
+   <label>Tür</label><select data-be="tip">
+    <option value="alan"${bz.tip=="alan"?" selected":""}>Düz alan</option>
+    <option value="alt"${bz.tip=="alt"?" selected":""}>Alt bölümlü alan</option>
+    <option value="dolap"${bz.tip=="dolap"?" selected":""}>Dolap grubu</option></select>`;
+  if(bz.tip=="dolap")s+=`<div class="rp">${rackSvg(bz)}</div><div class="three">
+    <div><label>Dolap sayısı</label><input data-be="sayi" type="number" min="1" max="60" value="${bz.sayi}"></div>
+    <div><label>Sıra</label><input data-be="sira" type="number" min="1" max="6" value="${bz.sira}"></div>
+    <div><label>Bölme/dolap</label><input data-be="bolme" type="number" min="1" max="12" value="${bz.bolme}"></div></div>`;
+  s+=`<div class="two"><div><label>x</label><input data-be="x" type="number" value="${bz.x}"></div>
+    <div><label>y</label><input data-be="y" type="number" value="${bz.y}"></div></div>
+   <div class="two"><div><label>en</label><input data-be="w" type="number" value="${bz.w}"></div>
+    <div><label>boy</label><input data-be="h" type="number" value="${bz.h}"></div></div></div>
+  <div class="acts"><button class="sm" data-upb="${esc(bz.id)}">📷 Fotoğraf ekle</button>
+   <button class="sm dn" data-delb="${esc(bz.id)}">Bölgeyi sil</button></div>`}
+ else s+=`<div class="s" style="margin-top:8px">Düzenlemek için krokiden bir bölge seçin.</div>`;
+ return s+`</div>`}
+
+function renderZim(){
+ const b=$("lb"),h=$("lh"),m=mek(),ON=SECNOT;
+ if(term){const t=fold(term);
+  const zf=ZIX.filter(z=>z._k.includes(t)),fn=FIX.filter(f=>f._k.includes(t)).length;
+  h.textContent=`Arama: ${zf.length} zimmet kalemi`;
+  b.innerHTML=ON+(fn?`<div class="note">Liste sekmesinde de ${fn} sonuç var — <button class="sm" data-liste="fiz">Liste'ye geç</button></div>`:"")+
+   (zf.length?"<ul>"+zf.slice(0,300).map(zrow).join("")+"</ul>":'<div class="empty">Eşleşen zimmet kalemi yok.</div>');return}
+ if(SEL.mekan=="diger"&&SEL.kapsam=="secim"){
+  const liste=digerZim();
+  h.textContent="Diğer — mekâna bağlı olmayan zimmet kalemleri";
+  let head=ON+`<div class="note"><b>${liste.length}</b> kalem. Konumları hiçbir mekânın
+   "zimmet konum adları" listesine uymuyor ve bir eşyayla eşleştirilmemişler.
+   Eşleştirdiğinizde ya da konum adını bir mekâna eklediğinizde buradan çıkarlar.</div>`;
+  if(!liste.length){b.innerHTML=head+'<div class="empty">Mekân dışında kalan zimmet kalemi yok.</div>';return}
+  const bos=liste.filter(z=>!String(z.konum||"").trim()),dolu=liste.filter(z=>String(z.konum||"").trim());
+  const by={};dolu.forEach(z=>{(by[z.konum]=by[z.konum]||[]).push(z)});
+  const ks=Object.keys(by).sort((a,c)=>by[c].length-by[a].length);
+  b.innerHTML=head+ks.map(k=>`<div class="note">${esc(k)} — ${by[k].length}</div><ul>`+by[k].map(zrow).join("")+"</ul>").join("")+
+   (bos.length?`<div class="note">Konum girilmemiş — ${bos.length}</div><ul>`+bos.map(zrow).join("")+"</ul>":"");
+  return}
+ const tumu=SEL.kapsam=="tumu",liste=zimKapsam(),bz=zon?bolOf(m,zon):null;
+ h.textContent=tumu?"Zimmet listesi":m.ad+(bz?" · "+bz.ad:"")+" — zimmet";
+ let head=ON+(tumu
+  ?`<div class="note">${ZIX.length} kalem. 📍 düğmesi krokide gösterir.</div>`+((zon||cab||SEL.mekan=="diger")?SEC_YOKSAYILDI:"")
+  :`<div class="note">${esc(m.ad)}${bz?" · "+esc(bz.ad):""} — <b>${liste.length}</b> zimmet kalemi.</div>`);
+ head+=(edit?'<div class="acts"><button class="p sm" data-addz="1">+ Zimmet kalemi ekle</button></div>':"");
+ if(!liste.length){b.innerHTML=head+`<div class="empty">${bz?ZIM_KAPSAM_NOT:"Bu mekâna kayıtlı zimmet kalemi yok."}</div>`;return}
+ if(!tumu){b.innerHTML=head+"<ul>"+liste.map(zrow).join("")+"</ul>";return}
+ const by={};liste.forEach(z=>{const k=z.konum||"(konum girilmedi)";(by[k]=by[k]||[]).push(z)});
+ const ks=Object.keys(by).sort((a,c)=>by[c].length-by[a].length);
+ b.innerHTML=head+ks.map(k=>`<div class="note">${esc(k)} — ${by[k].length}</div><ul>`+by[k].map(zrow).join("")+"</ul>").join("")}
+
+function setTab(t){
+ if(t=="liste"||t=="zimmet")t="sol";
+ tab=t;
+ const mm=innerWidth<900;
+ $("p-sol").hidden=mm&&tab!="sol";
+ $("p-kroki").hidden=mm&&tab!="kroki";
+ sekmeIsik()}
+function sekmeIsik(){const mm=innerWidth<900;
+ document.querySelectorAll(".tabs [data-liste]").forEach(b=>
+  b.className="sm"+(SEL.liste==b.dataset.liste&&(!mm||tab=="sol")?" p":""));
+ const k=document.querySelector('.tabs [data-tab="kroki"]');
+ if(k)k.className="sm"+(mm&&tab=="kroki"?" p":"")}
+// sekme etiketlerindeki sayılar + "Tümünü göster" düğmesi
+function sekmeSayilari(){
+ if(term){const t=fold(term);
+  $("cfiz").textContent=" ("+FIX.filter(f=>f._k.includes(t)).length+" sonuç)";
+  $("czim").textContent=" ("+ZIX.filter(z=>z._k.includes(t)).length+" sonuç)"}
+ else if(SEL.kapsam=="tumu"){
+  $("cfiz").textContent=" ("+FIX.length+")";$("czim").textContent=" ("+ZIX.length+")"}
+ else{$("cfiz").textContent=" ("+fizKapsam().length+" / "+FIX.length+")";
+  $("czim").textContent=" ("+zimKapsam().length+" / "+ZIX.length+")"}
+ $("thb").className="sm"+(SEL.kucuk?" p":"");
+ $("thb").title=SEL.kucuk?"Küçük resimleri gizle":"Küçük resimleri göster";
+ $("allb").title=SEL.kapsam=="tumu"?"Krokideki seçime göre süz":"Krokideki seçimi yok say, hepsini göster";
+ $("allb").className="sm"+(SEL.kapsam=="tumu"?" p":"")}
+function render(){reindex();renderSol();renderKroki();sekmeSayilari();sekmeIsik();hydrate();seritYaz()}
+
+// ---- keep items when a zone's shape changes ------------------------------
+function rekey(b,oldKeys){
+ const nk=keysOf(b), keep=new Set(nk), dest=nk[0];
+ oldKeys.forEach(k=>{if(!keep.has(k)&&ST.fiz[k]&&ST.fiz[k].length){
+  ST.fiz[dest]=(ST.fiz[dest]||[]).concat(ST.fiz[k]);delete ST.fiz[k]}});
+ nk.forEach(k=>ST.fiz[k]=ST.fiz[k]||[])}
+
+// ---- drag / resize on the floor plan -------------------------------------
+let drag=null;
+function svgScale(){const s=$("plan");if(!s)return null;const r=s.getBoundingClientRect(),m=mek();
+ return {sx:m.w/r.width,sy:m.h/r.height}}
+document.addEventListener("pointerdown",e=>{
+ if(!kedit)return;
+ const rz=e.target.closest("[data-rz]"), zz=e.target.closest("[data-b]");
+ if(!rz&&!zz)return;
+ const id=(rz||zz).dataset.rz||(rz||zz).dataset.b, b=bolOf(mek(),id);if(!b)return;
+ const sc=svgScale();if(!sc)return;
+ drag={b,mode:rz?"rz":"mv",x0:e.clientX,y0:e.clientY,bx:b.x,by:b.y,bw:b.w,bh:b.h,sc,moved:false};
+ zon=id;e.preventDefault()},true);
+document.addEventListener("pointermove",e=>{
+ if(!drag)return;
+ const dx=(e.clientX-drag.x0)*drag.sc.sx, dy=(e.clientY-drag.y0)*drag.sc.sy, m=mek();
+ const sn=v=>Math.round(v/2)*2;
+ if(Math.abs(dx)>1||Math.abs(dy)>1)drag.moved=true;
+ if(drag.mode=="mv"){drag.b.x=Math.max(0,Math.min(m.w-drag.b.w,sn(drag.bx+dx)));
+  drag.b.y=Math.max(0,Math.min(m.h-drag.b.h,sn(drag.by+dy)))}
+ else{drag.b.w=Math.max(24,Math.min(m.w-drag.b.x,sn(drag.bw+dx)));
+  drag.b.h=Math.max(24,Math.min(m.h-drag.b.y,sn(drag.bh+dy)))}
+ const g=document.querySelector(`[data-b="${CSS.escape(drag.b.id)}"]`);
+ if(g){g.setAttribute("x",drag.b.x);g.setAttribute("y",drag.b.y);g.setAttribute("width",drag.b.w);g.setAttribute("height",drag.b.h);
+  const t=g.parentNode.querySelectorAll("text");if(t[0]){t[0].setAttribute("x",drag.b.x+8);t[0].setAttribute("y",drag.b.y+18)}
+  if(t[1]){t[1].setAttribute("x",drag.b.x+8);t[1].setAttribute("y",drag.b.y+32)}
+  const h=g.parentNode.querySelector("[data-rz]");if(h){h.setAttribute("x",drag.b.x+drag.b.w-9);h.setAttribute("y",drag.b.y+drag.b.h-9)}}
+ e.preventDefault()},true);
+document.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(d.moved){save();render()}else render()},true);
+
+// ---- clicks --------------------------------------------------------------
+let upTarget=null;
+document.addEventListener("click",e=>{
+ if(e.target.closest&&e.target.closest("#kb"))SECNOT="";
+ if(drag)return;
+ const T=s=>e.target.closest("["+s+"]");let x;
+ if((x=T("data-ph"))){openPh(x.dataset.ph.split(","),+(x.dataset.pi||0));e.stopPropagation();return}
+ if((x=T("data-ser"))){openPh(SERIT,+x.dataset.ser);e.stopPropagation();return}
+ if(T("data-phall")){openPh(SERIT,0);return}
+ if((x=T("data-fsil"))){const q=x.dataset.fsil.split("~");
+  if(confirm("Bu fotoğraf buradan kaldırılsın mı?"))fotoKaldir(q[0],q[1]);return}
+ if((x=T("data-upc"))){const q=x.dataset.upc.split(":");upTarget={t:"c",id:q[0],i:q[1]};$("up").click();return}
+ if((x=T("data-ups"))){upTarget={t:"s",key:x.dataset.ups};$("up").click();return}
+ if((x=T("data-jz"))){const r=zimBySicil(x.dataset.jz);if(r)jumpZim(r.z);return}
+ if((x=T("data-jf"))){const r=fizById(x.dataset.jf);
+  if(r)jumpFiz(Object.assign({},r.it,{id:x.dataset.jf,_sec:r.sec}));return}
+ if((x=T("data-gs"))){goSec(x.dataset.gs);return}
+ if((x=T("data-liste"))){SEL.liste=x.dataset.liste;selKaydet();open1=null;
+  if(innerWidth<900)setTab("sol");render();return}
+ if((x=T("data-tg"))){open1=open1==x.dataset.tg?null:x.dataset.tg;render();return}
+ if((x=T("data-mk"))){SEL.mekan=x.dataset.mk;zon=null;cab=null;sub=null;subalt=null;open1=null;
+  kapsamDaralt();                       // mekân seçmek de bir seçimdir: liste o mekâna daralır
+  if(innerWidth<900&&SEL.mekan=="diger")setTab("sol");
+  render();return}
+ if((x=T("data-back"))){if(zon&&bolOf(mek(),zon)&&bolOf(mek(),zon).tip=="dolap"&&cab){cab=null;sub=null}else zon=null;render();return}
+ if((x=T("data-b"))&&!kedit){zon=x.dataset.b;cab=null;sub=null;subalt=null;kapsamDaralt();
+  const b=bolOf(mek(),zon);if(b&&b.tip!="dolap"&&innerWidth<900)setTab("sol");render();return}
+ if((x=T("data-cabhd"))){const i=+x.dataset.cabhd;
+  if(cab==i&&!sub){cab=null;sub=null}else{cab=i;sub=null}   // dolabın tamamı; yeniden dokununca bölgeye döner
+  kapsamDaralt();if(innerWidth<900)setTab("sol");render();return}
+ if((x=T("data-cab"))){const i=+x.dataset.cab,j=+x.dataset.sub;
+  if(cab==i&&sub==j)sub=null;else{cab=i;sub=j}              // seçili bölmeye yeniden dokunmak dolap düzeyine çıkarır
+  kapsamDaralt();if(innerWidth<900)setTab("sol");render();return}
+ if((x=T("data-crumb"))){const d=x.dataset.crumb;
+  if(d=="b"){cab=null;sub=null}else if(d=="c")sub=null;
+  render();return}
+ if((x=T("data-alt"))){subalt=x.dataset.alt||null;kapsamDaralt();render();return}
+ if((x=T("data-git"))){const q=x.dataset.git.split("|");$("mw").hidden=true;
+  const r=zimBySicil(q[0]);if(r)jumpLink(r.z,q[1]);return}
+ if((x=T("data-gz"))){const r=zimBySicil(x.dataset.gz);if(!r)return;
+  SEL.liste="zim";open1="z:"+r.z.sicil;vurgu={tip:"zim",id:r.z.sicil};SECNOT="";
+  if(innerWidth<900)setTab("sol");selKaydet();render();kaydirVurgu();const no=++vurguNo;setTimeout(()=>vurguBitir(no),2400);return}
+ if((x=T("data-yedek"))){yedekAl(x.dataset.yedek=="tam");return}
+ if((x=T("data-depo"))){$("mw").hidden=true;
+  if(x.dataset.depo=="klasor")klasorSec();
+  else{const fs=yuklenenNumaralar().length;
+   if(confirm("Veriler tarayıcıya geri alınsın mı?"+NL+NL+fs+" fotoğraf kopyalanacak."+NL+
+     "Klasördeki dosyalar silinmez."))
+    tarayiciyaGec().then(r=>{render();seritYaz();alert("Tarayıcı deposu kullanılıyor. "+r.kopyalanan+" fotoğraf kopyalandı."+
+     (r.eksik?NL+r.eksik+" fotoğrafın görüntüsü bulunamadı (numarası duruyor).":""))})}
+  return}
+ if((x=T("data-mkon"))){openMatch("k",x.dataset.mkon);return}
+ if((x=T("data-mz"))){openMatch("z",x.dataset.mz);return}
+ if((x=T("data-mf"))){openMatch("f",x.dataset.mf);return}
+ if((x=T("data-ln"))){const[s,id]=x.dataset.ln.split("|");(ST.link[s]=ST.link[s]||[]);
+  if(!ST.link[s].includes(id))ST.link[s].push(id);save();render();drawMatch();return}
+ if((x=T("data-unl"))){const[s,id]=x.dataset.unl.split("|");ST.link[s]=(ST.link[s]||[]).filter(v=>v!=id);
+  save();render();if(!$("mw").hidden)drawMatch();return}
+ if((x=T("data-zd"))){const r=zimBySicil(x.dataset.zd);if(r&&confirm("Gizlensin mi? Silinmez — Silinenler'den geri alınır."))	{r.z._del=true;save();render()}return}
+ if((x=T("data-zr"))){const r=zimBySicil(x.dataset.zr);if(r){delete r.z._del;save();render()}return}
+ if((x=T("data-fd"))){const r=fizById(x.dataset.fd);if(r&&confirm("Gizlensin mi? Silinmez — Silinenler'den geri alınır.")){r.it._del=true;save();render()}return}
+ if((x=T("data-fr"))){const r=fizById(x.dataset.fr);if(r){delete r.it._del;save();render()}return}
+ if((x=T("data-add"))){const k=x.dataset.add,id=uid("n");
+  (ST.fiz[k]=ST.fiz[k]||[]).push({id,q:"1",n:"Yeni kalem",f:[]});open1="f:"+id;edit=true;save();render();return}
+ if((x=T("data-addz"))){const s=prompt("Sicil no:","");if(!s)return;if(zimBySicil(s)){alert("Bu sicil zaten var.");return}
+  ST.zim.push({sicil:s,kat:"",cins:"Yeni zimmet kalemi",fis:"",tarih:"",kod:"",miktar:"1",fiyat:"0,00",yer:"",konum:(mek().kon&&mek().kon[0])||mek().ad,kisi:"",proje:"",acik:"",durum:"elle eklendi"});
+  open1="z:"+s;edit=true;save();render();return}
+ if((x=T("data-upf"))){upTarget={t:"f",id:x.dataset.upf};$("up").click();return}
+ if((x=T("data-upb"))){upTarget={t:"b",id:x.dataset.upb};$("up").click();return}
+ if(T("data-newm")){const ad=prompt("Yeni mekânın adı:","Yeni oda");if(!ad)return;
+  const id=uid("m");ST.mekan.push({id,ad,kon:[ad],w:320,h:280,bol:[{id:uid("b"),ad:"Alan 1",tip:"alan",x:20,y:20,w:140,h:90,foto:[]}]});
+  cur=id;zon=null;kedit=true;save();render();return}
+ if(T("data-newb")){const m=mek(),id=uid("b");
+  (m.bol=m.bol||[]).push({id,ad:"Yeni bölge",tip:"alan",x:20,y:20,w:120,h:70,foto:[]});
+  ST.fiz[id]=ST.fiz[id]||[];zon=id;save();render();return}
+ if((x=T("data-delb"))){const m=mek(),b=bolOf(m,x.dataset.delb);if(!b)return;
+  const n=bolCount(b);if(!confirm(`"${b.ad}" bölgesi silinsin mi?`+(n?`\n\nİçindeki ${n} kalem ilk bölgeye taşınacak.`:"")))return;
+  const ks=keysOf(b);m.bol=m.bol.filter(y=>y.id!=b.id);
+  const dest=m.bol.length?keysOf(m.bol[0])[0]:null;
+  ks.forEach(k=>{if(ST.fiz[k]&&ST.fiz[k].length&&dest)ST.fiz[dest]=(ST.fiz[dest]||[]).concat(ST.fiz[k]);delete ST.fiz[k]});
+  zon=null;save();render();return}
+ if(T("data-delm")){const m=mek();if(ST.mekan.length<2)return;
+  const n=(m.bol||[]).reduce((t,b)=>t+bolCount(b),0);
+  if(!confirm(`"${m.ad}" mekânı silinsin mi?`+(n?`
+
+İçindeki ${n} kalem silinmez; "Silinenler" altına taşınır ve oradan geri alınabilir.`:"")))return;
+  (m.bol||[]).forEach(b=>keysOf(b).forEach(k=>(ST.fiz[k]||[]).forEach(it=>it._del=true)));
+  ST.mekan=ST.mekan.filter(y=>y.id!=m.id);cur=ST.mekan[0].id;zon=null;save();render();return}
+ if(!$("vw").hidden&&!e.target.closest("#vw .nav")){$("vw").hidden=true;return}
+},false);
+
+// ---- field edits ---------------------------------------------------------
+document.addEventListener("change",e=>{
+ const t=e.target;
+ if(t.dataset.ze){const[s,f]=t.dataset.ze.split("|");const r=zimBySicil(s);if(r){r.z[f]=t.value;save();render()}}
+ else if(t.dataset.fe){const[id,f]=t.dataset.fe.split("|");const r=fizById(id);if(r){r.it[f]=t.value;save();render()}}
+ else if(t.dataset.me){const m=mek();const f=t.dataset.me;
+  if(f=="kon")m.kon=t.value.split(",").map(v=>v.trim()).filter(Boolean);
+  else m[f]=t.type=="number"?Math.max(80,+t.value||320):t.value;
+  save();render()}
+ else if(t.dataset.be){const m=mek(),b=bolOf(m,zon);if(!b)return;
+  const f=t.dataset.be, old=keysOf(b);
+  if(f=="tip"){const nv=t.value;
+   if(nv=="dolap"){b.tip="dolap";b.pre=b.pre||(b.id+"~");b.sayi=b.sayi||6;b.sira=b.sira||2;b.bolme=b.bolme||3}
+   else if(nv=="alt"){b.tip="alt";b.alt=b.alt||[{k:b.id,ad:"Genel"},{k:b.id+"~a",ad:"Bölüm 1"}]}
+   else b.tip="alan";}
+  else if(["sayi","sira","bolme","x","y","w","h"].includes(f))b[f]=Math.max(1,+t.value||1);
+  else b[f]=t.value;
+  const nk=new Set(keysOf(b)), lost=old.filter(k=>!nk.has(k)&&(ST.fiz[k]||[]).some(x=>!x._del));
+  if(lost.length){const n=lost.reduce((s,k)=>s+secCount(k),0);
+   if(!confirm(`Bu değişiklik ${lost.length} bölmeyi kaldırıyor.
+
+İçlerindeki ${n} kalem "${secShort(keysOf(b)[0])}" bölmesine taşınacak; raf bilgileri kaybolur.
+
+Devam edilsin mi?`)){
+    render();return}}
+  rekey(b,old);save();render()}});
+
+// ---- yedek: veri yedeği / tam yedek --------------------------------------
+function veriNesnesi(){return {v:4,zim:ST.zim,fiz:ST.fiz,link:ST.link,mekan:ST.mekan,
+ gal:ST.gal||{},gizli:ST.gizli||[],ts:ST.ts}}
+// kayıtta geçen ama dosyaya gömülü OLMAYAN (kullanıcının yüklediği) fotoğraf numaraları
+function yuklenenNumaralar(){const s=new Set();
+ const ek=a=>(a||[]).forEach(x=>{if(!FOTO[x])s.add(x)});
+ for(const k in ST.fiz)ST.fiz[k].forEach(it=>ek(it.f));
+ (ST.mekan||[]).forEach(m=>(m.bol||[]).forEach(b=>{ek(b.foto);
+  const c=b.cfoto||{};for(const i in c)ek(c[i])}));
+ const g=ST.gal||{};for(const k in g)ek(g[k]);
+ return [...s]}
+function blobB64(b){return new Promise(res=>{const r=new FileReader();
+ r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(b)})}
+// data: URL'de tarayıcıların boyut sınırı var; büyük yedekler için Blob kullanılıyor
+function indir(ad,metin){const u=URL.createObjectURL(new Blob([metin],{type:"application/json"}));
+ const a=document.createElement("a");a.href=u;a.download=ad;a.click();
+ setTimeout(()=>URL.revokeObjectURL(u),30000);return u}
+function yedekAl(tam){
+ const o=veriNesnesi(),g=new Date().toISOString().slice(0,10);
+ if(!tam){indir("zimmet-takip-"+g+".json",JSON.stringify(o,null,1));$("mw").hidden=true;return}
+ const ids=yuklenenNumaralar();
+ $("mc").innerHTML=`<div class="note">Fotoğraflar toplanıyor… (${ids.length})</div>`;
+ (async()=>{o.foto={};let n=0,yok=0;
+  for(const id of ids){let d=null;
+   const b=await DEPO.fotoOku(id);
+   if(b)d=await blobB64(b);
+   else if(UC[id]){try{d=await blobB64(await (await fetch(UC[id])).blob())}catch(e){}}
+   if(d){o.foto[id]=d;n++}else yok++}
+  indir("zimmet-takip-tam-"+g+".json",JSON.stringify(o));
+  $("mc").innerHTML=`<div class="note">Tam yedek indirildi — ${n} fotoğraf içeriyor.${yok?" "+yok+" fotoğrafın görüntüsü bu tarayıcıda bulunamadı.":""}</div>
+   <div class="acts"><button class="sm" id="mx">Kapat</button></div>`;
+  $("mx").onclick=()=>{$("mw").hidden=true}})()}
+function yedekPenceresi(){const n=yuklenenNumaralar().length;
+ $("mc").innerHTML=`<div class="mh"><div><b>Yedek al</b></div><button class="sm" id="mx">Kapat</button></div>
+  <div class="note"><b>Veri yedeği</b> — kalemler, zimmet listesi, eşleştirmeler, kroki ve
+   fotoğraf numaraları. Küçük dosya. Dosyaya gömülü hazır fotoğraflar zaten yeni sürümde var,
+   ama <b>sizin yüklediğiniz ${n} fotoğraf bu yedekte yer almaz.</b></div>
+  <div class="acts"><button class="p sm" data-yedek="veri">Veri yedeği (JSON)</button></div>
+  <div class="note"><b>Tam yedek</b> — yukarıdakilerin hepsi <b>artı sizin yüklediğiniz
+   ${n} fotoğrafın görüntüsü</b>. Dosya büyük olur; başka bir tarayıcıya ya da bilgisayara
+   taşımak için bunu kullanın.</div>
+  <div class="acts"><button class="p sm" data-yedek="tam">Tam yedek (fotoğraflı)</button></div>
+  <div class="s">Yedek şu an kullanılan depodan alınır: ${DEPO.bilgi().ad=="klasor"?"📁 "+esc(DEPO.bilgi().yer):"🌐 bu tarayıcı"}.</div>`;
+ $("mw").hidden=false;$("mx").onclick=()=>{$("mw").hidden=true}}
+async function fotoGeriYukle(o){if(!o.foto)return 0;let n=0;
+ for(const id in o.foto){try{const b=await (await fetch(o.foto[id])).blob();
+  await DEPO.fotoYaz(id,b);UC[id]=URL.createObjectURL(b);n++}catch(e){}}
+ return n}
+
+// ---- depo kipi: şerit, karşılama ve değiştirme ---------------------------
+function depoSerit(){
+ if(YAZ_HATA)return '<span class="kipk">Kaydedilemedi — '+esc(YAZ_HATA)+
+  '. Veriler şimdilik yalnız bellekte; <b>Dışa aktar</b> ile yedek alın.</span>';
+ const b=DEPO.bilgi();
+ if(b.ad=="klasor")return "📁 Klasör: <b>"+esc(b.yer)+"</b>"+(ST.ts?" — son yazma "+esc(ST.ts):"");
+ return "🌐 <b>Bu tarayıcıda</b> saklanıyor — klasör seçilmedi. Yedek için <b>Dışa aktar</b>.";}
+function seritYaz(){
+ $("bn").className="banner"+(YAZ_HATA?" hata":"");
+ $("bn").innerHTML=depoSerit()+
+  (kedit?" · <b>Kroki düzenleme açık</b>":"")+(edit?" · <b>Kayıt düzenleme açık</b>":"")+
+  (trash?" · <b>Silinenler görünür</b>":"");}
+
+// klasöre erişim izni yenilenmeli: sessizce tarayıcı verisine DÜŞME, kullanıcıya sor
+function izinEkrani(durum){
+ $("hw").innerHTML=`<div class="hwk">
+  <h2 style="margin:0 0 4px">Klasöre erişilemiyor</h2>
+  <div class="s">${durum=="izin"
+   ?"Verileriniz seçtiğiniz klasörde. Tarayıcı, her yeni oturumda bu klasör için izni yeniden sormak isteyebiliyor."
+   :"Klasör açılamadı: "+esc(DEPOLAR.klasor.sonHata||"bilinmeyen hata")+" (klasör taşınmış ya da silinmiş olabilir)."}</div>
+  <div class="sec"><button class="p" data-hw="izin">📁 Klasöre yeniden bağlan</button>
+   <div class="s">Tarayıcının izin penceresinde <b>İzin ver</b> deyin.</div></div>
+  <div class="sec"><button data-hw="baskaklasor">📂 Başka bir klasör seç</button></div>
+  <div class="sec"><button data-hw="tarayicizorla">🌐 Tarayıcıdaki kopyayla aç</button>
+   <div class="s"><b>Dikkat:</b> tarayıcıdaki kopya klasördekinden eski olabilir; bu kopyayla
+   çalışırsanız klasördeki son değişiklikler burada görünmez.</div></div>
+ </div>`;
+ $("hw").hidden=false}
+
+// ---- karşılama (ilk açılış) ---------------------------------------------
+function karsilamaGoster(){
+ const d=klasorDestegi();
+ $("hw").innerHTML=`<div class="hwk">
+  <h2 style="margin:0 0 4px">Zimmet Takip</h2>
+  <div class="s">Bu programın içinde veri yoktur. Verileriniz nerede saklansın?
+   Sonradan değiştirebilirsiniz.</div>`+
+ (d?`<div class="sec"><button class="p" data-hw="klasor">📁 Bir klasör seçin</button>
+   <div class="s">Verileriniz bilgisayarınızdaki bu klasörde durur: <b>veri.json</b> ve
+   <b>foto</b> klasörü. Yedeklemek ya da başkasına vermek için klasörü sıkıştırıp
+   gönderirsiniz. Önerilen yol.</div></div>`
+  :`<div class="sec"><button disabled>📁 Bir klasör seçin</button>
+   <div class="s">Bu tarayıcı klasör seçmeyi desteklemiyor (telefon tarayıcıları, Firefox ve
+   Safari desteklemiyor). Masaüstü Chrome ya da Edge ile açarsanız bu seçenek çıkar.</div></div>`)+
+ `<div class="sec"><button class="${d?"":"p"}" data-hw="tarayici">🌐 Bu tarayıcıda saklansın</button>
+   <div class="s">Hemen başlarsınız. Ama tarayıcı yer açmak için bu veriyi silebilir —
+   düzenli olarak <b>Dışa aktar</b> ile yedek alın.</div></div>
+  <div class="sec"><button data-hw="yedek">📄 Daha önce aldığım yedeği aç</button>
+   <div class="s">Elinizde bir yedek dosyası (JSON) varsa onunla başlayın.</div></div>
+ </div>`;
+ $("hw").hidden=false}
+async function karsilamaSec(ne){
+ if(ne=="yedek"){$("hw").hidden=true;$("fi").click();return}
+ if(ne=="tarayici"){
+  DEPO=DEPOLAR.tarayici;$("hw").hidden=true;
+  let kalici=null;
+  try{if(navigator.storage&&navigator.storage.persist)kalici=await navigator.storage.persist()}catch(e){}
+  save();render();
+  if(kalici===false)$("bn").innerHTML=depoSerit()+
+   " · Tarayıcı bu veriyi kalıcı saymadı; yedek almayı ihmal etmeyin.";
+  return}
+ if(ne=="klasor"||ne=="baskaklasor"){const ok=await klasorSec();if(ok){$("hw").hidden=true;await basla2()}return}
+ if(ne=="izin"){const d=await klasorGeriBagla(true);
+  if(d=="tamam"){$("hw").hidden=true;await basla2()}
+  else alert("İzin alınamadı. Yeniden deneyebilir ya da başka bir klasör seçebilirsiniz.");return}
+ if(ne=="tarayicizorla"){DEPO=DEPOLAR.tarayici;$("hw").hidden=true;await basla2();return}}
+// klasör seçtir (kullanıcı hareketi içinden çağrılmalı)
+async function klasorSec(){
+ if(!klasorDestegi()){alert("Bu tarayıcı klasör seçmeyi desteklemiyor.");return false}
+ let kok=null;
+ try{kok=await window.showDirectoryPicker({mode:"readwrite",id:"zimmet-takip"})}
+ catch(e){return false}                       // kullanıcı vazgeçti
+ try{
+  const mevcut=await dosyaOku(kok,"veri.json");
+  if(mevcut){
+   const v=JSON.parse(await mevcut.text());
+   const n=v&&v.fiz?Object.values(v.fiz).reduce((t,a)=>t+a.length,0):0;
+   if(!confirm("Bu klasörde zaten bir kayıt var ("+(v.ts||"tarihsiz")+", "+n+" fiziksel kalem)."+NL+NL+
+     "TAMAM: klasördeki veriyi aç (buradaki değişiklikleriniz kullanılmaz)."+NL+
+     "İPTAL: vazgeç."))return false;
+   await DEPOLAR.klasor.baglan(kok);DEPO=DEPOLAR.klasor;
+   await kdbYaz("kok",kok);
+   const o=await DEPO.veriOku();ST=o?gocur(o):fresh();DEPOLAR.klasor.sonTs=ST.ts||"";await varTazele();
+   SEL=selYukle();render();seritYaz();return true}
+  const fs=yuklenenNumaralar().length,kl=FIX.length;
+  if(!confirm("Veriler bu klasöre taşınsın mı?"+NL+NL+
+    kl+" fiziksel kalem, "+ZIX.length+" zimmet kalemi ve "+fs+" yüklenmiş fotoğraf kopyalanacak."+NL+
+    "Tarayıcıdaki kopya silinmez; istediğinizde geri dönebilirsiniz."))return false;
+  const s=await klasoreGec(kok);
+  render();seritYaz();
+  alert("Klasör kullanılıyor: "+kok.name+NL+s.kopyalanan+" fotoğraf kopyalandı."+
+   (s.eksik?NL+s.eksik+" fotoğrafın görüntüsü bulunamadı (numarası duruyor).":""));
+  return true
+ }catch(e){alert("Klasör kullanılamadı: "+(e&&e.message||e));return false}}
+async function depoPenceresi(){
+ const b=DEPO.bilgi(),d=klasorDestegi();
+ $("mc").innerHTML=`<div class="mh"><div><b>Veriler nerede saklanıyor</b>
+   <div class="s">${b.ad=="klasor"?"📁 Klasör: "+esc(b.yer):"🌐 Bu tarayıcı"}</div></div>
+  <button class="sm" id="mx">Kapat</button></div>`+
+  (d?`<div class="acts"><button class="p sm" data-depo="klasor">${b.ad=="klasor"?"Başka klasör seç":"📁 Klasör seç"}</button></div>`
+    :`<div class="note">Bu tarayıcı klasör seçmeyi desteklemiyor; masaüstü Chrome ya da Edge gerekir.</div>`)+
+  (b.ad=="klasor"?`<div class="acts"><button class="sm" data-depo="tarayici">🌐 Tarayıcıya dön</button></div>
+    <div class="note">Klasördeki dosyalar silinmez; kopyası tarayıcıya alınır.</div>`:"")+
+  `<div class="note">Hangi kipte olursanız olun <b>Dışa aktar</b> ile yedek alabilirsiniz.</div>`;
+ $("mw").hidden=false;$("mx").onclick=()=>{$("mw").hidden=true}}
+
+// ---- paylaşma (çevrimdışı) ----------------------------------------------
+function paylasPenceresi(){
+ const b=DEPO.bilgi(), klasorde=b.ad=="klasor";
+ $("mc").innerHTML=`<div class="mh"><div><b>Veriyi paylaşma</b>
+   <div class="s">${klasorde?"📁 Klasör: "+esc(b.yer):"🌐 Bu tarayıcı"}</div></div>
+  <button class="sm" id="mx">Kapat</button></div>`+
+ (klasorde
+  ?`<div class="note"><b>1.</b> Dosya Gezgini'nde <b>${esc(b.yer)}</b> klasörünü bulun.<br>
+    <b>2.</b> Klasöre sağ tıklayın → <b>Sıkıştır</b> (ya da "Gönder → Sıkıştırılmış klasör").<br>
+    <b>3.</b> Oluşan .zip dosyasını gönderin.</div>
+   <div class="note">Karşı taraf: zip'i açsın, uygulamayı aynı adresten açsın,
+    <b>Depo → Klasör seç</b> deyip o klasörü göstersin.</div>`
+  :`<div class="note">Şu an veri bu tarayıcıda; paylaşılacak bir klasör yok.
+    <b>Dışa aktar → Tam yedek</b> ile tek dosya alıp gönderebilirsiniz.
+    Karşı taraf <b>İçe aktar</b> ile açar.</div>
+   <div class="note">Klasör kullanırsanız paylaşmak daha kolay olur:
+    <b>Depo → Klasör seç</b>.</div>`)+
+ `<div class="note"><b>Dikkat — birleştirme yoktur.</b> Birinin klasörünü açmak kendi verinizin
+   yerine geçer. İki kişi aynı anda düzenlerse biri ötekinin değişikliklerini ezer.
+   Ortak bir envanter tutmanız gerekiyorsa bu yöntem yetmez.</div>`;
+ $("mw").hidden=false;$("mx").onclick=()=>{$("mw").hidden=true}}
+
+// ---- toolbar -------------------------------------------------------------
+$("q").oninput=e=>{term=e.target.value.trim();open1=null;if(term&&innerWidth<900)setTab("liste");render()};
+$("edb").onclick=()=>{edit=!edit;$("edb").className="sm"+(edit?" p":"");render()};
+$("kdb").onclick=()=>{kedit=!kedit;$("kdb").className="sm"+(kedit?" p":"");if(kedit){cab=null;sub=null;if(innerWidth<900)setTab("kroki")}render()};
+$("trb").onclick=()=>{trash=!trash;$("trb").className="sm"+(trash?" p":"");render()};
+$("exb").onclick=yedekPenceresi;
+$("imb").onclick=()=>$("fi").click();
+$("dpb").onclick=depoPenceresi;
+$("pyb").onclick=paylasPenceresi;
+$("hw").onclick=e=>{const b=e.target.closest("[data-hw]");if(b)karsilamaSec(b.dataset.hw)};
+$("allb").onclick=()=>{SEL.kapsam=SEL.kapsam=="tumu"?"secim":"tumu";selKaydet();open1=null;render()};
+$("thb").onclick=()=>{SEL.kucuk=!SEL.kucuk;selKaydet();render()};
+$("labb").onclick=()=>{$("labb").disabled=true;labAktar().catch(e=>alert("Aktarılamadı: "+e)).then(()=>{$("labb").disabled=false})};
+$("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async t=>{try{const o=JSON.parse(t);
+ if(o&&o.zim&&o.fiz){
+  if(o.link)for(const sc in o.link)o.link[sc]=(o.link[sc]||[]).map(v=>String(v).indexOf(":")<0?"f:"+v:v);
+  ST={v:4,zim:o.zim,fiz:o.fiz,link:o.link||{},mekan:o.mekan||JSON.parse(JSON.stringify(MEKAN0)),gal:o.gal||{},gizli:o.gizli||[],ts:""};
+  const nf=await fotoGeriYukle(o);await varTazele();
+  cur=ST.mekan[0].id;zon=null;cab=null;sub=null;subalt=null;open1=null;save();render();
+  alert("İçe aktarıldı."+(nf?NL+nf+" fotoğraf da geri yüklendi.":""))}
+ else alert("Geçersiz dosya.")}catch(x){alert("Geçersiz dosya.")}});
+ e.target.value=""};
+$("up").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!upTarget||!fs.length)return;
+ const tg=upTarget;upTarget=null;$("bn").textContent="Fotoğraf yükleniyor…";
+ const n=await upload(fs,id=>{
+  if(tg.t=="f"){const r=fizById(tg.id);if(r)(r.it.f=r.it.f||[]).push(id)}
+  else if(tg.t=="c"){const b=bolOf(mek(),tg.id);if(b){b.cfoto=b.cfoto||{};(b.cfoto[tg.i]=b.cfoto[tg.i]||[]).push(id)}}
+  else if(tg.t=="s"){ST.gal=ST.gal||{};(ST.gal[tg.key]=ST.gal[tg.key]||[]).push(id)}
+  else{const b=bolOf(mek(),tg.id);if(b)(b.foto=b.foto||[]).push(id)}});
+ save();render();if(!n)alert("Fotoğraf eklenemedi.")};
+$("vx").onclick=()=>{$("vw").hidden=true};
+$("vz").onclick=()=>$("vi").classList.toggle("zm");
+$("vi").onclick=()=>$("vi").classList.toggle("zm");
+$("vp").onclick=()=>{vn=(vn-1+vl.length)%vl.length;showPh()};
+$("vn").onclick=()=>{vn=(vn+1)%vl.length;showPh()};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+addEventListener("resize",()=>setTab(tab));
+addEventListener("keydown",e=>{if(e.key=="Escape"){$("vw").hidden=true;$("mw").hidden=true}
+ if(!$("vw").hidden){if(e.key=="ArrowRight")$("vn").click();if(e.key=="ArrowLeft")$("vp").click()}});
+// ---- açılış --------------------------------------------------------------
+// basla()  : hangi depo kullanılacak (gerekirse izin ekranı)
+// basla2() : veriyi oku, günlüğü uzlaştır, çiz
+async function basla(){
+ const durum=await klasorGeriBagla(false);
+ if(durum=="izin"||durum=="hata"){izinEkrani(durum);return}   // veriyi OKUMADAN sor
+ await basla2()}
+async function basla2(){
+ let acilisNot="",o=null;
+ try{o=await DEPO.veriOku()}
+ catch(e){acilisNot="Depodan okunamadı: "+esc(String(e&&e.message||e))+
+   " — tarayıcı deposuna dönüldü.";DEPO=DEPOLAR.tarayici;
+  try{o=await DEPO.veriOku()}catch(e2){o=null}}
+ const ilkAcilis=!o&&DEPO.ad=="tarayici";
+ ST=o?gocur(o):fresh();
+ if(DEPO.ad=="klasor")DEPOLAR.klasor.sonTs=ST.ts||"";
+ await varTazele();
+ // klasöre yazılamadan kapanmış bir değişiklik var mı
+ const g=(DEPO.ad=="klasor"&&typeof gunlukOku=="function")?gunlukOku():null;
+ if(g&&g.ts&&g.ts!=ST.ts){
+  const gY=tsSayi(g.ts), dY=tsSayi(ST.ts);
+  let al=gY>dY;                     // günlük klasörden yeniyse sormadan geri al
+  if(!al)al=confirm("Yazılamamış bir değişiklik var ("+g.ts+") ama klasördeki kayıt daha yeni ("+
+    ST.ts+")."+NL+NL+"TAMAM: yazılamamış değişikliği al."+NL+"İPTAL: klasördekiyle devam et.");
+  if(al){ST=gocur(g);acilisNot="Son kapanışta yazılamayan değişiklikler geri alındı ve klasöre yazıldı."}
+  gunlukSil();
+  if(al)setTimeout(()=>{save()},50)}
+ else if(g)gunlukSil();
+ if(!ST.cihaz)ST.cihaz=uid("c");
+ SEL=selYukle();
+ $("hs").textContent=(SURUM?SURUM+" · ":"")+(ST.ts?"son kayıt "+ST.ts:"");
+ setTab("sol");render();
+ if(acilisNot)$("bn").innerHTML=acilisNot;
+ if(ilkAcilis)karsilamaGoster();
+}
+basla();
+
+</script></body></html>

@@ -1,0 +1,8 @@
+# GÜVENLİK AĞI — bu depoya YALNIZ programın kendisi girer.
+# Zimmet listesi, kalem listesi, kroki ve fotoğraflar kullanıcının kendi
+# klasöründe durur ve asla burada bulunmaz.
+*
+!index.html
+!README.md
+!.gitignore
+!.gitattributes
