@@ -2713,13 +2713,14 @@ let yardimSec = 0;
 
 function yardimVideoHtml(ad, baslik) {
   if (!ad) return "";
+  // src doğrudan <video> üzerinde: hata olayı böylece video öğesinde tetiklenir
   return `<figure>
    <video controls preload="metadata" playsinline poster="${VIDEO_YOL}${ad}.jpg"
-     onerror="this.closest('figure').innerHTML='<div class=&quot;vyok&quot;>Bu bölümün anlatım videosu bulunamadı. Videolar programın yanındaki <code>${VIDEO_YOL}</code> klasöründedir; paylaşılan sürümde bu klasör yoksa video görünmez.</div>'">
-    <source src="${VIDEO_YOL}${ad}.mp4" type="video/mp4">
+     src="${VIDEO_YOL}${ad}.mp4"
+     onerror="this.closest('figure').innerHTML='<div class=&quot;vyok&quot;>Bu bölümün anlatım videosu bulunamadı. Videolar programın yanındaki <b>${VIDEO_YOL}</b> klasöründedir; paylaşılan sürümde bu klasör yoksa video görünmez.</div>'">
     <track kind="subtitles" src="${VIDEO_YOL}${ad}.vtt" srclang="tr" label="Türkçe" default>
    </video>
-   <figcaption>🎬 ${esc(baslik)} — sesli ve alt yazılı anlatım</figcaption></figure>`;
+   <figcaption>🎬 ${esc(baslik)} — Türkçe seslendirme, alt yazı açılabilir</figcaption></figure>`;
 }
 
 function yardimCiz() {

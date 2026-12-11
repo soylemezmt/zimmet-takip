@@ -20,8 +20,20 @@ hiçbir zaman sunucuya ya da bu depoya gönderilmez.
 Verinizi başkasıyla paylaşmak için klasörü sıkıştırıp gönderin. Karşı taraf uygulamayı açıp
 o klasörü gösterir.
 
-**Birleştirme yoktur:** bir klasörü açmak kendi verinizin yerine geçer. İki kişi aynı veriyi
-aynı anda düzenlerse biri ötekinin değişikliklerini ezer.
+**Birleştirme yoktur:** bir klasörü açmak kendi verinizin yerine geçer.
+
+## Ortak çalışma
+
+Klasörü Google Drive ya da OneDrive içinde tutarsanız, aynı klasörü seçen herkes aynı veriyle
+çalışır. Aynı anda **tek kişi yazabilir**: klasöre yazılan `kilit.json` dosyası, düzenlemeyi
+kimin yaptığını söyler; ötekiler görüntüleme kipinde kalır ve sıra kendilerine geçince
+devralır. Ayrıntısı uygulamadaki **? Yardım** kılavuzunda.
+
+## Yardım ve anlatım videoları
+
+Üst satırdaki **? Yardım** düğmesi (ya da F1) adım adım kullanım kılavuzunu açar. Dört bölümde
+Türkçe seslendirmeli, alt yazılı anlatım videosu vardır; videolar `video/` klasöründedir ve
+kurgusal örnek veriyle çekilmiştir — gerçek kişi, sicil ya da fotoğraf içermez.
 
 ## Klasör seçimi hangi tarayıcılarda var
 

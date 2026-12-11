@@ -6,3 +6,10 @@
 !README.md
 !.gitignore
 !.gitattributes
+
+# Anlatım videoları: kurgusal örnek veriyle çekilir, kişisel veri içermez.
+# Yalnız bu üç uzantı girer.
+!video/
+!video/*.mp4
+!video/*.vtt
+!video/*.jpg
