@@ -2355,6 +2355,74 @@ function gorselDolapDuzey() {
   return svgSar(s, 600, 156);
 }
 
+function gorselEtiket() {
+  let s = "";
+  s += svgKutu(14, 10, 572, 150, "", false);
+  s += svgKutu(24, 20, 52, 44, "", false, true);
+  s += svgNot(30, 36, "foto");
+  s += svgKutu(24, 68, 52, 14, "başlık…", false, true);
+  s += `<circle cx="24" cy="20" r="7" fill="var(--dusbg)" stroke="var(--dus)"/>`;
+  s += `<text x="24" y="24" text-anchor="middle" font-size="9" fill="var(--dus)" font-family="system-ui">×</text>`;
+  s += `<circle cx="76" cy="20" r="7" fill="var(--card2)" stroke="var(--bd)"/>`;
+  s += `<text x="76" y="24" text-anchor="middle" font-size="8" fill="var(--fg)" font-family="system-ui">⇄</text>`;
+  s += svgNot(92, 30, "× fotoğrafı bu kalemden kaldırır");
+  s += svgNot(92, 48, "⇄ fotoğrafı başka bir kayda taşır");
+  s += svgNot(92, 66, "alttaki kutu fotoğrafın başlığıdır");
+
+  s += svgNot(24, 96, "Adet");
+  s += svgKutu(24, 100, 70, 20, "2", false, true);
+  s += svgNot(104, 96, "Ad");
+  s += svgKutu(104, 100, 200, 20, "Klavye (siyah)", false, true);
+  s += svgNot(314, 96, "Açıklama");
+  s += svgKutu(314, 100, 258, 20, "Yedek — kutuda", false, true);
+
+  s += svgNot(24, 138, "Etiket:");
+  s += svgKutu(66, 126, 92, 18, "Sarf malzemesi", false, true);
+  s += svgKutu(164, 126, 66, 18, "Atılacak", true, true);
+  s += svgKutu(236, 126, 92, 18, "Zimmetlenecek", false, true);
+  s += svgKutu(410, 126, 52, 18, "Gizle", false, true);
+  s += svgKutu(468, 126, 44, 18, "Sil", false, true);
+  s += svgNot(300, 176, "Etiketlerden yalnız biri seçili olur; bir daha basmak etiketi kaldırır.", true);
+  return svgSar(s, 600, 186);
+}
+function gorselOrtak() {
+  let s = "";
+  s += svgKutu(222, 16, 156, 60, "", true);
+  s += svgNot(300, 36, "☁ ORTAK KLASÖR", true);
+  s += svgNot(300, 56, "veri.json · foto/ · kilit.json", true);
+  const kisi = [[22, "Siz", true], [222, "Asistan 1", false], [422, "Asistan 2", false]];
+  kisi.forEach(k => {
+    s += svgKutu(k[0], 120, 156, 54, "", k[2]);
+    s += svgNot(k[0] + 78, 140, k[1], true);
+    s += svgNot(k[0] + 78, 160, k[2] ? "🔓 düzenliyor" : "👁 görüntülüyor", true);
+    s += svgOk(k[0] + 78, 116, k[0] + 78, 82);
+  });
+  s += svgNot(300, 196, "Aynı anda tek kişi yazar; kilit dosyası ötekileri görüntüleme kipinde tutar.", true);
+  return svgSar(s, 600, 206);
+}
+function gorselGizSil() {
+  let s = "";
+  s += svgKutu(20, 34, 150, 74, "", true);
+  s += svgNot(95, 56, "LİSTE", true);
+  s += svgNot(95, 78, "görünen kalemler", true);
+
+  s += svgKutu(225, 34, 150, 74, "", false);
+  s += svgNot(300, 50, "GİZLİ", true);
+  s += svgNot(300, 70, "veride durur,", true);
+  s += svgNot(300, 86, "listede görünmez", true);
+
+  s += svgKutu(430, 34, 150, 74, "", false);
+  s += svgNot(505, 50, "SİLİNENLER DEFTERİ", true);
+  s += svgNot(505, 70, "kim, ne zaman", true);
+  s += svgNot(505, 86, "sildi yazar", true);
+
+  s += svgOk(172, 56, 223, 56); s += svgNot(197, 48, "Gizle", true);
+  s += svgOk(223, 92, 172, 92); s += svgNot(197, 108, "Gizlenenler", true);
+  s += svgOk(172, 118, 428, 118); s += svgNot(300, 134, "Sil", true);
+  s += svgOk(428, 20, 172, 20); s += svgNot(300, 14, "Geri al", true);
+  return svgSar(s, 600, 150);
+}
+
 /* --- kılavuz içeriği --- */
 const YARDIM = [
   {
@@ -2458,16 +2526,46 @@ const YARDIM = [
     <li>Üst çubuktan <span class="tus">Kayıt düzenle</span> kipini açın.</li>
     <li>Krokiden kalemin duracağı yeri seçin: bir bölge, bir dolap ya da tek bir bölme.</li>
     <li><span class="tus">+ Kalem ekle</span> düğmesine basıp <b>adet</b> ve <b>adı</b> yazın.</li>
-    <li>Var olan bir kalemin adına dokunup düzeltebilir, adedini değiştirebilirsiniz.</li>
-    <li>Kaleme fotoğraf eklemek için satırındaki <span class="tus">📷</span> düğmesini kullanın;
+    <li>Kalemin satırına dokunduğunuzda açılan bölümde <b>Adet</b>, <b>Ad</b> ve
+        <b>Açıklama</b> alanları vardır. Açıklamaya istediğiniz notu yazabilirsiniz
+        (“kutusu rafın üstünde”, “kablosu eksik” gibi); not kapalı kipte de görünür.</li>
+    <li>Kaleme fotoğraf eklemek için <span class="tus">📷 Fotoğraf ekle</span> düğmesini kullanın;
         birden çok fotoğraf ekleyebilirsiniz.</li>
-    <li>Bir fotoğrafı kaldırmak için üzerindeki <span class="tus">×</span> işaretine basın.</li>
-    <li>Kalemi kaldırmak için satırındaki silme düğmesini kullanın.</li>
+    <li>Her fotoğrafın altındaki küçük kutuya <b>başlık</b> yazabilirsiniz (“önden”, “seri numarası”).</li>
+    <li>Fotoğrafın köşesindeki <span class="tus">×</span> onu bu kalemden kaldırır,
+        <span class="tus">⇄</span> ise <b>başka bir kayıtla eşleştirir</b> — yanlış kaleme düşmüş
+        bir fotoğrafı buradan doğru yerine taşırsınız.</li>
    </ol>
-   <div class="ipu"><b>Hiçbir şey gerçekten silinmez.</b> Sildiğiniz kalemler
-   <span class="tus">Silinenler</span> penceresinde durur, oradan geri alabilirsiniz.</div>
+   <figure>${gorselEtiket()}<figcaption>Kalemin alt bölümünde neler var</figcaption></figure>
+   <div class="ipu"><b>Gizle ile Sil ayrı şeylerdir.</b> <span class="tus">Gizle</span> kalemi
+   listeden çıkarır ama veride tutar; <span class="tus">Sil</span> kalemi listeden alır ve
+   silinenler defterine yazar. İkisi de geri alınabilir — ayrıntısı “Gizleme, silme ve geri alma”
+   bölümünde.</div>
    <div class="ipu uy"><b>Fotoğraflar klasöre yazılır.</b> Her fotoğraf klasörünüzdeki
    <code>foto</code> içine ayrı bir dosya olarak konur; dosya adını değiştirmeyin.</div>` },
+
+  {
+    id: "etiket", baslik: "Etiketler, süzme ve Excel", video: "",
+    ozet: "Ne atılacak, ne zimmetlenecek? Listeyi daraltıp dışa aktarma.",
+    icerik: () => `
+   <p>Her kaleme bir <b>etiket</b> verebilirsiniz. Etiket, o eşyayla ne yapılacağını söyler ve
+   listede renkli bir rozet olarak görünür. Bir kalemde aynı anda <b>tek</b> etiket bulunur.</p>
+   <ol>
+    <li><b>Zimmetli olmayan</b> kalemler için: <span class="tag t-sarf">Sarf malzemesi</span>
+        <span class="tag t-at">Atılacak</span> <span class="tag t-zle">Zimmetlenecek</span></li>
+    <li><b>Zimmetli</b> kalemler için: <span class="tag t-cik">Zimmetten çıkarılacak</span></li>
+    <li>Etiketi vermek için <span class="tus">Kayıt düzenle</span> kipinde kalemi açın ve
+        <b>Etiket</b> satırındaki düğmeye basın. Aynı düğmeye bir daha basmak etiketi kaldırır.</li>
+   </ol>
+   <p>Liste başlığındaki <b>süzme kutusu</b> ile yalnız istediğiniz grubu görebilirsiniz:
+   Hepsi · Zimmetli · Zimmetsiz · Sarf malzemesi · Atılacak · Zimmetlenecek · Zimmetten çıkarılacak.
+   Yanındaki <span class="tus">Gizlenenler</span> düğmesi gizlenmiş kalemleri listeye katar
+   (normalde görünmezler).</p>
+   <div class="ipu"><b>⤓ Excel</b> düğmesi <i>o anda görünen</i> listeyi bir <code>.xlsx</code>
+   dosyası olarak indirir: ad, adet, etiket, zimmet durumu, sicil, açıklama, yer, fotoğraf sayısı.
+   Önce süzün, sonra aktarın — örneğin yalnız “Atılacak” olanların listesini çıkarabilirsiniz.</div>
+   <div class="ipu uy">Süzme yalnız <b>fiziksel listede</b> çalışır; Zimmet Listesi sekmesinde
+   kutu görünmez.</div>` },
 
   {
     id: "zimmet", baslik: "Zimmet kaydını yere bağlama", video: "",
@@ -2483,7 +2581,13 @@ const YARDIM = [
    </ol>
    <div class="ipu"><b>Ne işe yarar?</b> Bağladıktan sonra zimmet listesindeki
    <span class="tus">📍</span> düğmesi doğrudan o yeri açar; krokide de hangi kayıtların
-   nereye denk geldiğini görürsünüz.</div>` },
+   nereye denk geldiğini görürsünüz.</div>
+   <p><b>Zimmet ayrıntısını listede görmek:</b> fiziksel listede zimmetli bir kalemi açtığınızda
+   bağlantı satırında <span class="tus">Detay</span> düğmesi çıkar. Basınca sicil, kategori,
+   resmî ad, fiş ve tarih, taşınır kodu, birim fiyat, konum ve kişi bilgileri yerinde açılır —
+   Zimmet Listesi sekmesine geçmeniz gerekmez. <span class="tus">Detayı gizle</span> ile kapanır.</p>
+   <div class="ipu uy"><span class="tus">Kaldır</span> düğmesi yalnız <b>bağlantıyı</b> koparır;
+   ne zimmet kaydını ne de kalemi siler.</div>` },
 
   {
     id: "foto", baslik: "Fotoğraflar", video: "",
@@ -2497,6 +2601,13 @@ const YARDIM = [
    <p>Bir fotoğrafa dokununca tam ekran açılır. <span class="tus">‹ Önceki</span> /
    <span class="tus">Sonraki ›</span> ile gezebilir, <span class="tus">Yakınlaştır</span> ile
    büyütebilirsiniz.</p>
+   <p><b>Başlık.</b> <span class="tus">Kayıt düzenle</span> kipinde her fotoğrafın altında küçük
+   bir kutu çıkar; oraya yazdığınız başlık kapalı kipte fotoğrafın altında görünür
+   (“önden”, “arka yüz”, “seri numarası” gibi).</p>
+   <p><b>Yanlış kaleme düşmüş fotoğraf.</b> Fotoğrafın sol üstündeki
+   <span class="tus">⇄</span> düğmesi “başka bir kayıtla eşleştir” penceresini açar.
+   Arama kutusuna kalem adını yazın, <span class="tus">Buraya taşı</span> deyin — fotoğraf
+   eski kalemden çıkıp yenisine geçer. Dosya silinmez, yalnız hangi kaleme ait olduğu değişir.</p>
    <div class="ipu"><b>Küçük resimleri kapatmak</b> listeyi hızlandırır: sol üstteki
    <span class="tus">🖼 Küçük resimler</span> düğmesi.</div>` },
 
@@ -2537,11 +2648,25 @@ const YARDIM = [
 
   {
     id: "ortak", baslik: "Ortak çalışma (Drive / OneDrive)", video: "",
-    ozet: "Aynı klasörü birkaç kişinin kullanması.",
+    ozet: "Asistanlarınızla aynı veri üzerinde çalışmak.",
     icerik: () => `
    <p>Verinizi <b>Google Drive</b> ya da <b>OneDrive</b> klasöründe tutarsanız, aynı klasörü seçen
-   herkes aynı kayıtlar üzerinde çalışır. Bunun için o bulut hizmetinin <b>masaüstü uygulaması</b>
-   kurulu olmalı ve klasör bilgisayarda görünmelidir; tarayıcıdaki Drive sayfası seçilemez.</p>
+   herkes aynı kayıtlar üzerinde çalışır — ortak bir veri tabanı gibi. Sunucuya hiçbir şey gitmez;
+   dosyaları taşıyan, sizin zaten kullandığınız bulut hizmetidir.</p>
+   <figure>${gorselOrtak()}<figcaption>Ortak klasörle çalışma</figcaption></figure>
+   <p><b>Kurulum — bir kez yapılır:</b></p>
+   <ol>
+    <li>Klasörü paylaşacak kişi (siz) Drive'da bir klasör açar, örneğin <i>Zimmet Verileri</i>.</li>
+    <li>Klasöre sağ tıklayıp <b>Paylaş</b> der, çalışacak kişileri <b>Düzenleyen</b> yetkisiyle ekler.</li>
+    <li>Herkesin bilgisayarında <b>Google Drive for desktop</b> kurulu olmalı. Kurulduğunda
+        Drive bir sürücü olarak görünür (ör. <code>G:</code>).</li>
+    <li>Karşı taraf klasörü Drive'da bulup <b>Drive'ıma kısayol ekle</b> demelidir; yoksa klasör
+        “Benimle paylaşılanlar”da kalır ve bilgisayarda görünmez.</li>
+    <li>Herkes uygulamayı açıp <span class="tus">Klasör seç</span> der ve
+        <code>G:\\Drive'ım\\Zimmet Verileri</code> klasörünü gösterir.</li>
+   </ol>
+   <div class="ipu"><b>Tarayıcıdaki Drive sayfası seçilemez.</b> Uygulama gerçek bir klasör ister;
+   bu yüzden masaüstü uygulaması şart. Telefon ve tabletlerde klasör seçimi yoktur.</div>
    <div class="ipu uy"><b>Aynı anda iki kişi yazamaz.</b> Program her kayıtta
    <code>veri.json</code> dosyasının tamamını yeniden yazar; iki kişi aynı anda yazarsa biri
    ötekinin işini siler. Bunu önlemek için <b>kilit</b> vardır.</div>
@@ -2563,16 +2688,24 @@ const YARDIM = [
    Kilit bu yüzden iki buçuk dakika boyunca geçerli sayılır.</div>` },
 
   {
-    id: "silinen", baslik: "Silinenler ve geri alma", video: "",
-    ozet: "Yanlışlıkla silineni geri getirme.",
+    id: "silinen", baslik: "Gizleme, silme ve geri alma", video: "",
+    ozet: "İkisi ayrı şeydir; ikisi de geri alınabilir.",
     icerik: () => `
-   <ol>
-    <li>Üst çubuktaki <span class="tus">Silinenler</span> düğmesine basın.</li>
-    <li>Silinmiş kalemler listelenir; her birinin yanındaki geri al düğmesiyle eski yerine döner.</li>
-    <li>Eski yeri artık yoksa kalem <b>Diğer</b> sekmesine gelir.</li>
-   </ol>
-   <div class="ipu"><b>Silme neden kalıcı değil?</b> Zimmet kayıtlarında bir kalemin
-   geçmişi önemlidir; program hiçbir şeyi gerçekten atmaz, yalnız gizler.</div>` }
+   <figure>${gorselGizSil()}<figcaption>Bir kalemin gidebileceği iki yer</figcaption></figure>
+   <p><b>Gizle</b> — kalem listede görünmez olur ama veride durur. Artık kullanmadığınız,
+   listeyi kalabalıklaştıran şeyler için. Liste başlığındaki <span class="tus">Gizlenenler</span>
+   düğmesiyle hepsini görürsünüz; kalemi açıp <span class="tus">Gizlemeyi kaldır</span> deyince
+   geri döner.</p>
+   <p><b>Sil</b> — kalem listeden çıkar ve <b>silinenler defterine</b> yazılır. Defterde her kayıt
+   için <b>kimin</b> ve <b>ne zaman</b> sildiği durur. Üst çubuktaki
+   <span class="tus">Silinenler</span> düğmesi bu defteri açar; oradan
+   <span class="tus">Geri al</span> ile kalem eski bölümüne döner.</p>
+   <div class="ipu"><b>Adınız nereden geliyor?</b> Ortak klasörde düzenlemeye ilk başlarken
+   sorulan ad kullanılır. Ad girmediyseniz defterde “(ad girilmedi)” yazar — ortak çalışırken
+   adınızı girmeniz işe yarar.</div>
+   <div class="ipu uy"><b>Hangisini seçmeli?</b> Eşya hâlâ odadaysa ama listede durmasını
+   istemiyorsanız <b>gizleyin</b>. Eşya artık yoksa (atıldı, devredildi) <b>silin</b> — defterde
+   kaydı kalır.</div>` }
 ];
 
 /* --- pencere --- */
