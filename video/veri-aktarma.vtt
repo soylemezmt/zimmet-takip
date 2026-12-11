@@ -1,29 +1,29 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:08.636
+00:00:00.000 --> 00:00:08.586
 Depo düğmesi verinizin nerede saklandığını gösterir. Önerilen yol, kendi klasörünüzü seçmektir.
 
-00:00:08.716 --> 00:00:12.315
+00:00:08.666 --> 00:00:12.215
 Dışa aktar düğmesi yedek alır.
 
-00:00:12.395 --> 00:00:34.619
-Dört seçenek vardır. Veri yedeği küçüktür, fotoğrafların görüntüsünü taşımaz. Tam yedek bütün fotoğrafları içerir. Tek dosya H T M L ise programın kendisini ve verinizin tamamını tek bir dosyada birleştirir; telefonda ya da klasör seçemeyen tarayıcıda açtığınızda veriniz hazır gelir.
+00:00:12.295 --> 00:00:29.466
+Dört seçenek vardır. Veri yedeği küçüktür, fotoğrafların görüntüsünü taşımaz. Tam yedek bütün fotoğrafları içerir. Tek dosya H T M L ise programın kendisini ve verinizin tamamını tek bir dosyada birleştirir.
 
-00:00:34.699 --> 00:00:39.199
+00:00:29.546 --> 00:00:33.996
 İçe aktar düğmesi bir seçim penceresi açar.
 
-00:00:39.279 --> 00:00:49.267
+00:00:34.076 --> 00:00:44.013
 Dört kaynaktan veri alabilirsiniz: yedek dosyası, fotoğraflar, zimmet P D F'i ya da tek dosya H T M L.
 
-00:00:49.347 --> 00:01:07.412
-Fotoğraf seçeneğinde tek tek dosya seçebilir ya da bir klasörün tamamını verebilirsiniz. Her fotoğraf, dosya adıyla yeni bir kalem olur ve o an krokide seçili olan yere girer. Odayı gezip fotoğraf çekin, sonra klasörü toptan aktarın.
+00:00:44.093 --> 00:00:57.040
+Fotoğraf seçeneğinde tek tek dosya seçebilir ya da bir klasörün tamamını verebilirsiniz. Her fotoğraf, dosya adıyla yeni bir kalem olur ve krokide seçili olan yere girer.
 
-00:01:07.492 --> 00:01:27.480
-Zimmet P D F'i, İ T Ü'nün Taşınır Teslim Belgesi dosyasıdır. Program tablodaki sicil, fiş, tarih, taşınır kodu ve cins bilgilerini okur. Sicil numarasına göre birleştirir: listenizdeki kayıtlara dokunmaz, yalnız yeni sicilleri ekler.
+00:00:57.120 --> 00:01:14.220
+Zimmet P D F'i, kurumun Taşınır Teslim Belgesi dosyasıdır. Program tablodaki sicil, fiş, tarih, taşınır kodu ve cins bilgilerini okur ve sicil numarasına göre birleştirir; listenizdeki kayıtlara dokunmaz.
 
-00:01:27.560 --> 00:01:46.562
-Paylaş penceresi, klasörünüzü sıkıştırıp göndermenin adımlarını anlatır. Klasörünüzü Google Drive içinde tutarsanız, aynı klasörü seçen herkes aynı veriyle çalışır. Aynı anda tek kişi yazabilir; kilit dosyası ötekileri görüntüleme kipinde tutar.
+00:01:14.300 --> 00:01:24.867
+Tek dosya H T M L, telefonda ya da klasör seçemeyen bir tarayıcıda çalışmak için birebirdir. Açtığınızda veriniz hazır gelir.
 
-00:01:46.642 --> 00:01:52.553
-Ayrıntıların hepsi Yardım düğmesinin altındaki kullanım kılavuzunda var.
+00:01:24.947 --> 00:01:31.315
+Paylaş penceresi, klasörünüzü sıkıştırıp göndermenin adımlarını anlatır.
 

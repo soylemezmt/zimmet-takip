@@ -2296,7 +2296,8 @@ const KILIT_BAK = 40000;       // görüntüleme kipindeyken kaç ms'de bir baka
 let KIL = {
   sekme: "t" + Math.random().toString(36).slice(2, 9),
   cihaz: "", ad: "",
-  bende: false, sahip: null, bakimTid: 0, sonBakis: 0
+  bende: false, sahip: null, bakimTid: 0, sonBakis: 0,
+  biraktim: false   // kullanıcı "Düzenlemeyi bırak" dedi: kendiliğinden geri alma
 };
 
 function kilitCihaz() {
@@ -2350,6 +2351,11 @@ async function kilitBaslat(sessiz) {
   if (!kilitVar()) { KIL.bende = true; KIL.sahip = null; return "yok"; }
   const k = await kilitOku();
   KIL.sonBakis = Date.now();
+  if (KIL.biraktim) {               // kullanıcı bıraktıysa kendiliğinden geri alma
+    KIL.bende = false; KIL.sahip = k;
+    kilitBakimKur(); if (typeof seritYaz === "function") seritYaz();
+    return "birakildi";
+  }
   if (!k || k.sekme === KIL.sekme || kilitBayat(k)) {
     if (!kilitAd()) kilitAd(""); // ad sorulmasını kullanıcıya bırak
     KIL.bende = await kilitYaz();
@@ -2390,8 +2396,8 @@ async function kilitBakim() {
       alert("Düzenlemeyi " + ((k.ad || "").trim() || "başka biri") + " devraldı." +
         NL + "Görüntüleme kipine geçtiniz; kaydedilmemiş son değişiklikleriniz yazılmayabilir.");
     } else { await kilitYaz(); }
-  } else if (!k) {
-    // kilit dosyası yok: düzenleyen çıkmış demektir, kendiliğinden devralalım
+  } else if (!k && !KIL.biraktim) {
+    // kilit dosyası yok ve biz bırakmadık: düzenleyen çıkmış, devralalım
     KIL.bende = await kilitYaz(); KIL.sahip = null;
     if (typeof seritYaz === "function") seritYaz();
   } else {
@@ -2412,6 +2418,7 @@ async function kilitDevral() {
   }
   if (!kilitAd()) kilitAdSor();
   await klasordenTazele();            // devralırken klasördeki en güncel veriyi al
+  KIL.biraktim = false;
   KIL.bende = await kilitYaz();
   KIL.sahip = null;
   kilitBakimKur(); seritYaz(); render();
@@ -2423,7 +2430,7 @@ async function kilitBirak() {
   edit = false; kedit = false;
   $("edb").className = "sm"; $("kdb").className = "sm";
   await kilitSil();
-  KIL.bende = false; KIL.sahip = null;
+  KIL.bende = false; KIL.sahip = null; KIL.biraktim = true;
   kilitBakimKur(); seritYaz(); render();
 }
 
@@ -2477,7 +2484,8 @@ seritYaz = function () {
     const yas = k ? Math.round(kilitYas(k) / 1000) : 0;
     const bayat = !k || kilitBayat(k);
     s = ` · <b class="kl-salt">👁 Görüntüleme kipi</b> — ` +
-      (bayat ? "kilit bayat (kimse etkin değil)"
+      (KIL.biraktim && !k ? "düzenlemeyi siz bıraktınız"
+        : bayat ? "kilit bayat (kimse etkin değil)"
         : esc(kim || "başka biri") + " düzenliyor, " + (yas < 60 ? yas + " sn" : Math.round(yas / 60) + " dk") + " önce etkindi") +
       ` <button class="sm" id="kldevral">Düzenlemeyi devral</button>` +
       ` <button class="sm" id="klyenile">Yenile</button>`;
@@ -2735,7 +2743,27 @@ function gorselGizSil() {
 /* --- kılavuz içeriği --- */
 const YARDIM = [
   {
-    id: "baslarken", baslik: "Başlarken", video: "",
+    id: "tanitim", baslik: "Zimmet Takip nedir?", video: "tanitim",
+    ozet: "Programın ne işe yaradığı ve neler yapabildiği — iki dakikada.",
+    icerik: () => `
+   <p>Zimmet Takip iki soruyu bir arada yanıtlar: <b>bu eşya nerede duruyor</b> ve
+   <b>kime zimmetli</b>. Odalardaki ve laboratuvarlardaki malzemeyi krokiyle, kurumun
+   sicil numaralı zimmet kayıtlarını da listeyle tutar; sonra ikisini birbirine bağlarsınız.</p>
+   <figure>${gorselEkran()}<figcaption>Solda liste, sağda kroki</figcaption></figure>
+   <ol>
+    <li><b>Fiziksel liste</b> — raflarda gerçekten duran eşya, fotoğraflarıyla.</li>
+    <li><b>Zimmet listesi</b> — kurumun kayıtları: sicil, fiş, taşınır kodu, birim fiyat.</li>
+    <li><b>Kroki</b> — mekânlar, bölgeler, dolaplar ve bölmeler. Bir yere dokununca liste oraya daralır.</li>
+    <li><b>Bağlantılar</b> — hangi zimmet kaydı hangi eşya, hangi dolap ya da hangi oda.</li>
+   </ol>
+   <div class="ipu"><b>Veriniz sizde kalır.</b> Program bir web adresinden açılır ama kayıtlarınızı
+   oraya göndermez; hepsi sizin seçtiğiniz klasörde durur. Klasörü bulutta tutarsanız
+   asistanlarınızla aynı veri üzerinde çalışabilirsiniz.</div>
+   <p>Bu kılavuzun her bölümünde o konunun kısa bir anlatım videosu var; soldaki listede
+   🎬 işaretiyle görünürler.</p>` },
+
+  {
+    id: "baslarken", baslik: "Başlarken", video: "baslarken",
     ozet: "Uygulama ne yapar, veriniz nerede durur?",
     icerik: () => `
    <p>Zimmet Takip, bir odadaki ya da laboratuvardaki eşyanın <b>nerede durduğunu</b> krokiyle,
@@ -2757,7 +2785,7 @@ const YARDIM = [
    düzenli olarak <span class="tus">Dışa aktar</span> ile yedek alın.</div>` },
 
   {
-    id: "ekran", baslik: "Ekranın bölümleri", video: "",
+    id: "ekran", baslik: "Ekranın bölümleri", video: "ekran",
     ozet: "Üst çubuk, sol liste, sağ kroki.",
     icerik: () => `
    <figure>${gorselEkran()}<figcaption>Pencerenin düzeni</figcaption></figure>
@@ -2775,7 +2803,7 @@ const YARDIM = [
    <p>Hiçbir bölgeye konulmamış kalemler kroki sekmelerindeki <b>Diğer</b> başlığında toplanır.</p>` },
 
   {
-    id: "arama", baslik: "Arama ve süzme", video: "",
+    id: "arama", baslik: "Arama ve süzme", video: "arama",
     ozet: "Ad, marka, sicil ya da numara ile bulma.",
     icerik: () => `
    <ol>
@@ -2854,7 +2882,7 @@ const YARDIM = [
    <code>foto</code> içine ayrı bir dosya olarak konur; dosya adını değiştirmeyin.</div>` },
 
   {
-    id: "etiket", baslik: "Etiketler, süzme ve Excel", video: "",
+    id: "etiket", baslik: "Etiketler, süzme ve Excel", video: "etiket",
     ozet: "Ne atılacak, ne zimmetlenecek? Listeyi daraltıp dışa aktarma.",
     icerik: () => `
    <p>Her kaleme bir <b>etiket</b> verebilirsiniz. Etiket, o eşyayla ne yapılacağını söyler ve
@@ -2877,7 +2905,7 @@ const YARDIM = [
    kutu görünmez.</div>` },
 
   {
-    id: "zimmet", baslik: "Zimmet kaydını yere bağlama", video: "",
+    id: "zimmet", baslik: "Zimmet kaydını yere bağlama", video: "zimmet",
     ozet: "Hangi zimmet kaydı krokide nereye denk geliyor?",
     icerik: () => `
    <figure>${gorselZimmet()}<figcaption>Zimmet kaydı ile krokideki yerin eşleşmesi</figcaption></figure>
@@ -2899,7 +2927,7 @@ const YARDIM = [
    ne zimmet kaydını ne de kalemi siler.</div>` },
 
   {
-    id: "foto", baslik: "Fotoğraflar", video: "",
+    id: "foto", baslik: "Fotoğraflar", video: "foto",
     ozet: "Üç düzeyde fotoğraf ve galeri.",
     icerik: () => `
    <ol>
@@ -2956,7 +2984,7 @@ const YARDIM = [
    <b>Dışa aktar → Tek dosya HTML</b> deyip dosyayı bilgisayara yollayın.</div>` },
 
   {
-    id: "depo", baslik: "Depo — veri nerede duruyor", video: "",
+    id: "depo", baslik: "Depo — veri nerede duruyor", video: "depo",
     ozet: "Klasör kipi, tarayıcı kipi ve çakışmalar.",
     icerik: () => `
    <ol>
@@ -2971,7 +2999,7 @@ const YARDIM = [
    <b>TAMAM</b> ise ekrandakini yazar. Emin değilseniz İPTAL deyin.</div>` },
 
   {
-    id: "ortak", baslik: "Ortak çalışma (Drive / OneDrive)", video: "",
+    id: "ortak", baslik: "Ortak çalışma (Drive / OneDrive)", video: "ortak",
     ozet: "Asistanlarınızla aynı veri üzerinde çalışmak.",
     icerik: () => `
    <p>Verinizi <b>Google Drive</b> ya da <b>OneDrive</b> klasöründe tutarsanız, aynı klasörü seçen
@@ -3012,7 +3040,7 @@ const YARDIM = [
    Kilit bu yüzden iki buçuk dakika boyunca geçerli sayılır.</div>` },
 
   {
-    id: "silinen", baslik: "Gizleme, silme ve geri alma", video: "",
+    id: "silinen", baslik: "Gizleme, silme ve geri alma", video: "silinen",
     ozet: "İkisi ayrı şeydir; ikisi de geri alınabilir.",
     icerik: () => `
    <figure>${gorselGizSil()}<figcaption>Bir kalemin gidebileceği iki yer</figcaption></figure>

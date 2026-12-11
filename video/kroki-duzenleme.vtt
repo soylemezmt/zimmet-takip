@@ -1,26 +1,38 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:05.150
-Krokiyi düzenlemek için yine Kroki düzenle kipini açıyoruz.
+00:00:00.000 --> 00:00:08.116
+Krokiyi düzenlemek için Kroki düzenle kipini açıyoruz. Bu kipte bölgeler sürüklenebilir hale gelir.
 
-00:00:05.230 --> 00:00:13.719
-Bölge ekle düğmesi, mekânın içine yeni bir yer açar. Masa, dolap duvarı ya da raf gibi.
+00:00:08.196 --> 00:00:16.503
+Bölge ekle düğmesi mekânın içine yeni bir yer açar: bir masa, bir dolap duvarı ya da bir raf.
 
-00:00:13.799 --> 00:00:19.106
-Bölgeye bir ad veriyoruz. Burada Kitaplık diyelim.
+00:00:16.583 --> 00:00:28.332
+Bölgeyi taşımak için üzerine basılı tutup sürüklemeniz yeter. Kroki, odanın gerçek yerleşimine benzesin istersiniz; eşyayı aramak kolaylaşır.
 
-00:00:19.186 --> 00:00:27.816
-Tür üç seçenek sunar: düz alan, alt bölümlü alan ve dolap grubu. Dolap grubunu seçiyoruz.
+00:00:28.412 --> 00:00:39.514
+Boyutlandırmak için sağ alt köşeden çekersiniz. Büyük bölgeler krokide daha çok yer kaplar, içinde daha çok kalem taşıdığını görürsünüz.
 
-00:00:27.896 --> 00:00:39.808
-Dolap sayısı ve bölme sayısını giriyoruz. Dört dolap, her dolapta üç bölme. Sıra, dolapların kaç satır hâlinde dizileceğini belirler.
+00:00:39.594 --> 00:00:46.584
+Beğenmediğiniz yerleşimi geri almak kolaydır; ölçüleri panelden elle de yazabilirsiniz.
 
-00:00:39.888 --> 00:00:50.772
-Bölgeyi krokide sürükleyerek taşıyabilir, sağ alt köşesinden çekerek boyutlandırabilirsiniz. İsterseniz ölçüleri elle de yazabilirsiniz.
+00:00:46.664 --> 00:00:55.899
+Her bölgenin bir adı ve bir türü vardır. Tür, o bölgenin içinin nasıl bölüneceğini belirler ve üç seçenek sunar.
 
-00:00:50.852 --> 00:00:59.050
-Bölgenin genel fotoğrafını da ekleyebilirsiniz. Dolabın tamamını gösteren bir fotoğraf burada durur.
+00:00:55.979 --> 00:01:07.600
+Birincisi düz alan. Masa, duvar ya da tek parça bir raf gibi yerler içindir. Bütün kalemler tek bir bölümde durur; alt bölüm yoktur.
 
-00:00:59.130 --> 00:01:05.443
-Düzenlemeden çıktığımızda kitaplık krokide dört dolabı ve bölmeleriyle görünür.
+00:01:07.680 --> 00:01:19.855
+İkincisi dolap grubu. Dolap sayısını ve her dolaptaki bölme sayısını yazarsınız. Sıra değeri, dolapların kaç satır hâlinde dizileceğini belirler.
+
+00:01:19.935 --> 00:01:34.933
+Dolap grubunda her bölme ayrı bir adres olur: bir nokta bir, bir nokta iki diye. Bir dolabın başlığına dokunursanız o dolabın tamamını, bir bölmeye dokunursanız yalnız o bölmeyi görürsünüz.
+
+00:01:35.013 --> 00:01:48.778
+Üçüncüsü alt bölümlü alan. Dolap kadar düzenli olmayan ama birkaç parçaya ayrılan yerler içindir; alt bölümlere kendi adlarını verirsiniz, örneğin sol duvar, sağ duvar.
+
+00:01:48.858 --> 00:01:59.566
+Her bölgeye genel fotoğraf da ekleyebilirsiniz. Dolap duvarının tamamını gösteren bir fotoğraf, hangi dolabın nerede olduğunu hatırlatır.
+
+00:01:59.646 --> 00:02:05.851
+Düzenlemeden çıktığınızda kroki, odanızın küçük bir haritası hâline gelir.
 

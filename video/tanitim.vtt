@@ -1,0 +1,38 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:09.675
+Zimmet Takip, bir odadaki ya da laboratuvardaki eşyanın nerede durduğunu ve kime zimmetli olduğunu bir arada tutan bir programdır.
+
+00:00:09.755 --> 00:00:22.697
+İki liste vardır: fiziksel liste raflarda duran eşyayı sayar, zimmet listesi kurumun sicil numaralı kayıtlarını gösterir. Programın işi bu ikisini bağlamaktır.
+
+00:00:22.777 --> 00:00:34.037
+Sağ tarafta kroki durur. Her mekânın içinde bölgeler vardır: çalışma masası, kitaplık, toplantı köşesi, duvar.
+
+00:00:34.117 --> 00:00:41.971
+Bir bölgeye dokunduğunuzda liste yalnız oradaki eşyayı gösterir; beş yüz kalemde boğulmazsınız.
+
+00:00:42.051 --> 00:00:53.174
+Dolap biçimindeki bölgelerde her dolabın numarası, her dolapta da bölmeler vardır. Bir bölmeye dokunup yalnız onun içindekileri görebilirsiniz.
+
+00:00:53.254 --> 00:00:59.798
+Her kaleme fotoğraf eklenir; eşyayı aramak yerine fotoğrafına bakarsınız.
+
+00:00:59.878 --> 00:01:09.731
+Zimmetli bir kalemde Detay düğmesi sicili, fişi ve taşınır kodunu yerinde gösterir; resmî kayıtla eşya yan yana durur.
+
+00:01:09.811 --> 00:01:20.705
+Arama kutusu iki listede birden çalışır. Ada, markaya, sicil numarasına göre arayabilirsiniz; Türkçe harf farkı gözetilmez.
+
+00:01:20.785 --> 00:01:30.413
+Kalemleri etiketlersiniz: sarf malzemesi, atılacak, zimmetlenecek. Süzüp Excel'e aktarabilirsiniz.
+
+00:01:30.493 --> 00:01:39.424
+Veriniz sizin seçtiğiniz klasörde durur. Program bir adresten açılır ama hiçbir kaydınızı oraya göndermez.
+
+00:01:39.504 --> 00:01:52.079
+Klasörü Google Drive içinde tutarsanız asistanlarınızla aynı veri üzerinde çalışırsınız. Aynı anda tek kişi yazar; kilit dosyası ötekileri görüntüleme kipinde tutar.
+
+00:01:52.159 --> 00:02:01.232
+Bütün bunların adım adım anlatımı, üst satırdaki Yardım düğmesinin altındaki kullanım kılavuzunda ve bu videolarda var.
+

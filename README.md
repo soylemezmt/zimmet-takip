@@ -31,9 +31,13 @@ devralır. Ayrıntısı uygulamadaki **? Yardım** kılavuzunda.
 
 ## Yardım ve anlatım videoları
 
-Üst satırdaki **? Yardım** düğmesi (ya da F1) adım adım kullanım kılavuzunu açar. Dört bölümde
-Türkçe seslendirmeli, alt yazılı anlatım videosu vardır; videolar `video/` klasöründedir ve
-kurgusal örnek veriyle çekilmiştir — gerçek kişi, sicil ya da fotoğraf içermez.
+Üst satırdaki **? Yardım** düğmesi (ya da F1) adım adım kullanım kılavuzunu açar. Kılavuzun
+**her bölümünde** Türkçe seslendirmeli, alt yazılı bir anlatım videosu vardır; ilk bölümdeki
+iki dakikalık tanıtım videosu programın ne işe yaradığını topluca anlatır.
+
+Videolar `video/` klasöründedir ve **kurgusal örnek veriyle** çekilmiştir — gerçek kişi, sicil
+ya da fotoğraf içermez. Seslendirme Windows'un kendi Türkçe sesiyle çevrimdışı üretilir;
+üretim betikleri `kaynak/video/` altındadır.
 
 ## Klasör seçimi hangi tarayıcılarda var
 

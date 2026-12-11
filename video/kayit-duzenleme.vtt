@@ -1,32 +1,38 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:05.312
+00:00:00.000 --> 00:00:05.262
 Kalem eklemek ve düzeltmek için Kayıt düzenle kipini açıyoruz.
 
-00:00:05.392 --> 00:00:10.361
-Krokiden kalemin duracağı yeri seçip Kalem ekle diyoruz.
+00:00:05.342 --> 00:00:13.948
+Krokiden kalemin duracağı yeri seçip Kalem ekle diyoruz. Kalem, seçtiğiniz bölgeye ya da bölmeye girer.
 
-00:00:10.441 --> 00:00:14.756
-Kalemin satırına dokununca ayrıntıları açılır.
+00:00:14.028 --> 00:00:24.879
+Kalemin satırına dokununca ayrıntıları açılır. Burada adet, ad ve açıklama alanları vardır; açıklamaya istediğiniz notu yazabilirsiniz.
 
-00:00:14.836 --> 00:00:22.454
-Burada adet, ad ve açıklama alanları var. Açıklamaya istediğiniz notu yazabilirsiniz.
+00:00:24.959 --> 00:00:30.957
+Fotoğraf ekle düğmesiyle kaleme istediğiniz kadar fotoğraf koyabilirsiniz.
 
-00:00:22.534 --> 00:00:31.430
-Her fotoğrafın altındaki küçük kutuya başlık yazabilirsiniz. Önden, arka yüz, seri numarası gibi.
+00:00:31.037 --> 00:00:39.223
+Her fotoğrafın altındaki küçük kutuya başlık yazılır: önden, arka yüz, seri numarası gibi.
 
-00:00:31.510 --> 00:00:42.578
-Fotoğrafın köşesindeki çift yönlü ok, onu başka bir kayıtla eşleştirir. Yanlış kaleme düşmüş bir fotoğrafı buradan doğru yerine taşırsınız.
+00:00:39.303 --> 00:00:49.989
+Fotoğrafın köşesindeki çift yönlü ok onu başka bir kayıtla eşleştirir. Yanlış kaleme düşmüş bir fotoğrafı buradan doğru yerine taşırsınız.
 
-00:00:42.658 --> 00:00:55.531
-Etiket satırından kalemi işaretleyebilirsiniz. Sarf malzemesi, atılacak ya da zimmetlenecek. Zimmetli kalemler için zimmetten çıkarılacak seçeneği çıkar.
+00:00:50.069 --> 00:01:02.383
+Etiket satırından kalemi işaretlersiniz: sarf malzemesi, atılacak ya da zimmetlenecek. Zimmetli kalemler için zimmetten çıkarılacak seçeneği çıkar.
 
-00:00:55.611 --> 00:01:07.713
-Kalem zimmetliyse, bağlantı satırındaki Detay düğmesi zimmet bilgilerini yerinde açar. Sicil, fiş, taşınır kodu ve birim fiyat burada görünür.
+00:01:02.463 --> 00:01:12.596
+Gizle, kalemi listeden kaldırır ama veride tutar. Sil ise kalemi silinenler defterine yazar; ikisi de geri alınabilir.
 
-00:01:07.793 --> 00:01:17.413
-Liste başlığındaki süzme kutusu listeyi daraltır. Yanındaki Excel düğmesi, görünen listeyi dosya olarak indirir.
+00:01:12.676 --> 00:01:23.014
+Aynı kip zimmet listesinde de çalışır. Bir zimmet kaydını açtığınızda kurumun yazdığı alanların yanında kendi alanlarınız da düzenlenebilir.
 
-00:01:17.493 --> 00:01:29.376
-Gizle, kalemi listeden kaldırır ama veride tutar. Sil ise kalemi silinenler defterine yazar; defterde kimin ne zaman sildiği durur ve geri alınabilir.
+00:01:23.094 --> 00:01:35.515
+Okunabilir ad alanı işinizi çok kolaylaştırır. Kurum kaydı EKRANLARPHİLİPS diye bitişik yazarken, siz oraya Philips monitör yazabilirsiniz; arama da bunu bulur.
+
+00:01:35.595 --> 00:01:45.349
+Zimmet listesine elle kalem eklemek de mümkündür; henüz kuruma işlenmemiş ya da size devredilmiş bir eşyayı böyle kaydedersiniz.
+
+00:01:45.429 --> 00:01:56.191
+Eşleştir düğmesi, o zimmet kaydını fiziksel bir kalemle ya da krokideki bir yerle bağlar. Program ad benzerliğine göre aday da önerir.
 
