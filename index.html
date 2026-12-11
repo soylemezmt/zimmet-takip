@@ -108,6 +108,11 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 .mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .cand{border-bottom:1px solid var(--bd);padding:8px 2px;display:flex;gap:9px;align-items:flex-start}
 .sc{font-size:10.5px;color:var(--mut);border:1px solid var(--bd);border-radius:999px;padding:1px 6px;flex-shrink:0;align-self:center}
+.dz{fill:var(--hl)!important;stroke:var(--ac)!important;stroke-width:3!important}
+body.tasima .z,body.tasima .sh{cursor:copy}
+body.tasima #lb li{opacity:.75}
+.hd[draggable="true"]{cursor:grab}
+.tasiw{border-top:1px dashed var(--bd);padding-top:7px;margin-top:7px}
 .esl{font-size:11px;color:var(--yok);background:var(--yokbg);border-radius:6px;padding:1px 6px;margin-top:4px;display:inline-block}
 .cand.esd{background:var(--card2)}
 .scroll{max-height:62vh;overflow:auto}
@@ -849,7 +854,7 @@ function zdet(z,ls,ph){const c=CIH[z.sicil]||{};
 function frow(f){
  const op=open1=="f:"+f.id, ph=fizFoto(f), zs=zimOfFiz(f.id);
  return `<li data-fid="${esc(f.id)}"${flash==f._sec?' data-sec-mark="1"':""}${vurgu&&vurgu.tip=="fiz"&&vurgu.id==f.id?' data-vur="1" class="vur"':""}>
- <div class="hd"><div class="tgw" data-tg="f:${esc(f.id)}">${thumbCell(ph)}</div>
+ <div class="hd"${edit?` draggable="true" data-drag="${esc(f.id)}"`:""}><div class="tgw" data-tg="f:${esc(f.id)}">${thumbCell(ph)}</div>
   <span class="qty" data-tg="f:${esc(f.id)}">${esc(f.q)}</span>
   <div class="nmx" data-tg="f:${esc(f.id)}">${esc(f.n)}
    ${zs.length?'<span class="tag t-zim">zimmetli</span>':'<span class="tag t-f">zimmetsiz</span>'}${f._del?'<span class="tag t-dus">silindi</span>':""}
@@ -1159,6 +1164,66 @@ function rekey(b,oldKeys){
   if(a.length)ST.fiz[dest]=(ST.fiz[dest]||[]).concat(a);
   delete ST.fiz[k]});                 // boş kalsa da anahtarı bırakma
  nk.forEach(k=>ST.fiz[k]=ST.fiz[k]||[])}
+
+// ---- kalemi başka bir bölüme taşıma --------------------------------------
+// Kalem nesnesi olduğu gibi taşınır: kimliği, fotoğrafları, zimmet bağlantıları ve
+// "lab" kaydı onunla gider. lab.sec'e DOKUNULMAZ; birlestir.py bunu "kullanıcı
+// taşımış" diye okuyup Lab listesinden gelen eski yeri geri koymaz.
+function kalemTasi(id,key){
+ if(!key||!KIX[key])return false;
+ const r=fizById(id);if(!r||r.sec==key)return false;
+ const it=ST.fiz[r.sec].splice(r.i,1)[0];
+ (ST.fiz[key]=ST.fiz[key]||[]).push(it);
+ return true}
+function kalemTasiUygula(id,key){
+ const r=fizById(id);if(!r){render();return false}
+ const ad=r.it.n, nereden=secName(r.sec);
+ if(!kalemTasi(id,key)){render();return false}
+ save();
+ SECNOT=`<div class="note"><b>${esc(ad)}</b> taşındı: ${esc(nereden)} → <b>${esc(secName(key))}</b>
+  <button class="sm" data-jf="${esc(id)}">Krokide göster</button></div>`;
+ render();return true}
+
+// açılır menülerin yarım kalan seçimi (hedef tamamlanana dek taşıma yapılmaz)
+let tasiHedef=null;
+function tasiVarsayilan(fid){
+ const r=fizById(fid), o=r?KIX[r.sec]:null;
+ const st={fid:fid,m:(ST.mekan[0]||{}).id,b:null,alt:null,cab:1,sub:1};
+ if(o){const m=ST.mekan.find(x=>x.id==o.m), b=bolOf(m,o.b);
+  st.m=o.m;st.b=o.b;
+  if(b&&b.tip=="alt")st.alt=r.sec;
+  if(b&&b.tip=="dolap"){const q=r.sec.slice(b.pre.length).split(".");st.cab=+q[0]||1;st.sub=+q[1]||1}}
+ if(!st.b){const m=ST.mekan.find(x=>x.id==st.m);st.b=(((m||{}).bol||[])[0]||{}).id}
+ return st}
+function tasiDurum(fid){return (tasiHedef&&tasiHedef.fid==fid)?tasiHedef:tasiVarsayilan(fid)}
+function tasiKey(st){
+ const m=ST.mekan.find(x=>x.id==st.m);if(!m)return null;
+ const b=bolOf(m,st.b);if(!b)return null;
+ if(b.tip=="dolap"){const i=Math.min(Math.max(1,+st.cab||1),b.sayi),j=Math.min(Math.max(1,+st.sub||1),b.bolme);
+  return cabKey(b,i,j)}
+ if(b.tip=="alt"){const a=(b.alt||[]).find(x=>x.k==st.alt)||(b.alt||[])[0];return a?a.k:null}
+ return b.id}
+// kalem ayrıntısındaki "Yeri" kutusu — yalnız Kayıt düzenle kipinde çizilir
+function tasiKutu(f){
+ const r=fizById(f.id);if(!r)return "";
+ const st=tasiDurum(f.id), m=ST.mekan.find(x=>x.id==st.m)||ST.mekan[0];
+ if(!m)return "";
+ const b=bolOf(m,st.b), key=tasiKey(st), ayni=!key||key==r.sec;
+ const se=(alan,ops)=>`<select data-ft="${alan}|${esc(f.id)}">${ops}</select>`;
+ let s=`<div class="ed tasiw"><label>Yeri — mekân</label>`+
+  se("m",ST.mekan.map(x=>`<option value="${esc(x.id)}"${x.id==st.m?" selected":""}>${esc(x.ad)}</option>`).join(""))+
+  `<label>Bölge</label>`+
+  se("b",(m.bol||[]).map(x=>`<option value="${esc(x.id)}"${x.id==st.b?" selected":""}>${esc(x.ad)}</option>`).join(""));
+ if(b&&b.tip=="alt")s+=`<label>Alt bölüm</label>`+
+  se("alt",(b.alt||[]).map(a=>`<option value="${esc(a.k)}"${a.k==st.alt?" selected":""}>${esc(a.ad)}</option>`).join(""));
+ if(b&&b.tip=="dolap"){let o1="",o2="";
+  for(let i=1;i<=b.sayi;i++)o1+=`<option value="${i}"${i==st.cab?" selected":""}>Dolap ${i}</option>`;
+  for(let j=1;j<=b.bolme;j++)o2+=`<option value="${j}"${j==st.sub?" selected":""}>Bölme ${j}</option>`;
+  s+=`<div class="two"><div><label>Dolap</label>${se("cab",o1)}</div>
+   <div><label>Bölme</label>${se("sub",o2)}</div></div>`}
+ return s+`</div><div class="acts"><button class="p sm" data-ftasi="${esc(f.id)}"${ayni?" disabled":""}>${
+  ayni?"Zaten burada":"Buraya taşı"}</button>
+  <span class="s">Şu an: ${esc(secName(r.sec))}</span></div>`}
 // Eski sürümlerden kalmış, hiçbir bölgeye ait olmayan BOŞ bölüm anahtarlarını temizler.
 // Kalem içerenlere dokunulmaz; onlar "Diğer" sekmesinde görünür.
 function bosYetimTemizle(){
@@ -1197,6 +1262,58 @@ document.addEventListener("pointermove",e=>{
   const h=g.parentNode.querySelector("[data-rz]");if(h){h.setAttribute("x",drag.b.x+drag.b.w-9);h.setAttribute("y",drag.b.y+drag.b.h-9)}}
  e.preventDefault()},true);
 document.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(d.moved){save();render()}else render()},true);
+
+// ---- kalemi listeden krokiye sürükleyip bırakma ---------------------------
+// Sürükleme sırasında YALNIZ renderKroki() çağrılır; render() sol listeyi
+// yeniden kurar ve sürüklenen satırı ortadan kaldırırdı.
+let dFiz=null,dSnap=null,dTid=null,dKey=null;
+function dropKey(el){
+ if(!el||!el.closest)return null;
+ const sh=el.closest("[data-cab][data-sub]");
+ if(sh){const b=bolOf(mek(),zon);
+  return (b&&b.tip=="dolap")?cabKey(b,+sh.dataset.cab,+sh.dataset.sub):null}
+ const z=el.closest("[data-b]");
+ if(z){const b=bolOf(mek(),z.dataset.b);if(!b)return null;
+  if(b.tip=="alan")return b.id;
+  if(b.tip=="alt"){const a=(b.alt||[]).find(x=>x.k==b.id)||(b.alt||[])[0];return a?a.k:null}}
+ return null}                                  // dolap grubu: önce açılmalı (bekleyince açılır)
+function dIsaret(el){
+ document.querySelectorAll(".dz").forEach(n=>n.classList.remove("dz"));
+ if(el)el.classList.add("dz")}
+function dBitir(){
+ clearTimeout(dTid);dTid=null;dKey=null;dFiz=null;
+ dIsaret(null);document.body.classList.remove("tasima");
+ if(dSnap){Object.assign(SEL,dSnap);selKaydet();dSnap=null}}   // görünüm sürükleme öncesine döner
+document.addEventListener("dragstart",e=>{
+ const h=e.target.closest&&e.target.closest("[data-drag]");
+ if(!h||!edit)return;
+ dFiz=h.dataset.drag;
+ dSnap={mekan:SEL.mekan,bolge:SEL.bolge,dolap:SEL.dolap,bolme:SEL.bolme,alt:SEL.alt};
+ try{e.dataTransfer.setData("text/plain",dFiz);e.dataTransfer.effectAllowed="move"}catch(_){}
+ document.body.classList.add("tasima")});
+document.addEventListener("dragover",e=>{
+ if(!dFiz)return;
+ const z=e.target.closest&&e.target.closest("[data-b]");
+ const mk=e.target.closest&&e.target.closest("[data-mk]");
+ const k=dropKey(e.target);
+ // hedef olmayan bir dolap grubunun ya da mekân sekmesinin üstünde beklemek orayı açar
+ const bek=(z&&!k)?"b:"+z.dataset.b:(mk?"m:"+mk.dataset.mk:null);
+ if(bek!=dKey){clearTimeout(dTid);dKey=bek;
+  if(bek)dTid=setTimeout(()=>{
+   if(bek.slice(0,2)=="b:"){zon=bek.slice(2);cab=null;sub=null;subalt=null}
+   else{const id=bek.slice(2);if(id=="diger")return;
+    SEL.mekan=id;zon=null;cab=null;sub=null;subalt=null;selKaydet()}
+   renderKroki()},600)}
+ if(!k){dIsaret(null);return}
+ e.preventDefault();e.dataTransfer.dropEffect="move";
+ dIsaret(e.target.closest("[data-cab][data-sub]")||e.target.closest("[data-b]"))});
+document.addEventListener("drop",e=>{
+ if(!dFiz)return;
+ e.preventDefault();
+ const k=dropKey(e.target), id=dFiz;      // hedef, görünüm geri alınmadan ÖNCE okunur
+ dBitir();
+ if(k)kalemTasiUygula(id,k);else render()});
+document.addEventListener("dragend",()=>{if(dFiz){dBitir();render()}});
 
 // ---- clicks --------------------------------------------------------------
 let upTarget=null;
@@ -1254,6 +1371,8 @@ document.addEventListener("click",e=>{
  if((x=T("data-mkon"))){openMatch("k",x.dataset.mkon);return}
  if((x=T("data-mz"))){openMatch("z",x.dataset.mz);return}
  if((x=T("data-mf"))){openMatch("f",x.dataset.mf);return}
+ if((x=T("data-ftasi"))){const fid=x.dataset.ftasi, st=tasiDurum(fid), key=tasiKey(st);
+  tasiHedef=null;if(key)kalemTasiUygula(fid,key);else render();return}
  if((x=T("data-ln"))){const[s,id]=x.dataset.ln.split("|");
   if(!uyarEslesme(s,id))return;
   (ST.link[s]=ST.link[s]||[]);
@@ -1299,6 +1418,16 @@ document.addEventListener("change",e=>{
  const t=e.target;
  if(t.dataset.ze){const[s,f]=t.dataset.ze.split("|");const r=zimBySicil(s);if(r){r.z[f]=t.value;save();render()}}
  else if(t.dataset.fe){const[id,f]=t.dataset.fe.split("|");const r=fizById(id);if(r){r.it[f]=t.value;save();render()}}
+ else if(t.dataset.ft){const[alan,fid]=t.dataset.ft.split("|");const st=tasiDurum(fid);
+  if(alan=="m"){st.m=t.value;const m=ST.mekan.find(x=>x.id==st.m);
+   st.b=(((m||{}).bol||[])[0]||{}).id;st.alt=null;st.cab=1;st.sub=1}
+  else if(alan=="b"){st.b=t.value;st.alt=null;st.cab=1;st.sub=1}
+  else if(alan=="alt")st.alt=t.value;
+  else if(alan=="cab")st.cab=+t.value;
+  else if(alan=="sub")st.sub=+t.value;
+  if(alan=="m"||alan=="b"){const m=ST.mekan.find(x=>x.id==st.m),b=bolOf(m,st.b);
+   if(b&&b.tip=="alt")st.alt=((b.alt||[])[0]||{}).k}
+  tasiHedef=st;render()}
  else if(t.dataset.me){const m=mek();const f=t.dataset.me;
   if(f=="kon")m.kon=t.value.split(",").map(v=>v.trim()).filter(Boolean);
   else m[f]=t.type=="number"?Math.max(80,+t.value||320):t.value;
@@ -1739,6 +1868,7 @@ fdet = function (f, ph, zs) {
   ${edit ? `<div class="ed"><label>Adet</label><input data-fe="${esc(f.id)}|q" value="${esc(f.q)}">
    <label>Ad</label><input data-fe="${esc(f.id)}|n" value="${esc(f.n)}">
    <label>Açıklama</label><textarea data-fe="${esc(f.id)}|d" rows="2" placeholder="Bu kalemle ilgili not…">${esc(f.d || "")}</textarea></div>
+   ${tasiKutu(f)}
    <div class="etsat"><span class="s">Etiket:</span> ${etBtn}
     ${f.et ? `<button class="sm" data-fet="${esc(f.id)}~">Etiketi kaldır</button>` : ""}</div>` : ""}
   <div class="acts"><button class="p sm" data-mf="${esc(f.id)}">Eşleştir</button>
@@ -3022,6 +3152,16 @@ const YARDIM = [
         bir fotoğrafı buradan doğru yerine taşırsınız.</li>
    </ol>
    <figure>${gorselEtiket()}<figcaption>Kalemin alt bölümünde neler var</figcaption></figure>
+   <p><b>Kalemi başka bir yere taşıma.</b> Kayıt düzenle kipinde kalemi açtığınızda
+   <b>Yeri</b> bölümü çıkar: <b>mekân</b> ve <b>bölge</b>, bölge alt bölümlüyse <b>alt bölüm</b>,
+   dolap grubuysa <b>dolap</b> ve <b>bölme</b> seçilir. Seçimi tamamlayıp
+   <span class="tus">Buraya taşı</span> deyin. Kalem olduğu gibi gider: kimliği, fotoğrafları
+   ve zimmet eşleştirmeleri korunur.</p>
+   <p><b>Sürükleyip bırakma.</b> Aynı kipte soldaki kalem satırını tutup sağdaki krokide bir
+   bölgenin üstüne bırakabilirsiniz. Hedefin üstünde çerçeve belirir. Bir <b>dolap grubunun</b>
+   ya da başka bir <b>mekân sekmesinin</b> üstünde bir saniye beklerseniz orası açılır ve
+   doğrudan bir bölmeye bırakabilirsiniz; bıraktıktan sonra kroki kendiliğinden eski görünümüne
+   döner, böylece arka arkaya birkaç kalem taşıyabilirsiniz. Nereye gittiği listenin başında yazar.</p>
    <div class="ipu"><b>Gizle ile Sil ayrı şeylerdir.</b> <span class="tus">Gizle</span> kalemi
    listeden çıkarır ama veride tutar; <span class="tus">Sil</span> kalemi listeden alır ve
    silinenler defterine yazar. İkisi de geri alınabilir — ayrıntısı “Gizleme, silme ve geri alma”
