@@ -108,6 +108,8 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 .mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .cand{border-bottom:1px solid var(--bd);padding:8px 2px;display:flex;gap:9px;align-items:flex-start}
 .sc{font-size:10.5px;color:var(--mut);border:1px solid var(--bd);border-radius:999px;padding:1px 6px;flex-shrink:0;align-self:center}
+.esl{font-size:11px;color:var(--yok);background:var(--yokbg);border-radius:6px;padding:1px 6px;margin-top:4px;display:inline-block}
+.cand.esd{background:var(--card2)}
 .scroll{max-height:62vh;overflow:auto}
 .empty{color:var(--mut);padding:14px 2px;font-size:13.5px}
 .banner{border-radius:8px;padding:8px 10px;font-size:12.5px;margin:0 12px;background:var(--card2);color:var(--mut)}
@@ -296,6 +298,12 @@ function fizById(id){for(const k in ST.fiz){const i=ST.fiz[k].findIndex(x=>x.id=
 function zimBySicil(s){const i=ST.zim.findIndex(z=>z.sicil==s);return i<0?null:{i,z:ST.zim[i]}}
 function linksOf(s){return (ST.link[s]||[]).filter(linkGecerli)}
 function zimOfFiz(id){const r=[];for(const s in ST.link)if((ST.link[s]||[]).includes("f:"+id))r.push(s);return r}
+// eşleşme durumu: yalnız kalem (f:) bağlantıları sayılır, konum bağlantıları değil
+function eslesmeFiz(s){return linksOf(s).filter(v=>linkParca(v)[0]=="f").map(v=>linkParca(v)[1])}
+function eslesmeZim(id){return zimOfFiz(id).filter(k=>!!zimBySicil(k))}
+// eşleşmiş adaylar listenin sonuna (sıra içinde kendi puan sıralarını korur)
+function esSirala(a){return a.filter(x=>!x.es.length).concat(a.filter(x=>x.es.length))}
+function esRozet(ad){return ad.length?`<div class="esl">\u26a0 Zaten eşleşmiş — ${esc(ad.join(" \u00b7 "))}</div>`:""}
 function adOf(z){const c=CIH[z.sicil]||{};return z.ad||c.ad||""}
 function sorumluOf(z){const c=CIH[z.sicil]||{};return z.sorumlu||c.sorumlu||""}
 
@@ -875,6 +883,20 @@ function score(a,b){const A=fold(a),B=fold(b),ta=expand(toks(a)),tb=expand(toks(
  ta.forEach(w=>{if(!seen.has(w)&&B.includes(w)){s++;seen.add(w)}});return s}
 let mode=null,mkey=null,mq="";
 function openMatch(k,key){mode=k;mkey=key;mq="";drawMatch()}
+// Bire bir olmayan bir eşleşme kuruluyorsa uyarır. Engellemez: kullanıcı onaylarsa bağlanır.
+function uyarEslesme(s,id){
+ const q=linkParca(id);if(q[0]!="f")return true;                 // konum bağlantıları uyarısız
+ if((ST.link[s]||[]).includes(id))return true;                   // bu bağ zaten var
+ const fid=q[1],r=fizById(fid);if(!r)return true;
+ const baskaZim=eslesmeZim(fid).filter(k=>k!=s);                 // kalem başka zimmetlerde
+ const baskaFiz=eslesmeFiz(s).filter(a=>a!=fid);                 // zimmet başka kalemlerde
+ if(!baskaZim.length&&!baskaFiz.length)return true;
+ let m="Bu eşleşme bire bir olmayacak:"+NL;
+ if(baskaZim.length)m+=NL+"\u2022 \u201c"+r.it.n+"\u201d kalemi "+baskaZim.length+" zimmet kaydıyla zaten eşleşmiş:"+NL+
+  baskaZim.map(k=>{const w=zimBySicil(k);return "    "+k+(w?" \u2014 "+(adOf(w.z)||w.z.kat):"")}).join(NL)+NL;
+ if(baskaFiz.length)m+=NL+"\u2022 "+s+" zimmet kaydı "+baskaFiz.length+" kalemle zaten eşleşmiş:"+NL+
+  baskaFiz.map(a=>{const w=fizById(a);return "    "+(w?w.it.n:a)}).join(NL)+NL;
+ return confirm(m+NL+"Yine de bağlansın mı?")}
 function drawMatch(){
  let head,cands,linked;
  const q=mq?fold(mq):null;
@@ -882,10 +904,12 @@ function drawMatch(){
   head=`<b>${esc(adOf(z)||z.kat)}</b><div class="s">${esc(z.sicil)} · ${esc(z.cins)}</div>`;
   linked=linksOf(mkey);
   const bagli=new Set(linked.map(v=>linkParca(v)[1]));
-  cands=FIX.filter(f=>!f._del&&!bagli.has(f.id)).map(f=>({f,sc:q?(f._k.includes(q)?99:0):score(base,f.n)}))
+  cands=esSirala(FIX.filter(f=>!f._del&&!bagli.has(f.id)).map(f=>({f,sc:q?(f._k.includes(q)?99:0):score(base,f.n)}))
    .filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,60)
-   .map(x=>`<div class="cand">${thumbCell(fizFoto(x.f))}
-    <div class="nmx">${esc(x.f.n)}<div class="s">${esc(x.f.q)} adet · ${esc(secShort(x.f._sec))}</div></div>
+   .map(x=>Object.assign(x,{es:eslesmeZim(x.f.id)})))
+   .map(x=>`<div class="cand${x.es.length?" esd":""}">${thumbCell(fizFoto(x.f))}
+    <div class="nmx">${esc(x.f.n)}<div class="s">${esc(x.f.q)} adet · ${esc(secShort(x.f._sec))}</div>${
+     esRozet(x.es.map(k=>{const r=zimBySicil(k);return k+(r?" — "+(adOf(r.z)||r.z.kat):"")}))}</div>
     <span class="sc">${x.sc==99?"arama":x.sc+" ortak"}</span>
     <button class="p sm" data-ln="${esc(mkey)}|f:${esc(x.f.id)}">Bağla</button></div>`).join("")}
  else if(mode=="k"){            // KONUM kipi: bölge / dolap / bölme ile eşleştirme
@@ -907,11 +931,13 @@ function drawMatch(){
  else{const r=fizById(mkey),f=r.it;
   head=`<b>${esc(f.n)}</b><div class="s">${esc(f.q)} adet · ${esc(secShort(r.sec))}</div>`;
   linked=zimOfFiz(mkey);
-  cands=ZIX.filter(z=>!z._del&&!linked.includes(z.sicil))
+  cands=esSirala(ZIX.filter(z=>!z._del&&!linked.includes(z.sicil))
    .map(z=>({z,sc:q?(z._k.includes(q)?99:0):score(f.n,[adOf(z),z.kat,z.cins].join(" "))}))
    .filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,60)
-   .map(x=>`<div class="cand"><div class="nmx"><b>${esc(adOf(x.z)||x.z.kat)}</b>
-    <div class="s">${esc(x.z.sicil)} · ${esc(x.z.cins)}</div></div>
+   .map(x=>Object.assign(x,{es:eslesmeFiz(x.z.sicil)})))
+   .map(x=>`<div class="cand${x.es.length?" esd":""}"><div class="nmx"><b>${esc(adOf(x.z)||x.z.kat)}</b>
+    <div class="s">${esc(x.z.sicil)} · ${esc(x.z.cins)}</div>${
+     esRozet(x.es.map(a=>{const r=fizById(a);return r?r.it.n:a}))}</div>
     <span class="sc">${x.sc==99?"arama":x.sc+" ortak"}</span>
     <button class="p sm" data-ln="${esc(x.z.sicil)}|f:${esc(mkey)}">Bağla</button></div>`).join("")}
  const lh=linked.map(k=>{
@@ -919,7 +945,8 @@ function drawMatch(){
   const r=zimBySicil(k);return r?`<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z)||r.z.kat)}</span><button data-unl="${esc(k)}|f:${esc(mkey)}">Kaldır</button></div>`:""}).join("");
  $("mc").innerHTML=`<div class="mh"><div>${head}</div><button class="sm" id="mx">Kapat</button></div>
   ${lh?`<div class="note">Bağlı olanlar</div>${lh}`:""}
-  <div class="note">${mode=="k"?"Bu konumun tamamına bağlanacak zimmet kalemini seçin. Adaylar ad benzerliğine ve konum adına göre sıralı.":"Adaylar ad benzerliğine göre sıralı. Bulamazsanız arayın."}</div>
+  <div class="note">${mode=="k"?"Bu konumun tamamına bağlanacak zimmet kalemini seçin. Adaylar ad benzerliğine ve konum adına göre sıralı.":"Adaylar ad benzerliğine göre sıralı. Bulamazsanız arayın."}${
+   cands.indexOf('class="esl"')>=0?" Başka bir kayıtla eşleşmiş olanlar ⚠ ile işaretli ve listenin sonunda.":""}</div>
   <input id="mqi" placeholder="Adda ara…" value="${esc(mq)}" style="width:100%;margin-bottom:8px">
   ${cands||'<div class="empty">Aday yok — arama kutusuyla deneyin.</div>'}`;
  $("mw").hidden=false;hydrate();
@@ -1227,7 +1254,9 @@ document.addEventListener("click",e=>{
  if((x=T("data-mkon"))){openMatch("k",x.dataset.mkon);return}
  if((x=T("data-mz"))){openMatch("z",x.dataset.mz);return}
  if((x=T("data-mf"))){openMatch("f",x.dataset.mf);return}
- if((x=T("data-ln"))){const[s,id]=x.dataset.ln.split("|");(ST.link[s]=ST.link[s]||[]);
+ if((x=T("data-ln"))){const[s,id]=x.dataset.ln.split("|");
+  if(!uyarEslesme(s,id))return;
+  (ST.link[s]=ST.link[s]||[]);
   if(!ST.link[s].includes(id))ST.link[s].push(id);save();render();drawMatch();return}
  if((x=T("data-unl"))){const[s,id]=x.dataset.unl.split("|"),idp=String(id).indexOf(":")<0?"f:"+id:id;
   ST.link[s]=(ST.link[s]||[]).filter(v=>v!=id&&v!=idp);
@@ -3042,8 +3071,13 @@ const YARDIM = [
    bağlantı satırında <span class="tus">Detay</span> düğmesi çıkar. Basınca sicil, kategori,
    resmî ad, fiş ve tarih, taşınır kodu, birim fiyat, konum ve kişi bilgileri yerinde açılır —
    Zimmet Listesi sekmesine geçmeniz gerekmez. <span class="tus">Detayı gizle</span> ile kapanır.</p>
+   <p><b>Zaten eşleşmiş adaylar.</b> Eşleştirme penceresinde başka bir kayıtla eşleşmiş olan
+   adaylar <span class="tus">⚠ Zaten eşleşmiş</span> etiketiyle işaretlenir ve listenin
+   <b>sonunda</b> yer alır — boştakiler yukarıda kalır. Konum bağlantıları (dolap, bölge, mekân)
+   bu sayıma girmez.</p>
    <div class="ipu uy"><span class="tus">Kaldır</span> düğmesi yalnız <b>bağlantıyı</b> koparır;
-   ne zimmet kaydını ne de kalemi siler.</div>` },
+   ne zimmet kaydını ne de kalemi siler.</div>
+   <div class="ipu uy"><b>Çoklu eşleşme.</b> Bir kalemi ikinci bir zimmet kaydıyla (ya da bir zimmet kaydını ikinci bir kalemle) bağlarken program mevcut eşleşmeleri gösterip onay ister. <b>Engellemez</b> — bir zimmet kaydı gerçekten birden çok parçadan oluşuyorsa onaylayıp devam edebilirsiniz.</div>` },
 
   {
     id: "foto", baslik: "Fotoğraflar", video: "foto",
