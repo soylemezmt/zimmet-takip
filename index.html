@@ -1172,15 +1172,41 @@ function rekey(b,oldKeys){
 function kalemTasi(id,key){
  if(!key||!KIX[key])return false;
  const r=fizById(id);if(!r||r.sec==key)return false;
- const it=ST.fiz[r.sec].splice(r.i,1)[0];
+ const eski=r.sec;
+ const it=ST.fiz[eski].splice(r.i,1)[0];
  (ST.fiz[key]=ST.fiz[key]||[]).push(it);
+ TASINAN_FOTO=kalemFotoTasi(it,eski,key);
  return true}
+// Kalemin fotoğrafları bölüm galerisinde de ayrıca listelenir. Kalem taşınınca
+// bu kayıtlar da yeni bölüme geçer; yoksa fotoğraf eşyanın artık bulunmadığı
+// yerin galerisinde kalırdı. Eski bölümde KALAN başka bir kalem de aynı
+// fotoğrafı kullanıyorsa oradan kaldırılmaz.
+let TASINAN_FOTO=0;
+function kalemFotoTasi(it,eski,yeni){
+ const fs=(it.f||[]).slice();if(!fs.length)return 0;
+ ST.gal=ST.gal||{};ST.gizli=ST.gizli||[];
+ const seed=k=>((GAL.sh||{})[k]||[]);
+ let n=0;
+ fs.forEach(p=>{
+  // yeni bölümün galerisine ekle
+  const yg=(ST.gal[yeni]=ST.gal[yeni]||[]);
+  if(yg.indexOf(p)<0&&seed(yeni).indexOf(p)<0)yg.push(p);
+  ST.gizli=ST.gizli.filter(x=>x!="s:"+yeni+"|"+p);
+  // eski bölümden çıkar (orada kalan başka bir kalem kullanmıyorsa)
+  const baskasi=(ST.fiz[eski]||[]).some(o=>(o.f||[]).indexOf(p)>=0);
+  if(!baskasi){
+   if((ST.gal[eski]||[]).indexOf(p)>=0)ST.gal[eski]=ST.gal[eski].filter(x=>x!=p);
+   if(seed(eski).indexOf(p)>=0&&!gizliMi("s:"+eski,p))ST.gizli.push("s:"+eski+"|"+p)}
+  n++});
+ return n}
 function kalemTasiUygula(id,key){
  const r=fizById(id);if(!r){render();return false}
  const ad=r.it.n, nereden=secName(r.sec);
+ TASINAN_FOTO=0;
  if(!kalemTasi(id,key)){render();return false}
  save();
- SECNOT=`<div class="note"><b>${esc(ad)}</b> taşındı: ${esc(nereden)} → <b>${esc(secName(key))}</b>
+ SECNOT=`<div class="note"><b>${esc(ad)}</b> taşındı: ${esc(nereden)} → <b>${esc(secName(key))}</b>${
+  TASINAN_FOTO?` · ${TASINAN_FOTO} fotoğraf da yeni yerin galerisine geçti`:""}
   <button class="sm" data-jf="${esc(id)}">Krokide göster</button></div>`;
  render();return true}
 
@@ -3157,6 +3183,10 @@ const YARDIM = [
    dolap grubuysa <b>dolap</b> ve <b>bölme</b> seçilir. Seçimi tamamlayıp
    <span class="tus">Buraya taşı</span> deyin. Kalem olduğu gibi gider: kimliği, fotoğrafları
    ve zimmet eşleştirmeleri korunur.</p>
+   <div class="ipu"><b>Fotoğraflar da taşınır.</b> Kalemin fotoğrafları bulunduğu bölmenin
+   galerisinde de ayrıca listelenir. Kalem taşınınca bu kayıtlar yeni yerin galerisine geçer,
+   eskisinden düşer — böylece fotoğraf eşyanın artık bulunmadığı rafta görünmez. Aynı fotoğrafı
+   eski bölmede kalan başka bir kalem de kullanıyorsa oradan kaldırılmaz.</div>
    <p><b>Sürükleyip bırakma.</b> Aynı kipte soldaki kalem satırını tutup sağdaki krokide bir
    bölgenin üstüne bırakabilirsiniz. Hedefin üstünde çerçeve belirir. Bir <b>dolap grubunun</b>
    ya da başka bir <b>mekân sekmesinin</b> üstünde bir saniye beklerseniz orası açılır ve
