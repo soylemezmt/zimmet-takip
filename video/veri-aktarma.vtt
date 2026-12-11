@@ -6,18 +6,24 @@ Depo düğmesi verinizin nerede saklandığını gösterir. Önerilen yol, kendi
 00:00:08.716 --> 00:00:12.315
 Dışa aktar düğmesi yedek alır.
 
-00:00:12.395 --> 00:00:25.731
-İki seçenek vardır. Veri yedeği küçüktür, fotoğrafların görüntüsünü taşımaz. Tam yedek ise bütün fotoğrafları içerir; başka bilgisayara taşımak için budur.
+00:00:12.395 --> 00:00:34.619
+Dört seçenek vardır. Veri yedeği küçüktür, fotoğrafların görüntüsünü taşımaz. Tam yedek bütün fotoğrafları içerir. Tek dosya H T M L ise programın kendisini ve verinizin tamamını tek bir dosyada birleştirir; telefonda ya da klasör seçemeyen tarayıcıda açtığınızda veriniz hazır gelir.
 
-00:00:25.811 --> 00:00:36.804
-İçe aktar, daha önce aldığınız yedeği geri yükler. Dikkat: içe aktarmak kendi verinizin yerine geçer, birleştirme yapmaz.
+00:00:34.699 --> 00:00:39.199
+İçe aktar düğmesi bir seçim penceresi açar.
 
-00:00:36.884 --> 00:00:43.302
-Paylaş penceresi, klasörünüzü sıkıştırıp göndermenin adımlarını anlatır.
+00:00:39.279 --> 00:00:49.267
+Dört kaynaktan veri alabilirsiniz: yedek dosyası, fotoğraflar, zimmet P D F'i ya da tek dosya H T M L.
 
-00:00:43.382 --> 00:00:56.927
-Klasörünüzü Google Drive içinde tutarsanız, aynı klasörü seçen herkes aynı veriyle çalışır. Aynı anda tek kişi yazabilir; kilit dosyası ötekileri görüntüleme kipinde tutar.
+00:00:49.347 --> 00:01:07.412
+Fotoğraf seçeneğinde tek tek dosya seçebilir ya da bir klasörün tamamını verebilirsiniz. Her fotoğraf, dosya adıyla yeni bir kalem olur ve o an krokide seçili olan yere girer. Odayı gezip fotoğraf çekin, sonra klasörü toptan aktarın.
 
-00:00:57.007 --> 00:01:02.917
+00:01:07.492 --> 00:01:27.480
+Zimmet P D F'i, İ T Ü'nün Taşınır Teslim Belgesi dosyasıdır. Program tablodaki sicil, fiş, tarih, taşınır kodu ve cins bilgilerini okur. Sicil numarasına göre birleştirir: listenizdeki kayıtlara dokunmaz, yalnız yeni sicilleri ekler.
+
+00:01:27.560 --> 00:01:46.562
+Paylaş penceresi, klasörünüzü sıkıştırıp göndermenin adımlarını anlatır. Klasörünüzü Google Drive içinde tutarsanız, aynı klasörü seçen herkes aynı veriyle çalışır. Aynı anda tek kişi yazabilir; kilit dosyası ötekileri görüntüleme kipinde tutar.
+
+00:01:46.642 --> 00:01:52.553
 Ayrıntıların hepsi Yardım düğmesinin altındaki kullanım kılavuzunda var.
 

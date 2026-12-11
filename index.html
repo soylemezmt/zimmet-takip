@@ -122,6 +122,11 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 .phmiss{display:inline-flex;align-items:center;justify-content:center;font-size:10px;line-height:1.1;
  text-align:center;color:#9a6b00;background:#fff7e6;border:1px dashed #d9a441;border-radius:6px;padding:2px 4px}
 .phmiss.th{width:44px;height:44px;flex:0 0 44px}
+/* --- içe aktarma seçim penceresi --- */
+.sec-ak{border:1px solid var(--bd);border-radius:9px;padding:9px 11px;margin:8px 0;background:var(--card)}
+.sec-ak button{margin:0 6px 4px 0}
+.sec-ak .s{margin-top:2px}
+.uyari-k{color:var(--yok)}
 /* --- etiketler, süzme, fotoğraf başlığı --- */
 .t-sarf{background:var(--card2);color:var(--fg)}
 .t-at{background:var(--dusbg);color:var(--dus)}
@@ -184,7 +189,6 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 <button id="kdb" class="sm">Kroki düzenle</button>
 <button id="exb" class="sm">Dışa aktar</button>
 <button id="imb" class="sm">İçe aktar</button>
-<button id="labb" class="sm" title="Lab Kroki dosyasında bu tarayıcıya yüklenmiş fotoğrafları alır">Lab'dan aktar</button>
 <button id="dpb" class="sm">Depo</button>
 <button id="pyb" class="sm">Paylaş</button>
 <button id="trb" class="sm">Silinenler</button>
@@ -511,90 +515,9 @@ async function upload(files,sink){let n=0;
  return n}
 
 // ---- eski "Lab Kroki ve Malzeme Listesi" dosyasından aktarma --------------
-// O dosya kendi yüklemelerini "lab-fotolar" IndexedDB'sinde, listesini de
-// "lab-kroki-v4" localStorage anahtarında tutuyordu. İkisi de HTML dosyasına yazılmaz.
-const LAB_KEY="lab-kroki-v4", LAB_DB="lab-fotolar", NL=String.fromCharCode(10);
-// Dikkat: surumsuz open() veritabani yoksa onu BOS olarak yaratir; eski Lab dosyasi sonra
-// ayni surumu actiginda "p" deposu hic olusmaz ve o dosyada fotograf yuklemesi bozulur.
-// Bu yuzden once var mi diye bakiyor, yoksa ozgun dosyadaki gibi depoyu kendimiz aciyoruz.
-async function labIdb(){
- try{if(indexedDB.databases){const ls=await indexedDB.databases();
-  if(!ls.some(d=>d.name==LAB_DB))return null}}catch(e){}
- return new Promise((res,rej)=>{try{const r=indexedDB.open(LAB_DB,1);
-  r.onupgradeneeded=()=>{try{if(!r.result.objectStoreNames.contains("p"))r.result.createObjectStore("p")}catch(e){}};
-  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
-function labGet(d,k){return new Promise(res=>{try{
- if(!d.objectStoreNames.contains("p"))return res(null);
- const r=d.transaction("p").objectStore("p").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)
- }catch(e){res(null)}})}
-// tohumdaki (SEED) fotoğraf numaraları — farkı bulmak için
+const NL=String.fromCharCode(10);
 function seedRefs(k,ad){const L=SEED.fiz[k]||[];
  const it=L.find(x=>fold(x.n)==fold(ad));return it&&it.f?it.f:[]}
-
-async function labAktar(){
- let sv=null;
- try{const t=localStorage.getItem(LAB_KEY);if(t)sv=JSON.parse(t)}catch(e){}
- if(!sv||typeof sv!="object"){
-  alert("Bu tarayıcıda Lab dosyasının kaydı bulunamadı."+NL+NL+
-   "Tarayıcı deposu açılış yoluna bağlıdır: Lab dosyasını çift tıklayarak açıyorsanız "+
-   "bu dosyayı da aynı yoldan açın.");return}
-
- const yeni={};           // kalem kimliği -> eklenecek numaralar
- const artan=[];          // eşleşmeyen: [bölüm anahtarı, ad, numaralar]
- let n=0;
- for(const k in sv){
-  const kullanildi=new Set();
-  (sv[k]||[]).forEach(li=>{
-   if(li.g)return;                                   // galeri sözde satırı
-   const f=(li.f||[]).filter(Boolean);if(!f.length)return;
-   const taban=seedRefs(k,li.n||"");
-   const fark=f.filter(x=>taban.indexOf(x)<0);        // tohumda olmayan her numara
-   if(!fark.length)return;
-   const hedef=(ST.fiz[k]||[]).find(x=>fold(x.n)==fold(li.n||"")&&!kullanildi.has(x.id));
-   if(hedef){kullanildi.add(hedef.id);
-    const ek=fark.filter(x=>(hedef.f||[]).indexOf(x)<0);
-    if(ek.length){(yeni[hedef.id]=yeni[hedef.id]||[]).push(...ek);n+=ek.length}}
-   else artan.push([k,li.n||"",fark])})}
-
- if(!n&&!artan.length){alert("Aktarılacak fotoğraf bulunamadı — Lab dosyasının bu tarayıcıdaki "+
-  "kaydında tohumda olmayan fotoğraf yok.");return}
-
- // --- numaraları yerleştir (ikinci kez çalıştırmak hiçbir şey eklememeli) ---
- const eklenen=new Set();
- for(const id in yeni){const r=fizById(id);if(!r)continue;
-  const ek=yeni[id].filter(x=>(r.it.f||[]).indexOf(x)<0);
-  if(ek.length){r.it.f=(r.it.f||[]).concat(ek);ek.forEach(x=>eklenen.add(x))}}
- const kalemEk=eklenen.size;
- let bolgeEk=0,yersiz=0;
- artan.forEach(([k,ad,f])=>{
-  const o=KIX[k];
-  const m=o&&ST.mekan.find(x=>x.id==o.m),b=m&&bolOf(m,o.b);
-  if(!b){yersiz+=f.length;return}
-  b.foto=b.foto||[];
-  const ek=f.filter(x=>b.foto.indexOf(x)<0);
-  if(!ek.length)return;
-  b.foto=b.foto.concat(ek);bolgeEk+=ek.length;ek.forEach(x=>eklenen.add(x));
-  // nereden geldiği kayıtta kalsın (görev 07 bunları raf düzeyine taşıyacak)
-  b.fotoNot=(b.fotoNot||[]).concat([{ad:ad,sec:k,f:ek}])});
-
- if(!eklenen.size){alert("Aktarılacak yeni fotoğraf yok — Lab dosyasındaki fotoğrafların hepsi "+
-  "zaten ekli."+(yersiz?NL+yersiz+" fotoğrafın bölümü bu krokide yok, yerleştirilemedi.":""));return}
-
- // --- görüntüleri taşı ---
- let tasinan=0,bulunamayan=0,d=null;
- try{d=await labIdb()}catch(e){d=null}
- for(const id of eklenen){
-  if(FOTO[id])continue;                              // gömülü fotoğraf, taşımaya gerek yok
-  const b=d?await labGet(d,id):null;
-  if(b){await DEPO.fotoYaz(id,b);UC[id]=URL.createObjectURL(b);tasinan++}else bulunamayan++}
- if(d&&d.close)d.close();
-
- save();render();
- alert(kalemEk+" fotoğraf kalemlere eklendi."+
-  (bolgeEk?NL+bolgeEk+" fotoğrafın kalemi bulunamadı; bulundukları bölgenin fotoğrafı olarak eklendi.":"")+
-  (yersiz?NL+yersiz+" fotoğrafın bölümü bu krokide yok, yerleştirilemedi.":"")+
-  (tasinan?NL+tasinan+" görüntü bu dosyanın deposuna taşındı.":"")+
-  (bulunamayan?NL+bulunamayan+" görüntü bu tarayıcıda bulunamadı (numarası yine de eklendi).":""))}
 
 // ---- bölge / dolap / bölme fotoğrafları -----------------------------------
 // Liste anahtarı (lk): "b:<bolgeId>" | "c:<bolgeId>:<dolap>" | "s:<bolumAnahtari>" | "f:<kalemId>"
@@ -1290,7 +1213,9 @@ document.addEventListener("click",e=>{
  if((x=T("data-gz"))){const r=zimBySicil(x.dataset.gz);if(!r)return;
   SEL.liste="zim";open1="z:"+r.z.sicil;vurgu={tip:"zim",id:r.z.sicil};SECNOT="";
   if(innerWidth<900)setTab("sol");selKaydet();render();kaydirVurgu();const no=++vurguNo;setTimeout(()=>vurguBitir(no),2400);return}
- if((x=T("data-yedek"))){yedekAl(x.dataset.yedek=="tam");return}
+ if((x=T("data-yedek"))){const y=x.dataset.yedek;
+  if(y=="html"||y=="html0"){htmlDisaAktar(y=="html");return}
+  yedekAl(y=="tam");return}
  if((x=T("data-depo"))){$("mw").hidden=true;
   if(x.dataset.depo=="klasor")klasorSec();
   else{const fs=yuklenenNumaralar().length;
@@ -1408,6 +1333,11 @@ function yedekPenceresi(){const n=yuklenenNumaralar().length;
    ${n} fotoğrafın görüntüsü</b>. Dosya büyük olur; başka bir tarayıcıya ya da bilgisayara
    taşımak için bunu kullanın.</div>
   <div class="acts"><button class="p sm" data-yedek="tam">Tam yedek (fotoğraflı)</button></div>
+  <div class="note"><b>Tek dosya HTML</b> — programın kendisi <b>artı verinizin tamamı</b>
+   tek bir HTML dosyasında. Telefonda ya da klasör seçemeyen tarayıcıda açtığınızda
+   veriniz hazır gelir; bu dosyayı yine <b>İçe aktar</b> ile geri alabilirsiniz.</div>
+  <div class="acts"><button class="sm" data-yedek="html">Tek dosya HTML (fotoğraflı)</button>
+   <button class="sm" data-yedek="html0">Tek dosya HTML (fotoğrafsız)</button></div>
   <div class="s">Yedek şu an kullanılan depodan alınır: ${DEPO.bilgi().ad=="klasor"?"📁 "+esc(DEPO.bilgi().yer):"🌐 bu tarayıcı"}.</div>`;
  $("mw").hidden=false;$("mx").onclick=()=>{$("mw").hidden=true}}
 async function fotoGeriYukle(o){if(!o.foto)return 0;let n=0;
@@ -1564,7 +1494,6 @@ $("pyb").onclick=paylasPenceresi;
 $("hw").onclick=e=>{const b=e.target.closest("[data-hw]");if(b)karsilamaSec(b.dataset.hw)};
 $("allb").onclick=()=>{SEL.kapsam=SEL.kapsam=="tumu"?"secim":"tumu";selKaydet();open1=null;render()};
 $("thb").onclick=()=>{SEL.kucuk=!SEL.kucuk;selKaydet();render()};
-$("labb").onclick=()=>{$("labb").disabled=true;labAktar().catch(e=>alert("Aktarılamadı: "+e)).then(()=>{$("labb").disabled=false})};
 $("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async t=>{try{const o=JSON.parse(t);
  if(o&&o.zim&&o.fiz){
   if(o.link)for(const sc in o.link)o.link[sc]=(o.link[sc]||[]).map(v=>String(v).indexOf(":")<0?"f:"+v:v);
@@ -1970,6 +1899,386 @@ document.addEventListener("change", e => {
 $("trb").textContent = "Silinenler";
 $("trb").title = "Kalıcı silinen kalemlerin defteri";
 $("trb").onclick = () => silinenlerAc();
+
+/* ===========================================================
+   İçe aktarma seçim penceresi
+     · veri yedeği (JSON)
+     · fotoğraf dosyaları ya da bir klasörün tamamı
+       (seçili yere, dosya adlarıyla yeni kalem olarak)
+     · zimmet PDF'i (Taşınır Teslim Belgesi) — sicile göre birleştirir
+     · tek dosya HTML (uygulamanın kendi dışa aktardığı, veri gömülü sürüm)
+   Ayrıca: tek dosya HTML dışa aktarma ve açılışta gömülü veriyi tanıma.
+   =========================================================== */
+
+/* ---------- gizli dosya girdileri ---------- */
+function girdiKur(id, ozellik) {
+  let e = document.getElementById(id);
+  if (e) return e;
+  e = document.createElement("input");
+  e.type = "file"; e.id = id; e.hidden = true;
+  for (const k in ozellik) e.setAttribute(k, ozellik[k]);
+  document.body.appendChild(e);
+  return e;
+}
+const G_FOTO = girdiKur("i-foto", { accept: "image/*", multiple: "" });
+const G_KLASOR = girdiKur("i-klasor", { webkitdirectory: "", directory: "", multiple: "" });
+const G_PDF = girdiKur("i-pdf", { accept: ".pdf,application/pdf" });
+const G_HTML = girdiKur("i-html", { accept: ".html,.htm,text/html" });
+
+/* Kalemlerin ekleneceği bölüm: kroki seçimi "tümü" olsa bile seçili bölgeyi kullan. */
+function secilenBolum() {
+  const ks = kapsamAnahtarlari();
+  if (ks && ks.length) return ks[0];
+  const m = mek(), b = SEL.bolge ? bolOf(m, SEL.bolge) : null;
+  if (b) { const k = keysOf(b); if (k.length) return k[0]; }
+  return null;
+}
+
+/* ---------- seçim penceresi ---------- */
+function yazilabilirMi() {
+  if (typeof salt === "function" && salt()) {
+    alert("Görüntüleme kipindesiniz; içe aktaramazsınız." + NL + NL +
+      "Üstteki şeritten “Düzenlemeyi devral” diyebilirsiniz.");
+    return false;
+  }
+  return true;
+}
+function iceAktarAc() {
+  if (!yazilabilirMi()) return;
+  const sec = secilenBolum();
+  const yer = sec ? secName(sec) : null;
+  mwAc("İçe aktar", `
+   <div class="note">Neyi içe aktarmak istiyorsunuz?</div>
+   <div class="sec-ak">
+    <button class="p" data-iak="json">📄 Veri yedeği (JSON)</button>
+    <div class="s">Daha önce <b>Dışa aktar</b> ile aldığınız yedek dosyası.
+     <b>Dikkat:</b> şu anki verinizin yerine geçer.</div>
+   </div>
+   <div class="sec-ak">
+    <button data-iak="foto">🖼 Fotoğraflar — dosya seç</button>
+    <button data-iak="klasor">📁 Fotoğraflar — klasörün tamamı</button>
+    <div class="s">Her fotoğraf, <b>dosya adıyla</b> yeni bir kalem olarak eklenir.
+     ${yer ? "Şu an seçili yer: <b>" + esc(yer) + "</b>" :
+      '<b class="uyari-k">Önce krokiden bir yer seçin</b> — kalemlerin nereye ekleneceği oradan belli olur.'}</div>
+   </div>
+   <div class="sec-ak">
+    <button data-iak="pdf">📑 Zimmet PDF'i (Taşınır Teslim Belgesi)</button>
+    <div class="s">Sicil numarasına göre birleştirir: var olan kayıtlara dokunmaz,
+     yalnız yeni sicilleri ekler.</div>
+   </div>
+   <div class="sec-ak">
+    <button data-iak="html">🌐 Tek dosya HTML (veri gömülü)</button>
+    <div class="s">Uygulamanın <b>Dışa aktar → Tek dosya HTML</b> ile ürettiği dosya.
+     Telefon ve klasör seçemeyen tarayıcılar için.</div>
+   </div>`);
+}
+
+/* ---------- fotoğraftan kalem ---------- */
+function fotoIdAdi(ad) {
+  let s = fold(ad).replace(/\.[a-z0-9]+$/, "");
+  s = s.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+  return s || "foto";
+}
+function benzersizFotoId(taban) {
+  let id = taban, i = 2;
+  while (VAR.has(id) || FOTO[id] || UC[id]) { id = taban + "-" + i; i++; }
+  return id;
+}
+function dosyaAdi(ad) { return String(ad).replace(/\.[^.]+$/, "").trim() || "Fotoğraf"; }
+
+async function fotoKalemIceAktar(files) {
+  const key = secilenBolum();
+  if (!key) {
+    alert("Önce krokiden bir yer seçin." + NL + NL +
+      "Fotoğraflardan açılacak kalemlerin hangi bölüme gireceği oradan belli oluyor."); return;
+  }
+  const resimler = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|bmp)$/i.test(f.name));
+  if (!resimler.length) { alert("Seçimde fotoğraf bulunamadı."); return; }
+  if (!confirm(resimler.length + " fotoğraf, “" + secName(key) + "” bölümüne" + NL +
+    "dosya adlarıyla yeni kalem olarak eklensin mi?")) return;
+
+  $("bn").textContent = "Fotoğraflar alınıyor… (0/" + resimler.length + ")";
+  let n = 0, hata = 0;
+  ST.fiz[key] = ST.fiz[key] || [];
+  for (const f of resimler) {
+    try {
+      const b = await shrink(f);
+      const id = benzersizFotoId(fotoIdAdi(f.name));
+      await DEPO.fotoYaz(id, b);
+      UC[id] = URL.createObjectURL(b); VAR.add(id);
+      ST.fiz[key].push({ id: uid("f"), q: "1", n: dosyaAdi(f.name), f: [id], kay: "el" });
+      n++;
+    } catch (e) { hata++; }
+    if (n % 5 === 0) $("bn").textContent = "Fotoğraflar alınıyor… (" + n + "/" + resimler.length + ")";
+  }
+  save(); render();
+  alert(n + " fotoğraf “" + secName(key) + "” bölümüne kalem olarak eklendi." +
+    (hata ? NL + hata + " dosya okunamadı." : "") + NL + NL +
+    "Adlarını ve açıklamalarını Kayıt düzenle kipinde düzeltebilirsiniz.");
+}
+
+/* ---------- PDF: Taşınır Teslim Belgesi ---------- */
+async function sisirBir(u8, bicim) {
+  const s = new Blob([u8]).stream().pipeThrough(new DecompressionStream(bicim));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function sisirAc(u8) {
+  // PDF FlateDecode = zlib. DecompressionStream, akışın sonundaki fazla baytlara
+  // (satır sonu gibi) takılır; bu yüzden sondan kırpıp birkaç kez deniyoruz.
+  let son = u8.length;
+  while (son > 0 && (u8[son - 1] === 13 || u8[son - 1] === 10 || u8[son - 1] === 32)) son--;
+  const adaylar = [u8.subarray(0, son), u8];
+  for (const a of adaylar) {
+    for (const bicim of ["deflate", "deflate-raw"]) {
+      try { return await sisirBir(a, bicim); } catch (e) { }
+    }
+  }
+  throw new Error("akış açılamadı");
+}
+function u8Ara(u8, aranan, bas) {
+  const a = new TextEncoder().encode(aranan);
+  dis: for (let i = bas; i <= u8.length - a.length; i++) {
+    for (let j = 0; j < a.length; j++) if (u8[i + j] !== a[j]) continue dis;
+    return i;
+  }
+  return -1;
+}
+async function pdfAkislari(ab) {
+  const u8 = new Uint8Array(ab), out = [];
+  const coz = new TextDecoder("latin1");
+  let i = 0;
+  while (true) {
+    const p = u8Ara(u8, "stream", i);
+    if (p < 0) break;
+    let b = p + 6;
+    if (u8[b] === 13) b++;
+    if (u8[b] === 10) b++;
+    // Önce sözlükteki /Length: sıkıştırılmış veri "endstream" dizisini içerebilir.
+    let e = -1;
+    const baslik = coz.decode(u8.subarray(Math.max(0, p - 400), p));
+    const m = /\/Length\s+(\d+)[^\d]*$/.exec(baslik);
+    if (m) { const n = +m[1]; if (b + n <= u8.length) e = b + n; }
+    if (e < 0 || u8Ara(u8, "endstream", e) !== u8Ara(u8, "endstream", e > 2 ? e - 2 : 0)) {
+      const e2 = u8Ara(u8, "endstream", b);
+      if (e < 0) e = e2;
+    }
+    if (e < 0) break;
+    try { out.push(await sisirAc(u8.subarray(b, e))); } catch (x) { }
+    const son = u8Ara(u8, "endstream", e > 0 ? e - 2 : 0);
+    i = (son < 0 ? e : son) + 9;
+  }
+  return out;
+}
+const PDF_PARCA = /1 0 0 1 ([\d.\-]+) ([\d.\-]+) Tm|\(((?:[^()\\]|\\.)*)\)\s*Tj/g;
+function pdfKacis(s) { return s.replace(/\\\(/g, "(").replace(/\\\)/g, ")").replace(/\\\\/g, "\\"); }
+
+async function pdfZimmetOku(ab) {
+  const cozucu = new TextDecoder("iso-8859-9");
+  const kayitlar = [];
+  for (const a of await pdfAkislari(ab)) {
+    const t = cozucu.decode(a);
+    const hucre = []; let x = 0, y = 0, m;
+    PDF_PARCA.lastIndex = 0;
+    while ((m = PDF_PARCA.exec(t))) {
+      if (m[1] !== undefined) { x = +m[1]; y = +m[2]; }
+      else { const s = pdfKacis(m[3]).trim(); if (s) hucre.push([y, x, s]); }
+    }
+    const sic = hucre.filter(c => c[1] > 290 && c[1] < 350 && /^\d+\.\d+\.\d+\/\d+\/\d+$/.test(c[2]))
+      .map(c => [c[0], c[2]]).sort((a, b) => b[0] - a[0]);
+    if (!sic.length) continue;
+    const bant = sic.map((s, i) => [
+      i + 1 < sic.length ? (s[0] + sic[i + 1][0]) / 2 : s[0] - 18,   // alt
+      i > 0 ? (sic[i - 1][0] + s[0]) / 2 : s[0] + 18,                // üst
+      s[1]]);
+    const kay = {}; sic.forEach(s => kay[s[1]] = { sicil: s[1], _p: [], _fis: [], _kod: [] });
+    for (const [cy, cx, cs] of hucre) {
+      const b = bant.find(z => cy >= z[0] && cy <= z[1]);
+      if (!b) continue;
+      const k = kay[b[2]];
+      if (cx > 20 && cx < 35 && /^\d+$/.test(cs)) { if (!k.sira) k.sira = cs; }
+      else if (cx > 35 && cx < 70) k._fis.push([cy, cx, cs]);
+      else if (cx > 100 && cx < 145) k._kod.push([cy, cx, cs]);
+      else if (cx > 145 && cx < 268) k._p.push([cy, cx, cs]);
+      else if (cx > 70 && cx < 105 && /^\d{2}\/\d{2}\/\d{4}$/.test(cs)) k.tarih = cs;
+      else if (cx > 500 && cx < 535 && /^[\d.,]+$/.test(cs)) k.miktar = cs;
+      else if (cx > 535 && cx < 580 && /^[\d.,]+$/.test(cs)) k.fiyat = cs;
+    }
+    const sirala = a2 => a2.sort((p, q) => (q[0] - p[0]) || (p[1] - q[1]));
+    for (const s of sic) {
+      const k = kay[s[1]];
+      k.cins = sirala(k._p).map(z => z[2]).join(" ").replace(/\s+/g, " ").trim();
+      k.fis = sirala(k._fis).map(z => z[2]).join("");
+      k.kod = sirala(k._kod).map(z => z[2]).join("");
+      delete k._p; delete k._fis; delete k._kod;
+      kayitlar.push(k);
+    }
+  }
+  return kayitlar;
+}
+function kisaKat(cins) {
+  const f = fold(cins);
+  const t = [["ekran", "Ekran"], ["monitor", "Ekran"], ["yazici", "Yazıcı"], ["kasalari", "Kasa"],
+  ["dizustu", "Dizüstü"], ["dolap", "Dolap"], ["koltuk", "Koltuk"], ["sandalye", "Sandalye"],
+  ["masa", "Masa"], ["tahta", "Tahta"], ["portmanto", "Portmanto"], ["switch", "Switch"],
+  ["swich", "Switch"], ["sensor", "Sensör"], ["dedektor", "Sensör"], ["enkoder", "Sensör"],
+  ["kesintisiz", "Güç kaynağı"], ["kaynagi", "Güç kaynağı"], ["disk", "Disk"], ["tablet", "Tablet"],
+  ["sunucu", "Sunucu"], ["kamera", "Kamera"], ["atolye", "Atölye aleti"], ["olcu", "Ölçü aleti"],
+  ["damitma", "Damıtma"], ["telefon", "Telefon"], ["kablo", "Kablo"], ["projeksiyon", "Projeksiyon"]];
+  for (const [a, b] of t) if (f.indexOf(a) >= 0) return b;
+  let p = String(cins || "").replace(/^DİĞER\s+/i, "").split(/[.\s]/).filter(Boolean)[0] || "";
+  if (!p) return "Diğer";
+  return (p.charAt(0) + p.slice(1).toLocaleLowerCase("tr")).slice(0, 20);
+}
+async function pdfIceAktar(file) {
+  $("bn").textContent = "PDF okunuyor…";
+  let ks;
+  try { ks = await pdfZimmetOku(await file.arrayBuffer()); }
+  catch (e) { alert("PDF okunamadı: " + (e && e.message || e)); seritYaz(); return; }
+  if (!ks.length) {
+    alert("Bu PDF'te zimmet satırı bulunamadı." + NL + NL +
+      "Beklenen biçim: İTÜ Taşınır Teslim Belgesi (sicil numarası sütunlu tablo)."); seritYaz(); return;
+  }
+  const mevcut = new Set(ST.zim.map(z => z.sicil));
+  const yeni = ks.filter(k => !mevcut.has(k.sicil));
+  const ayni = ks.length - yeni.length;
+  const eksik = ST.zim.filter(z => !ks.some(k => k.sicil === z.sicil));
+  const ozet = "PDF'te " + ks.length + " kayıt bulundu." + NL +
+    "· zaten listede olan: " + ayni + NL +
+    "· eklenecek yeni kayıt: " + yeni.length + NL +
+    "· listenizde olup PDF'te olmayan: " + eksik.length + " (dokunulmayacak)";
+  if (!yeni.length) { alert(ozet + NL + NL + "Eklenecek yeni kayıt yok."); seritYaz(); return; }
+  if (!confirm(ozet + NL + NL + yeni.length + " yeni kayıt eklensin mi?")) { seritYaz(); return; }
+  yeni.forEach(k => ST.zim.push({
+    sicil: k.sicil, kat: kisaKat(k.cins || ""), cins: k.cins || "", fis: k.fis || "",
+    tarih: k.tarih || "", kod: k.kod || "", miktar: k.miktar || "1", fiyat: k.fiyat || "",
+    yer: "", konum: "", kisi: "", proje: "", acik: "", durum: "PDF'ten alındı",
+    sira: k.sira || String(ST.zim.length + 1)
+  }));
+  save(); render();
+  alert(yeni.length + " zimmet kaydı eklendi." + NL +
+    (eksik.length ? eksik.length + " eski kaydınıza dokunulmadı." + NL : "") +
+    NL + "Yerlerini bağlamak için: Kayıt düzenle → krokiden yeri seç → 🔗 Buraya zimmet bağla.");
+}
+
+/* ---------- tek dosya HTML ---------- */
+const GOMULU_ID = "zimmet-gomulu-veri";
+function blobDataUrl(b) {
+  return new Promise((res, rej) => {
+    const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error);
+    r.readAsDataURL(b);
+  });
+}
+async function htmlDisaAktar(fotoIle) {
+  $("mw").hidden = true;
+  $("bn").textContent = "Tek dosya hazırlanıyor…";
+  let prog;
+  try { prog = await (await fetch(location.href, { cache: "reload" })).text(); }
+  catch (e) {
+    alert("Programın kendi dosyası okunamadı." + NL +
+      "Bu seçenek, uygulama bir adresten (http/https) açıldığında çalışır."); seritYaz(); return;
+  }
+  const paket = { v: 1, veri: veriNesnesi(), foto: {} };
+  if (fotoIle) {
+    const ids = yuklenenNumaralar();
+    let i = 0;
+    for (const id of ids) {
+      i++;
+      if (i % 10 === 0) $("bn").textContent = "Fotoğraflar gömülüyor… (" + i + "/" + ids.length + ")";
+      try { const b = await DEPO.fotoOku(id); if (b) paket.foto[id] = await blobDataUrl(b); } catch (e) { }
+    }
+  }
+  const json = JSON.stringify(paket).replace(/</g, "\\u003c");
+  const ek = '<script id="' + GOMULU_ID + '" type="application/json">' + json + "<" + "/script>";
+  // Veri bloğu, programın betiğinden ÖNCE gelmeli: program açılırken onu okuyacak.
+  const kes = prog.indexOf("<" + "script>");
+  const cikti = kes < 0 ? prog + ek : prog.slice(0, kes) + ek + "\n" + prog.slice(kes);
+  const g = new Date().toISOString().slice(0, 10);
+  const u = URL.createObjectURL(new Blob([cikti], { type: "text/html" }));
+  const a = document.createElement("a");
+  a.href = u; a.download = "Zimmet Takip " + g + (fotoIle ? " (fotoğraflı)" : "") + ".html"; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  seritYaz();
+  alert("Tek dosya HTML indirildi — " + Math.round(cikti.length / 1048576 * 10) / 10 + " MB." + NL + NL +
+    "Bu dosyayı telefonda ya da klasör seçemeyen bir tarayıcıda açtığınızda veriniz hazır gelir." + NL +
+    "Düzenleme yaparsanız oradan yine Dışa aktar ile yedek almayı unutmayın.");
+}
+function gomuluOku(metin) {
+  const i = metin.indexOf('id="' + GOMULU_ID + '"');
+  if (i < 0) return null;
+  const b = metin.indexOf(">", i); if (b < 0) return null;
+  const e = metin.indexOf("<" + "/script>", b); if (e < 0) return null;   // kaynakta bitisik yazilamaz
+  try { return JSON.parse(metin.slice(b + 1, e)); } catch (x) { return null; }
+}
+async function htmlIceAktar(file) {
+  $("bn").textContent = "HTML okunuyor…";
+  const p = gomuluOku(await file.text());
+  if (!p || !p.veri || !p.veri.zim) {
+    alert("Bu HTML dosyasında gömülü veri bulunamadı." + NL + NL +
+      "Beklenen dosya: uygulamanın <b>Dışa aktar → Tek dosya HTML</b> ile ürettiği dosya."
+        .replace(/<\/?b>/g, "")); seritYaz(); return;
+  }
+  const say = Object.values(p.veri.fiz || {}).reduce((a, b) => a + b.length, 0);
+  if (!confirm("Dosyada " + say + " kalem, " + (p.veri.zim || []).length + " zimmet kaydı ve " +
+    Object.keys(p.foto || {}).length + " fotoğraf var." + NL + NL +
+    "DİKKAT: şu anki verinizin yerine geçecek. Önce kendi yedeğinizi alın.")) { seritYaz(); return; }
+  await yedektenYukle(p.veri, p.foto);
+}
+async function yedektenYukle(o, fotolar) {
+  if (o.link) for (const sc in o.link) o.link[sc] = (o.link[sc] || []).map(v => String(v).indexOf(":") < 0 ? "f:" + v : v);
+  ST = gocur(JSON.parse(JSON.stringify(o)));
+  const n = await fotoGeriYukle({ foto: fotolar || {} });
+  await varTazele();
+  cur = ST.mekan[0].id; zon = null; cab = null; sub = null; subalt = null; open1 = null;
+  save(); render(); seritYaz();
+  alert("İçe aktarıldı." + (n ? NL + n + " fotoğraf da geri yüklendi." : ""));
+}
+
+/* ---------- açılışta gömülü veri ---------- */
+(function gomuluAcilis() {
+  const e = document.getElementById(GOMULU_ID);
+  if (!e) return;
+  let p = null;
+  try { p = JSON.parse(e.textContent); } catch (x) { return; }
+  if (!p || !p.veri) return;
+  const eski = DEPOLAR.tarayici.veriOku.bind(DEPOLAR.tarayici);
+  DEPOLAR.tarayici.veriOku = async function () {
+    const v = await eski();
+    if (v && v.zim && v.zim.length) return v;        // bu tarayıcıda kendi kaydı var
+    GOMULU_BEKLEYEN = p;
+    return JSON.parse(JSON.stringify(p.veri));
+  };
+})();
+let GOMULU_BEKLEYEN = null;
+addEventListener("load", async () => {
+  if (!GOMULU_BEKLEYEN) return;
+  const p = GOMULU_BEKLEYEN; GOMULU_BEKLEYEN = null;
+  const ids = Object.keys(p.foto || {});
+  if (ids.length) {
+    $("bn").textContent = "Gömülü fotoğraflar açılıyor… (" + ids.length + ")";
+    await fotoGeriYukle({ foto: p.foto });
+    await varTazele();
+  }
+  save(); render(); seritYaz();
+});
+
+/* ---------- bağlantılar ---------- */
+$("imb").onclick = () => iceAktarAc();
+G_FOTO.onchange = e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) fotoKalemIceAktar(f); };
+G_KLASOR.onchange = e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) fotoKalemIceAktar(f); };
+G_PDF.onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) pdfIceAktar(f); };
+G_HTML.onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) htmlIceAktar(f); };
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-iak]");
+  if (!b) return;
+  const k = b.dataset.iak;
+  mwKapat();
+  if (k === "json") $("fi").click();
+  else if (k === "foto") G_FOTO.click();
+  else if (k === "klasor") G_KLASOR.click();
+  else if (k === "pdf") G_PDF.click();
+  else if (k === "html") G_HTML.click();
+}, true);
 
 /* ===========================================================
    Ortak klasörde çalışma kilidi  (kilit.json)
@@ -2615,21 +2924,36 @@ const YARDIM = [
     id: "veri", baslik: "Veriyi dışa ve içe aktarma", video: "veri-aktarma",
     ozet: "Yedek alma, başka bilgisayara taşıma, paylaşma.",
     icerik: () => `
+   <p><b>Dışa aktar</b> dört seçenek sunar:</p>
    <ol>
-    <li><span class="tus">Dışa aktar</span> iki seçenek sunar:
-      <ul>
-       <li><b>Veri yedeği (JSON)</b> — kalemler, zimmet listesi, eşleştirmeler ve kroki.
-           Küçük dosya; fotoğrafların görüntüsü içinde yoktur.</li>
-       <li><b>Tam yedek (fotoğraflı)</b> — yukarıdakilerin hepsi artı bütün fotoğraflar.
-           Dosya büyüktür; başka bilgisayara taşımak için budur.</li>
-      </ul></li>
-    <li><span class="tus">İçe aktar</span> ile daha önce aldığınız yedeği geri yükleyebilirsiniz.</li>
-    <li><span class="tus">Paylaş</span> penceresi klasörünüzü sıkıştırıp göndermenin adımlarını anlatır.</li>
+    <li><b>Veri yedeği (JSON)</b> — kalemler, zimmet listesi, eşleştirmeler ve kroki.
+        Küçük dosya; fotoğrafların görüntüsü içinde yoktur.</li>
+    <li><b>Tam yedek (fotoğraflı)</b> — yukarıdakilerin hepsi artı bütün fotoğraflar.
+        Dosya büyüktür; başka bilgisayara taşımak için budur.</li>
+    <li><b>Tek dosya HTML (fotoğraflı / fotoğrafsız)</b> — programın kendisi <i>artı</i> verinizin
+        tamamı tek bir HTML dosyasında. Telefonda ya da klasör seçemeyen bir tarayıcıda
+        açtığınızda veriniz hazır gelir; karşılama ekranı bile çıkmaz.</li>
    </ol>
-   <div class="ipu uy"><b>Birleştirme yoktur.</b> Bir yedeği ya da başkasının klasörünü açmak
-   kendi verinizin <i>yerine geçer</i>. Önce kendi yedeğinizi alın.</div>
-   <div class="ipu"><b>Düzenli yedek:</b> ayda bir <b>Tam yedek</b> alıp başka bir diskte saklamak
-   en güvenlisidir.</div>` },
+   <p><b>İçe aktar</b> düğmesi bir seçim penceresi açar. Dört kaynaktan alabilirsiniz:</p>
+   <ol>
+    <li><b>📄 Veri yedeği (JSON)</b> — daha önce aldığınız yedek. Verinizin yerine geçer.</li>
+    <li><b>🖼 Fotoğraflar</b> — tek tek dosya seçerek ya da <b>bir klasörün tamamını</b> vererek.
+        Her fotoğraf, <b>dosya adıyla</b> yeni bir kalem olur ve o an krokide seçili olan yere girer.
+        Odayı gezip fotoğraf çekin, sonra klasörü toptan aktarın; adları sonra düzeltirsiniz.</li>
+    <li><b>📑 Zimmet PDF'i</b> — İTÜ'nün <i>Taşınır Teslim Belgesi</i> PDF'i. Program tablodaki
+        sicil, fiş, tarih, taşınır kodu, cins, adet ve birim fiyatı okur.
+        <b>Sicil numarasına göre birleştirir:</b> listenizde olan kayıtlara dokunmaz, yalnız yeni
+        sicilleri ekler — krokiye yaptığınız bağlantılar korunur.</li>
+    <li><b>🌐 Tek dosya HTML</b> — yukarıda anlatılan, veri gömülü dosya. Telefonda çalıştıktan
+        sonra bilgisayara geri almak için.</li>
+   </ol>
+   <p><span class="tus">Paylaş</span> penceresi klasörünüzü sıkıştırıp göndermenin adımlarını anlatır.</p>
+   <div class="ipu uy"><b>Birleştirme yoktur</b> — PDF dışında. Bir yedeği, bir HTML'i ya da
+   başkasının klasörünü açmak kendi verinizin <i>yerine geçer</i>. Önce kendi yedeğinizi alın.</div>
+   <div class="ipu"><b>Telefonda nasıl çalışır?</b> Tek dosya HTML'i telefona gönderin
+   (e-posta, WhatsApp, bulut). Tarayıcıda açtığınızda veriniz görünür. Orada yaptığınız
+   değişiklikler telefonun tarayıcısında kalır; geri getirmek için yine
+   <b>Dışa aktar → Tek dosya HTML</b> deyip dosyayı bilgisayara yollayın.</div>` },
 
   {
     id: "depo", baslik: "Depo — veri nerede duruyor", video: "",
