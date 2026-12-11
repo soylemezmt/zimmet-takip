@@ -218,7 +218,7 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 <script>
 const SEED={"zim": [], "fiz": {}}, FOTO={}, NM0={}, CIH={}, GAL={"cab": {}, "sh": {}}, MEKAN0=[{"id": "m1", "ad": "Mekan 1", "kon": ["Mekan 1"], "w": 320, "h": 240, "bol": [{"id": "b1", "ad": "Alan 1", "tip": "alan", "x": 20, "y": 20, "w": 160, "h": 100, "foto": []}]}];
 const KEY="zimmet-takip-v2";
-const SURUM="da\u011f\u0131t\u0131m 2026-12-11";
+const SURUM="da\u011f\u0131t\u0131m 2026-12-12";
 const $=i=>document.getElementById(i);
 function fold(s){return String(s==null?"":s).replace(/[İIı]/g,"i").replace(/[Şş]/g,"s").replace(/[Ğğ]/g,"g")
  .replace(/[Üü]/g,"u").replace(/[Öö]/g,"o").replace(/[Çç]/g,"c").toLowerCase()}
@@ -853,7 +853,7 @@ function fdet(f,ph,zs){
  ${ph.length?`<div class="thumbs">${ph.map((id,i)=>`<span class="fw">`+imgTag(id,"",`data-ph="${ph.join(",")}" data-pi="${i}"`)+
    (edit?`<button class="fx" data-fsil="f:${esc(f.id)}~${esc(id)}" title="Bu kalemden kaldır">×</button>`:"")+`</span>`).join("")}</div>`:'<div class="s">Fotoğraf yok.</div>'}
  ${edit?`<div class="acts"><button class="sm" data-upf="${esc(f.id)}">📷 Fotoğraf ekle</button></div>`:""}
- ${zs.map(s=>{const r=zimBySicil(s);return r?`<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z)||r.z.kat)}</span><button data-unl="${esc(s)}|${esc(f.id)}">Kaldır</button></div>`:""}).join("")}
+ ${zs.map(s=>{const r=zimBySicil(s);return r?`<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z)||r.z.kat)}</span><button data-unl="${esc(s)}|f:${esc(f.id)}">Kaldır</button></div>`:""}).join("")}
  ${edit?`<div class="ed"><label>Adet</label><input data-fe="${esc(f.id)}|q" value="${esc(f.q)}">
   <label>Ad</label><input data-fe="${esc(f.id)}|n" value="${esc(f.n)}"></div>`:""}
  <div class="acts"><button class="p sm" data-mf="${esc(f.id)}">Eşleştir</button>
@@ -916,7 +916,7 @@ function drawMatch(){
     <button class="p sm" data-ln="${esc(x.z.sicil)}|f:${esc(mkey)}">Bağla</button></div>`).join("")}
  const lh=linked.map(k=>{
   if(mode=="z")return `<div class="lnk"><span>🔗 ${esc(linkAd(k))}</span><button data-unl="${esc(mkey)}|${esc(k)}">Kaldır</button></div>`;
-  const r=zimBySicil(k);return r?`<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z)||r.z.kat)}</span><button data-unl="${esc(k)}|${esc(mkey)}">Kaldır</button></div>`:""}).join("");
+  const r=zimBySicil(k);return r?`<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z)||r.z.kat)}</span><button data-unl="${esc(k)}|f:${esc(mkey)}">Kaldır</button></div>`:""}).join("");
  $("mc").innerHTML=`<div class="mh"><div>${head}</div><button class="sm" id="mx">Kapat</button></div>
   ${lh?`<div class="note">Bağlı olanlar</div>${lh}`:""}
   <div class="note">${mode=="k"?"Bu konumun tamamına bağlanacak zimmet kalemini seçin. Adaylar ad benzerliğine ve konum adına göre sıralı.":"Adaylar ad benzerliğine göre sıralı. Bulamazsanız arayın."}</div>
@@ -1229,7 +1229,8 @@ document.addEventListener("click",e=>{
  if((x=T("data-mf"))){openMatch("f",x.dataset.mf);return}
  if((x=T("data-ln"))){const[s,id]=x.dataset.ln.split("|");(ST.link[s]=ST.link[s]||[]);
   if(!ST.link[s].includes(id))ST.link[s].push(id);save();render();drawMatch();return}
- if((x=T("data-unl"))){const[s,id]=x.dataset.unl.split("|");ST.link[s]=(ST.link[s]||[]).filter(v=>v!=id);
+ if((x=T("data-unl"))){const[s,id]=x.dataset.unl.split("|"),idp=String(id).indexOf(":")<0?"f:"+id:id;
+  ST.link[s]=(ST.link[s]||[]).filter(v=>v!=id&&v!=idp);
   save();render();if(!$("mw").hidden)drawMatch();return}
  if((x=T("data-zd"))){const r=zimBySicil(x.dataset.zd);if(r&&confirm("Gizlensin mi? Silinmez — Silinenler'den geri alınır."))	{r.z._del=true;save();render()}return}
  if((x=T("data-zr"))){const r=zimBySicil(x.dataset.zr);if(r){delete r.z._del;save();render()}return}
@@ -1693,7 +1694,7 @@ fdet = function (f, ph, zs) {
     const ak = zdAcik[f.id + "~" + s];
     return `<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z) || r.z.kat)}</span>
      <span><button class="sm" data-zdet="${esc(f.id)}~${esc(s)}">${ak ? "Detayı gizle" : "Detay"}</button>
-     <button data-unl="${esc(s)}|${esc(f.id)}">Kaldır</button></span></div>` +
+     <button data-unl="${esc(s)}|f:${esc(f.id)}">Kaldır</button></span></div>` +
       (ak ? `<div class="zdw">${zimOzet(r.z)}</div>` : "");
   }).join("");
 
