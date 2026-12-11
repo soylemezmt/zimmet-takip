@@ -1176,7 +1176,22 @@ function kalemTasi(id,key){
  const it=ST.fiz[eski].splice(r.i,1)[0];
  (ST.fiz[key]=ST.fiz[key]||[]).push(it);
  TASINAN_FOTO=kalemFotoTasi(it,eski,key);
+ TASINAN_ZIM=kalemZimKonum(id,key);
  return true}
+// Taşınan kalemin bağlı olduğu zimmet kayıtlarının KONUM alanını yeni mekâna göre
+// günceller. Yalnız konum değişir: sicil, fiş, taşınır kodu gibi resmî alanlara ve
+// "Kendi notunuz" (yer) alanına dokunulmaz. Konum zaten o mekânı gösteriyorsa
+// (mekânın "zimmet konum adları" listesinden biriyse) hiçbir şey yapılmaz.
+let TASINAN_ZIM=[];
+function kalemZimKonum(id,key){
+ const o=KIX[key];if(!o)return [];
+ const m=ST.mekan.find(x=>x.id==o.m);if(!m)return [];
+ const ad=(m.kon&&m.kon.length)?m.kon[0]:m.ad, kon=konList(m), out=[];
+ zimOfFiz(id).forEach(sc=>{const r=zimBySicil(sc);if(!r)return;
+  if(kon.includes(fold(r.z.konum||"")))return;
+  out.push({sicil:sc,eski:r.z.konum||"",yeni:ad});
+  r.z.konum=ad});
+ return out}
 // Kalemin fotoğrafları bölüm galerisinde de ayrıca listelenir. Kalem taşınınca
 // bu kayıtlar da yeni bölüme geçer; yoksa fotoğraf eşyanın artık bulunmadığı
 // yerin galerisinde kalırdı. Eski bölümde KALAN başka bir kalem de aynı
@@ -1202,12 +1217,15 @@ function kalemFotoTasi(it,eski,yeni){
 function kalemTasiUygula(id,key){
  const r=fizById(id);if(!r){render();return false}
  const ad=r.it.n, nereden=secName(r.sec);
- TASINAN_FOTO=0;
+ TASINAN_FOTO=0;TASINAN_ZIM=[];
  if(!kalemTasi(id,key)){render();return false}
  save();
+ const zn=TASINAN_ZIM;
  SECNOT=`<div class="note"><b>${esc(ad)}</b> taşındı: ${esc(nereden)} → <b>${esc(secName(key))}</b>${
   TASINAN_FOTO?` · ${TASINAN_FOTO} fotoğraf da yeni yerin galerisine geçti`:""}
-  <button class="sm" data-jf="${esc(id)}">Krokide göster</button></div>`;
+  <button class="sm" data-jf="${esc(id)}">Krokide göster</button>${
+  zn.length?`<div class="s">Zimmet kaydının konumu da güncellendi — ${
+   zn.map(x=>esc(x.sicil)+": "+esc(x.eski||"(boş)")+" → "+esc(x.yeni)).join(" · ")}</div>`:""}</div>`;
  render();return true}
 
 // açılır menülerin yarım kalan seçimi (hedef tamamlanana dek taşıma yapılmaz)
@@ -3183,6 +3201,11 @@ const YARDIM = [
    dolap grubuysa <b>dolap</b> ve <b>bölme</b> seçilir. Seçimi tamamlayıp
    <span class="tus">Buraya taşı</span> deyin. Kalem olduğu gibi gider: kimliği, fotoğrafları
    ve zimmet eşleştirmeleri korunur.</p>
+   <div class="ipu"><b>Zimmet konumu da güncellenir.</b> Kalem başka bir <b>mekâna</b> taşınırsa,
+   ona bağlı zimmet kayıtlarının <b>Konum</b> alanı o mekânın ilk “zimmet konum adı” yapılır
+   (“MTS Oda”, “RSM Lab” gibi). Aynı mekân içinde yer değiştirmede bir şey değişmez; konum zaten
+   o mekânın adlarından biriyse de dokunulmaz. Sicil, fiş, taşınır kodu gibi resmî alanlar ve
+   <b>Kendi notunuz</b> olduğu gibi kalır. Neyin değiştiği listenin başındaki taşıma notunda yazar.</div>
    <div class="ipu"><b>Fotoğraflar da taşınır.</b> Kalemin fotoğrafları bulunduğu bölmenin
    galerisinde de ayrıca listelenir. Kalem taşınınca bu kayıtlar yeni yerin galerisine geçer,
    eskisinden düşer — böylece fotoğraf eşyanın artık bulunmadığı rafta görünmez. Aynı fotoğrafı
