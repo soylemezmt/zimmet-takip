@@ -2281,6 +2281,115 @@ document.addEventListener("click", e => {
 }, true);
 
 /* ===========================================================
+   Hazır krokiler (başlangıç paketi)
+   Sıfırdan çizmek yerine tipik bir oda ya da laboratuvar yerleşimi
+   ekler. Eklenen her şey sonradan değiştirilebilir: adlar, ölçüler,
+   dolap sayıları. Hiçbir kalem ya da zimmet kaydı gelmez.
+   =========================================================== */
+
+const SABLONLAR = [
+  {
+    ad: "Çalışma odası",
+    ozet: "Masa, dosya dolapları, kitaplık, toplantı köşesi ve duvar.",
+    w: 360, h: 254,
+    bol: [
+      { ad: "Çalışma masası", tip: "alan", x: 14, y: 14, w: 162, h: 84 },
+      { ad: "Dosya dolapları", tip: "dolap", sayi: 6, sira: 1, bolme: 3, x: 186, y: 14, w: 160, h: 84 },
+      { ad: "Toplantı köşesi", tip: "alan", x: 14, y: 110, w: 162, h: 76 },
+      { ad: "Kitaplık", tip: "dolap", sayi: 3, sira: 1, bolme: 4, x: 186, y: 110, w: 160, h: 76 },
+      { ad: "Duvar / tahta", tip: "alan", x: 14, y: 198, w: 332, h: 42 }
+    ]
+  },
+  {
+    ad: "Laboratuvar",
+    ozet: "Tezgâh, dolap duvarı, raflar, deney alanı, depo köşesi ve pano.",
+    w: 440, h: 320,
+    bol: [
+      { ad: "Tezgâh", tip: "alan", x: 14, y: 14, w: 200, h: 90 },
+      { ad: "Dolaplar", tip: "dolap", sayi: 8, sira: 2, bolme: 4, x: 224, y: 14, w: 200, h: 120 },
+      { ad: "Raflar", tip: "alt", alt: ["Üst raf", "Orta raf", "Alt raf"], x: 14, y: 116, w: 200, h: 80 },
+      { ad: "Deney alanı", tip: "alan", x: 14, y: 208, w: 200, h: 90 },
+      { ad: "Depo köşesi", tip: "alan", x: 224, y: 146, w: 200, h: 70 },
+      { ad: "Duvar / pano", tip: "alan", x: 224, y: 228, w: 200, h: 70 }
+    ]
+  },
+  {
+    ad: "Derslik",
+    ozet: "Sıralar, kürsü, dolap ve tahta.",
+    w: 360, h: 230,
+    bol: [
+      { ad: "Sıralar", tip: "alan", x: 14, y: 14, w: 200, h: 100 },
+      { ad: "Kürsü", tip: "alan", x: 224, y: 14, w: 122, h: 60 },
+      { ad: "Dolap", tip: "dolap", sayi: 2, sira: 1, bolme: 3, x: 224, y: 86, w: 122, h: 72 },
+      { ad: "Tahta ve duvar", tip: "alan", x: 14, y: 126, w: 200, h: 60 }
+    ]
+  }
+];
+
+/* Şablondan mekân üretir. Kimlikler yeniden üretilir ki
+   aynı şablon birkaç kez eklenebilsin. */
+function sablonMekan(s, ad) {
+  const mid = uid("m");
+  const bol = s.bol.map(b => {
+    const id = uid("b");
+    const o = { id: id, ad: b.ad, tip: b.tip, x: b.x, y: b.y, w: b.w, h: b.h, foto: [] };
+    if (b.tip === "dolap") { o.pre = id + "~"; o.sayi = b.sayi; o.sira = b.sira; o.bolme = b.bolme; }
+    if (b.tip === "alt") o.alt = b.alt.map((a, i) => ({ k: i ? id + "~" + i : id, ad: a }));
+    return o;
+  });
+  return { id: mid, ad: ad || s.ad, kon: [ad || s.ad], w: s.w, h: s.h, bol: bol };
+}
+
+function sablonAc() {
+  if (typeof yazilabilirMi === "function" && !yazilabilirMi()) return;
+  mwAc("Hazır kroki ekle", `
+   <div class="note">Sıfırdan çizmek yerine tipik bir yerleşimle başlayın.
+    Eklenen bölgelerin adını, ölçüsünü ve dolap sayısını sonra
+    <b>Kroki düzenle</b> kipinde değiştirebilirsiniz. Kalem ya da zimmet kaydı gelmez.</div>
+   ${SABLONLAR.map((s, i) => `<div class="sec-ak">
+     <button class="p" data-sablon="${i}">＋ ${esc(s.ad)}</button>
+     <div class="s">${esc(s.ozet)} — ${s.bol.length} bölge,
+      ${s.bol.reduce((a, b) => a + (b.tip === "dolap" ? b.sayi * b.bolme : (b.tip === "alt" ? b.alt.length : 1)), 0)} bölüm.</div>
+    </div>`).join("")}`);
+}
+
+function sablonEkle(i) {
+  const s = SABLONLAR[i]; if (!s) return;
+  const ad = prompt("Yeni mekânın adı:", s.ad);
+  if (ad === null) return;
+  const m = sablonMekan(s, ad.trim() || s.ad);
+  ST.mekan.push(m);
+  (m.bol || []).forEach(b => keysOf(b).forEach(k => { ST.fiz[k] = ST.fiz[k] || []; }));
+  cur = m.id; zon = null; cab = null; sub = null; subalt = null; open1 = null;
+  kedit = true; $("kdb").className = "sm p";
+  mwKapat(); save(); render();
+  alert("“" + m.ad + "” eklendi." + NL + NL +
+    "Bölgeleri sürükleyerek odanızın gerçek yerleşimine benzetebilir, adlarını ve " +
+    "dolap sayılarını değiştirebilirsiniz." + NL +
+    "Zimmet kayıtlarınız bu mekâna sayılsın diye, panelde <Zimmet konum adları> kutusuna " +
+    "zimmet listenizde bu yer için geçen adı yazmayı unutmayın.");
+}
+
+/* Kroki düzenle çubuğuna düğmeyi yerleştir */
+function sablonDugmesiKur() {
+  const yeni = document.querySelector("[data-newm]");
+  if (!yeni) return;                       // kroki düzenleme kapalı
+  if (document.getElementById("sabb")) return;
+  const b = document.createElement("button");
+  b.id = "sabb"; b.className = "sm"; b.textContent = "＋ Hazır kroki";
+  b.title = "Tipik bir oda ya da laboratuvar yerleşimiyle başla";
+  b.onclick = () => sablonAc();
+  yeni.parentNode.insertBefore(b, yeni.nextSibling);
+}
+const _render_sablon = render;
+render = function () { _render_sablon(); sablonDugmesiKur(); };
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-sablon]");
+  if (b) sablonEkle(+b.dataset.sablon);
+}, true);
+
+/* ===========================================================
    Ortak klasörde çalışma kilidi  (kilit.json)
    Amaç: Google Drive / OneDrive gibi paylaşılan bir klasörde
    iki kişinin aynı anda yazıp birbirinin işini silmesini önlemek.
@@ -2831,6 +2940,15 @@ const YARDIM = [
         istediğiniz gibi büyütebilirsiniz.</li>
     <li>Bitince yine <span class="tus">Kroki düzenle</span> düğmesine basıp düzenleme kipinden çıkın.</li>
    </ol>
+   <div class="ipu"><b>Sıfırdan çizmek istemiyorsanız</b> — <span class="tus">＋ Hazır kroki</span>
+   düğmesi tipik bir yerleşimle başlatır:
+   <ul>
+    <li><b>Çalışma odası</b> — masa, 6 dosya dolabı, kitaplık, toplantı köşesi, duvar</li>
+    <li><b>Laboratuvar</b> — tezgâh, 8 dolaplık duvar, raflar, deney alanı, depo köşesi, pano</li>
+    <li><b>Derslik</b> — sıralar, kürsü, dolap, tahta</li>
+   </ul>
+   Gelen bölgelerin adını, ölçüsünü ve dolap sayısını sonra değiştirirsiniz; hiçbir kalem ya da
+   zimmet kaydı gelmez. Aynı şablonu birkaç kez ekleyebilirsiniz.</div>
    <div class="ipu uy"><b>Mekânı sil</b> düğmesi mekânı ve içindeki bölgeleri kaldırır.
    Kalemler silinmez; <b>Diğer</b> sekmesine düşer, oradan yeni yerlerine taşıyabilirsiniz.</div>` },
 
