@@ -122,6 +122,20 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 .phmiss{display:inline-flex;align-items:center;justify-content:center;font-size:10px;line-height:1.1;
  text-align:center;color:#9a6b00;background:#fff7e6;border:1px dashed #d9a441;border-radius:6px;padding:2px 4px}
 .phmiss.th{width:44px;height:44px;flex:0 0 44px}
+/* --- etiketler, süzme, fotoğraf başlığı --- */
+.t-sarf{background:var(--card2);color:var(--fg)}
+.t-at{background:var(--dusbg);color:var(--dus)}
+.t-zle{background:var(--yokbg);color:var(--yok)}
+.t-cik{background:var(--yokbg);color:var(--yok)}
+#fsel{padding:4px 8px;font-size:13px;max-width:180px}
+.etsat{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.aciklama{background:var(--card2);border-radius:7px;padding:7px 9px;font-size:12.5px;margin:6px 0;white-space:pre-wrap}
+.fw .ftas{position:absolute;top:-5px;left:-5px;background:var(--card2);color:var(--fg);border:1px solid var(--bd);
+ border-radius:999px;width:19px;height:19px;line-height:1;padding:0;font-size:11px;cursor:pointer}
+.fw input.fbas{display:block;width:76px;margin-top:3px;font-size:10.5px;padding:2px 4px}
+.fw .fbasg{display:block;width:76px;margin-top:2px;font-size:10.5px;color:var(--mut);line-height:1.25;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zdw{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:0 0 6px}
 /* --- ortak klasör kilidi --- */
 .kl-bende{color:var(--zim)}
 .kl-salt{color:var(--yok)}
@@ -1412,7 +1426,7 @@ function seritYaz(){
  $("bn").className="banner"+(YAZ_HATA?" hata":"");
  $("bn").innerHTML=depoSerit()+
   (kedit?" · <b>Kroki düzenleme açık</b>":"")+(edit?" · <b>Kayıt düzenleme açık</b>":"")+
-  (trash?" · <b>Silinenler görünür</b>":"");}
+  (trash?" · <b>Gizlenenler görünür</b>":"");}
 
 // klasöre erişim izni yenilenmeli: sessizce tarayıcı verisine DÜŞME, kullanıcıya sor
 function tarayiciKopyasi(){
@@ -1616,6 +1630,346 @@ async function basla2(){
  if(ilkAcilis)karsilamaGoster();
 }
 basla();
+
+/* ===========================================================
+   Fiziksel liste eklentileri
+   · etiketler (sarf / atılacak / zimmetlenecek / zimmetten çıkarılacak)
+   · süzme kutusu + Excel'e aktarma
+   · gizleme (geri alınır) ile kalıcı silme ayrımı + silinenler defteri
+   · kalem açıklaması
+   · fotoğraf başlığı ve fotoğrafı başka kaleme taşıma
+   · zimmetli kalemde zimmet detayını yerinde gösterme
+   =========================================================== */
+
+/* ---------- etiketler ---------- */
+const ETIKET = {
+  sarf: { ad: "Sarf malzemesi", sinif: "t-sarf", zimmetli: false },
+  at: { ad: "Atılacak", sinif: "t-at", zimmetli: false },
+  zimlenecek: { ad: "Zimmetlenecek", sinif: "t-zle", zimmetli: false },
+  ciklacak: { ad: "Zimmetten çıkarılacak", sinif: "t-cik", zimmetli: true }
+};
+function etiketAdi(k) { return ETIKET[k] ? ETIKET[k].ad : ""; }
+
+/* ---------- süzme ---------- */
+let FILTRE = "hepsi";
+let GIZGOSTER = false;          // gizlenenler varsayılan olarak görünmez
+const FILTRELER = [
+  ["hepsi", "Hepsi"], ["zimmetli", "Zimmetli"], ["zimmetsiz", "Zimmetsiz"],
+  ["sarf", "Sarf malzemesi"], ["at", "Atılacak"],
+  ["zimlenecek", "Zimmetlenecek"], ["ciklacak", "Zimmetten çıkarılacak"]
+];
+function filtreUyar(f) {
+  if (FILTRE === "hepsi") return true;
+  const z = zimOfFiz(f.id).length > 0;
+  if (FILTRE === "zimmetli") return z;
+  if (FILTRE === "zimmetsiz") return !z;
+  return (f.et || "") === FILTRE;
+}
+const _reindex_asil = reindex;
+reindex = function () {
+  trash = GIZGOSTER;             // gizlenenleri listeye kat
+  _reindex_asil();
+  if (FILTRE !== "hepsi") FIX = FIX.filter(filtreUyar);
+};
+
+/* ---------- fotoğraf başlıkları ---------- */
+function fotoBaslik(id, yeni) {
+  ST.fbas = ST.fbas || {};
+  if (yeni === undefined) return ST.fbas[id] || "";
+  const t = String(yeni).trim();
+  if (t) ST.fbas[id] = t.slice(0, 120); else delete ST.fbas[id];
+  return t;
+}
+
+/* ---------- silinenler defteri ---------- */
+function silenKim() { return (typeof kilitAd === "function" && kilitAd()) || "(ad girilmedi)"; }
+function kalemSil(id) {
+  const r = fizById(id); if (!r) return false;
+  ST.silinen = ST.silinen || [];
+  ST.silinen.push({
+    tur: "fiz", sec: r.sec, kim: silenKim(),
+    ts: new Date().toLocaleString("tr-TR"), it: JSON.parse(JSON.stringify(r.it))
+  });
+  ST.fiz[r.sec].splice(r.i, 1);
+  return true;
+}
+function kalemGeriAl(i) {
+  const k = (ST.silinen || [])[i]; if (!k) return false;
+  const sec = ST.fiz[k.sec] ? k.sec : (Object.keys(ST.fiz)[0] || "m1");
+  ST.fiz[sec] = ST.fiz[sec] || [];
+  if (ST.fiz[sec].some(x => x.id === k.it.id)) k.it.id = uid("f");
+  ST.fiz[sec].push(k.it);
+  ST.silinen.splice(i, 1);
+  return sec;
+}
+function silinenlerAc() {
+  const a = ST.silinen || [];
+  const satir = a.map((k, i) => `<div class="lnk"><span>🗑 <b>${esc(k.it.n)}</b> <span class="s">${esc(k.it.q)} adet ·
+   ${esc(secShort(k.sec))} · ${esc(k.kim)} · ${esc(k.ts)}</span></span>
+   <button class="sm" data-sgeri="${i}">Geri al</button></div>`).join("");
+  mwAc("Silinen kalemler", `
+   <div class="note">Kalıcı silinen kalemler burada kayıtlıdır; kimin ne zaman sildiği yazar.
+   Geri aldığınızda eski bölümüne döner.</div>
+   <div class="scroll">${a.length ? satir : '<div class="empty">Silinmiş kalem yok.</div>'}</div>`);
+}
+/* küçük pencere yardımcıları (programın kendi #mw kabuğu) */
+function mwAc(baslik, html) {
+  $("mc").innerHTML = `<div class="mh"><div><b>${esc(baslik)}</b></div><button class="sm" id="mx">Kapat</button></div>${html}`;
+  $("mw").hidden = false; $("mx").onclick = mwKapat;
+}
+function mwKapat() { $("mw").hidden = true; }
+
+/* ---------- satır ve ayrıntı ---------- */
+const _frow_asil = frow;
+frow = function (f) {
+  let s = _frow_asil(f);
+  if (f.et && ETIKET[f.et]) {
+    const t = `<span class="tag ${ETIKET[f.et].sinif}">${esc(ETIKET[f.et].ad)}</span>`;
+    s = s.replace('<div class="s">', t + '<div class="s">');
+  }
+  return s;
+};
+
+function zimOzet(z) {
+  const c = (typeof CIH !== "undefined" && CIH[z.sicil]) || {};
+  return `<dl class="kv zd">
+   <dt>Sicil</dt><dd>${esc(z.sicil)}</dd>
+   <dt>Kategori</dt><dd>${esc(z.kat)}</dd>
+   <dt>Resmî ad</dt><dd>${esc(z.cins)}</dd>
+   ${c.model ? `<dt>Model</dt><dd>${esc(c.marka ? c.marka + " " : "")}${esc(c.model)}</dd>` : ""}
+   <dt>Fiş / tarih</dt><dd>${esc(z.fis)} · ${esc(z.tarih)}</dd>
+   <dt>Taşınır kodu</dt><dd>${esc(z.kod)}</dd>
+   <dt>Birim fiyat</dt><dd>${esc(z.fiyat)} TL</dd>
+   <dt>Konum</dt><dd>${esc(z.konum) || "<i>girilmedi</i>"}</dd>
+   ${z.kisi ? `<dt>Kişi</dt><dd>${esc(z.kisi)}</dd>` : ""}
+   ${z.yer ? `<dt>Kendi notunuz</dt><dd>${esc(z.yer)}</dd>` : ""}
+   ${z.acik ? `<dt>Açıklama</dt><dd>⚠ ${esc(z.acik)}</dd>` : ""}</dl>`;
+}
+
+let zdAcik = {};   // fiz id ~ sicil -> açık mı
+fdet = function (f, ph, zs) {
+  const foto = ph.length
+    ? `<div class="thumbs">${ph.map((id, i) => `<span class="fw">` +
+      imgTag(id, "", `data-ph="${ph.join(",")}" data-pi="${i}"`) +
+      (edit ? `<button class="fx" data-fsil="f:${esc(f.id)}~${esc(id)}" title="Bu kalemden kaldır">×</button>` +
+        `<button class="ftas" data-ftas="${esc(f.id)}~${esc(id)}" title="Başka bir kayıtla eşleştir">⇄</button>` : "") +
+      (edit
+        ? `<input class="fbas" data-fbas="${esc(id)}" value="${esc(fotoBaslik(id))}" placeholder="başlık…">`
+        : (fotoBaslik(id) ? `<span class="fbasg">${esc(fotoBaslik(id))}</span>` : "")) +
+      `</span>`).join("")}</div>`
+    : '<div class="s">Fotoğraf yok.</div>';
+
+  const zim = zs.map(s => {
+    const r = zimBySicil(s); if (!r) return "";
+    const ak = zdAcik[f.id + "~" + s];
+    return `<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z) || r.z.kat)}</span>
+     <span><button class="sm" data-zdet="${esc(f.id)}~${esc(s)}">${ak ? "Detayı gizle" : "Detay"}</button>
+     <button data-unl="${esc(s)}|${esc(f.id)}">Kaldır</button></span></div>` +
+      (ak ? `<div class="zdw">${zimOzet(r.z)}</div>` : "");
+  }).join("");
+
+  const zimmetli = zs.length > 0;
+  const etBtn = Object.keys(ETIKET).filter(k => ETIKET[k].zimmetli === zimmetli)
+    .map(k => `<button class="sm${f.et === k ? " p" : ""}" data-fet="${esc(f.id)}~${k}">${esc(ETIKET[k].ad)}</button>`).join(" ");
+
+  return `<div class="det">
+  ${foto}
+  ${edit ? `<div class="acts"><button class="sm" data-upf="${esc(f.id)}">📷 Fotoğraf ekle</button></div>` : ""}
+  ${zim}
+  ${f.d && !edit ? `<div class="aciklama">${esc(f.d)}</div>` : ""}
+  ${edit ? `<div class="ed"><label>Adet</label><input data-fe="${esc(f.id)}|q" value="${esc(f.q)}">
+   <label>Ad</label><input data-fe="${esc(f.id)}|n" value="${esc(f.n)}">
+   <label>Açıklama</label><textarea data-fe="${esc(f.id)}|d" rows="2" placeholder="Bu kalemle ilgili not…">${esc(f.d || "")}</textarea></div>
+   <div class="etsat"><span class="s">Etiket:</span> ${etBtn}
+    ${f.et ? `<button class="sm" data-fet="${esc(f.id)}~">Etiketi kaldır</button>` : ""}</div>` : ""}
+  <div class="acts"><button class="p sm" data-mf="${esc(f.id)}">Eşleştir</button>
+   ${f._del
+      ? `<button class="sm" data-fr="${esc(f.id)}">Gizlemeyi kaldır</button>`
+      : `<button class="sm" data-fgiz="${esc(f.id)}">Gizle</button>`}
+   <button class="sm dn" data-fdel="${esc(f.id)}">Sil</button></div></div>`;
+};
+
+/* ---------- süzme kutusu ---------- */
+function filtreKutusuKur() {
+  const yer = document.querySelector(".ltabs"); if (!yer || $("fsel")) return;
+  const s = document.createElement("select");
+  s.id = "fsel"; s.className = "sm";
+  s.innerHTML = FILTRELER.map(x => `<option value="${x[0]}">${x[1]}</option>`).join("");
+  s.value = FILTRE;
+  s.onchange = () => { FILTRE = s.value; render(); };
+  const g = document.createElement("button");
+  g.id = "gizb"; g.className = "sm";
+  g.textContent = "Gizlenenler";
+  g.title = "Gizlenen kalemleri listede göster / gizle";
+  g.onclick = () => { GIZGOSTER = !GIZGOSTER; render(); };
+  const x = document.createElement("button");
+  x.id = "xlsb"; x.className = "sm"; x.textContent = "⤓ Excel";
+  x.title = "Görünen listeyi Excel dosyası olarak indir";
+  x.onclick = () => excelAktar();
+  const t = $("allb");
+  yer.insertBefore(s, t); yer.insertBefore(g, t); yer.insertBefore(x, t);
+}
+const _render_asil = render;
+render = function () {
+  _render_asil();
+  filtreKutusuKur();
+  const zim = SEL.liste === "zim";
+  const s = $("fsel"); if (s) { s.value = FILTRE; s.style.display = zim ? "none" : ""; }
+  const g = $("gizb"); if (g) { g.style.display = zim ? "none" : ""; g.className = "sm" + (GIZGOSTER ? " p" : ""); }
+  const x = $("xlsb"); if (x) x.style.display = zim ? "none" : "";
+};
+
+/* ---------- Excel (.xlsx) ---------- */
+function crc32(u8) {
+  let c, t = crc32.t;
+  if (!t) {
+    t = crc32.t = new Int32Array(256);
+    for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c; }
+  }
+  c = -1; for (let i = 0; i < u8.length; i++) c = (c >>> 8) ^ t[(c ^ u8[i]) & 255];
+  return (c ^ -1) >>> 0;
+}
+function zipYap(dosyalar) {           // store (sıkıştırmasız) zip
+  const enc = new TextEncoder(), parcalar = [], merkez = [];
+  let ofs = 0;
+  const u16 = n => [n & 255, (n >>> 8) & 255];
+  const u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  for (const d of dosyalar) {
+    const ad = enc.encode(d.ad), veri = typeof d.veri === "string" ? enc.encode(d.veri) : d.veri;
+    const c = crc32(veri);
+    const yerel = [].concat([80, 75, 3, 4], u16(20), u16(0), u16(0), u16(0), u16(0),
+      u32(c), u32(veri.length), u32(veri.length), u16(ad.length), u16(0));
+    parcalar.push(new Uint8Array(yerel), ad, veri);
+    merkez.push({ ad, c, boy: veri.length, ofs });
+    ofs += yerel.length + ad.length + veri.length;
+  }
+  const mBas = ofs; const mp = [];
+  for (const m of merkez) {
+    const h = [].concat([80, 75, 1, 2], u16(20), u16(20), u16(0), u16(0), u16(0), u16(0),
+      u32(m.c), u32(m.boy), u32(m.boy), u16(m.ad.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(m.ofs));
+    mp.push(new Uint8Array(h), m.ad); ofs += h.length + m.ad.length;
+  }
+  const son = new Uint8Array([].concat([80, 75, 5, 6], u16(0), u16(0),
+    u16(merkez.length), u16(merkez.length), u32(ofs - mBas), u32(mBas), u16(0)));
+  return new Blob(parcalar.concat(mp, [son]), { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function xq(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function xlsxYap(baslik, satirlar) {
+  const hrf = i => { let s = "", n = i + 1; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const satirXml = (hucre, r) => `<row r="${r}">` + hucre.map((v, i) => {
+    const sayi = typeof v === "number";
+    return sayi
+      ? `<c r="${hrf(i)}${r}"><v>${v}</v></c>`
+      : `<c r="${hrf(i)}${r}" t="inlineStr"><is><t xml:space="preserve">${xq(v)}</t></is></c>`;
+  }).join("") + `</row>`;
+  const sheet = `<?xml version="1.0" encoding="UTF-8"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>` +
+    satirXml(baslik, 1) + satirlar.map((s, i) => satirXml(s, i + 2)).join("") +
+    `</sheetData></worksheet>`;
+  return zipYap([
+    { ad: "[Content_Types].xml", veri: `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>` },
+    { ad: "_rels/.rels", veri: `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { ad: "xl/workbook.xml", veri: `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Liste" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+    { ad: "xl/_rels/workbook.xml.rels", veri: `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>` },
+    { ad: "xl/worksheets/sheet1.xml", veri: sheet }
+  ]);
+}
+function excelAktar() {
+  const liste = FIX.slice();
+  if (!liste.length) { alert("Dışa aktarılacak kalem yok."); return; }
+  const bas = ["Ad", "Adet", "Etiket", "Zimmet durumu", "Sicil(ler)", "Açıklama", "Yer", "Fotoğraf", "Gizli"];
+  const sat = liste.map(f => {
+    const zs = zimOfFiz(f.id);
+    return [f.n || "", f.q || "", etiketAdi(f.et), zs.length ? "Zimmetli" : "Zimmetsiz",
+      zs.join(", "), f.d || "", secName(f._sec), fizFoto(f).length, f._del ? "evet" : ""];
+  });
+  const ad = "Zimmet Takip listesi — " + (FILTRELER.find(x => x[0] === FILTRE) || ["", "Hepsi"])[1] +
+    " — " + new Date().toLocaleDateString("tr-TR").replace(/\./g, "-") + ".xlsx";
+  const u = URL.createObjectURL(xlsxYap(bas, sat));
+  const a = document.createElement("a"); a.href = u; a.download = ad; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+
+/* ---------- fotoğrafı başka kayda taşıma ---------- */
+let fotoTasi = null;   // {fid, pid}
+function fotoTasimaAc(fid, pid) {
+  fotoTasi = { fid, pid };
+  const aday = FIX.filter(x => x.id !== fid).slice(0, 400);
+  mwAc("Fotoğrafı başka bir kayıtla eşleştir", `
+   <div class="note">Fotoğraf şu an <b>${esc((fizById(fid) || { it: {} }).it.n || "")}</b> kaydında.
+   Taşımak istediğiniz kaydı seçin.</div>
+   <input id="ftq" placeholder="Kalem adı ara…" style="width:100%;margin-bottom:8px">
+   <div id="ftl" class="scroll" style="max-height:46vh">${fotoTasiListe(aday)}</div>`);
+  const q = $("ftq");
+  q.oninput = () => {
+    const t = fold(q.value.trim());
+    $("ftl").innerHTML = fotoTasiListe(FIX.filter(x => x.id !== fid && (!t || x._k.includes(t))).slice(0, 400));
+  };
+  q.focus();
+}
+function fotoTasiListe(a) {
+  return a.length ? a.map(x => `<div class="lnk"><span>${esc(x.q)} × <b>${esc(x.n)}</b>
+   <span class="s">${esc(secShort(x._sec))}</span></span>
+   <button class="sm p" data-ftsec="${esc(x.id)}">Buraya taşı</button></div>`).join("")
+    : '<div class="empty">Eşleşen kalem yok.</div>';
+}
+function fotoTasimaYap(hedefId) {
+  if (!fotoTasi) return;
+  const k = fizById(fotoTasi.fid), h = fizById(hedefId);
+  if (!k || !h) return;
+  k.it.f = (k.it.f || []).filter(x => String(x) !== String(fotoTasi.pid));
+  h.it.f = h.it.f || [];
+  if (!h.it.f.some(x => String(x) === String(fotoTasi.pid))) h.it.f.push(fotoTasi.pid);
+  fotoTasi = null; mwKapat(); save(); render();
+}
+
+/* ---------- olaylar ---------- */
+document.addEventListener("click", e => {
+  const T = a => e.target.closest("[" + a + "]");
+  let x;
+  if ((x = T("data-mwk"))) { mwKapat(); return; }
+  if ((x = T("data-zdet"))) {
+    const k = x.dataset.zdet; zdAcik[k] = !zdAcik[k]; render(); return;
+  }
+  if ((x = T("data-fet"))) {
+    const p = x.dataset.fet.split("~"), r = fizById(p[0]);
+    if (r) { if (!p[1] || r.it.et === p[1]) delete r.it.et; else r.it.et = p[1]; save(); render(); }
+    return;
+  }
+  if ((x = T("data-fgiz"))) {
+    const r = fizById(x.dataset.fgiz);
+    if (r && confirm("“" + r.it.n + "” gizlensin mi?\n\nSilinmez; “Gizlenenler” düğmesiyle görebilir, oradan geri alabilirsiniz.")) {
+      r.it._del = true; save(); render();
+    }
+    return;
+  }
+  if ((x = T("data-fdel"))) {
+    const r = fizById(x.dataset.fdel); if (!r) return;
+    if (confirm("“" + r.it.n + "” kalıcı olarak silinsin mi?\n\nListeden çıkar. Silinenler defterine kimin ne zaman sildiğiyle yazılır; oradan geri alınabilir.")) {
+      kalemSil(x.dataset.fdel); open1 = null; save(); render();
+    }
+    return;
+  }
+  if ((x = T("data-sgeri"))) {
+    const i = +x.dataset.sgeri, sec = kalemGeriAl(i);
+    if (sec) { save(); render(); silinenlerAc(); }
+    return;
+  }
+  if ((x = T("data-ftas"))) {
+    const p = x.dataset.ftas.split("~"); fotoTasimaAc(p[0], p[1]); return;
+  }
+  if ((x = T("data-ftsec"))) { fotoTasimaYap(x.dataset.ftsec); return; }
+}, true);
+
+document.addEventListener("change", e => {
+  const b = e.target.closest("[data-fbas]");
+  if (b) { fotoBaslik(b.dataset.fbas, b.value); save(); }
+}, true);
+
+/* "Silinenler" düğmesi artık defteri açar; gizlenenler süzme kutusundan görünür */
+$("trb").textContent = "Silinenler";
+$("trb").title = "Kalıcı silinen kalemlerin defteri";
+$("trb").onclick = () => silinenlerAc();
 
 /* ===========================================================
    Ortak klasörde çalışma kilidi  (kilit.json)
