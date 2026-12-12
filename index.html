@@ -365,6 +365,31 @@ function sicilDegistir(eski,yeni){
 /* Elle eklenen kayıtlar için çakışmayan bir öneri: YENİ-1, YENİ-2 … */
 function zimYeniSicil(){let i=1;while(zimBySicil("YENİ-"+i))i++;return "YENİ-"+i}
 
+/* Kategori açılır listesi. Seçenekler verinin kendisinden gelir: bir kategori,
+   onu kullanan en az bir kayıt oldukça vardır — ayrı bir liste saklanmaz, bu
+   yüzden yedek, PDF aktarımı ve veri biçimi değişmez. Son seçenek yeni ad sorar;
+   KAT_YENI o seçeneğin değeridir ve hiçbir zaman kayda yazılmaz. */
+const KAT_YENI="\u2063yeni";
+function katListesi(){const s=new Set();
+ for(const z of ST.zim){const k=String(z.kat==null?"":z.kat).trim();if(k)s.add(k)}
+ return [...s].sort((a,b)=>a.localeCompare(b,"tr"))}
+
+/* Yeni kategori adını sorar. Vazgeçildiyse (ya da boş bırakıldıysa) null döner.
+   "ekran" yazıldığında var olan "Ekran" kullanılır — listenin ikizlerle
+   dolmaması için. */
+function katYeniSor(){const y=prompt("Yeni kategori adı:","");
+ if(y===null)return null;
+ const t=String(y).trim();if(!t||t==KAT_YENI)return null;
+ const f=fold(t);for(const k of katListesi())if(fold(k)==f)return k;
+ return t}
+
+function katSecim(z){const cur=String(z.kat==null?"":z.kat),ls=katListesi();
+ if(cur&&ls.indexOf(cur)<0)ls.push(cur);
+ return `<select data-ze="${esc(z.sicil)}|kat">
+  <option value=""${cur?"":" selected"}>— seçilmedi —</option>
+  ${ls.map(k=>`<option value="${esc(k)}"${k==cur?" selected":""}>${esc(k)}</option>`).join("")}
+  <option value="${esc(KAT_YENI)}">+ Yeni kategori…</option></select>`}
+
 /* Yeni eklenen kayıt listede mutlaka görünsün. Arama kutusu, zimmet süzme
    kutucukları ve kroki kapsamı onu gizliyor olabilir; sırayla en az gevşetmeden
    başlayarak açarız. */
@@ -911,7 +936,7 @@ function zdet(z,ls,ph){const c=CIH[z.sicil]||{};
  return `<div class="det">
  ${ph.length?`<div class="thumbs">${ph.map((id,i)=>imgTag(id,"",`data-ph="${ph.join(",")}" data-pi="${i}"`)).join("")}</div>`:
    '<div class="s">Fotoğraf yok — eşleştirilen fiziksel kalemin fotoğrafları burada görünür.</div>'}
- <dl class="kv"><dt>Sicil</dt><dd>${esc(z.sicil)}</dd><dt>Kategori</dt><dd>${esc(z.kat)}</dd>
+ <dl class="kv"><dt>Sicil</dt><dd>${esc(z.sicil)}</dd><dt>Kategori</dt><dd>${esc(z.kat)||"<i>girilmedi</i>"}</dd>
   <dt>Resmî ad</dt><dd>${esc(z.cins)}</dd>
   ${c.model?`<dt>Model</dt><dd>${esc(c.marka?c.marka+" ":"")}${esc(c.model)}</dd>`:""}
   <dt>Fiş / tarih</dt><dd>${esc(z.fis)} · ${esc(z.tarih)}</dd>
@@ -929,7 +954,7 @@ function zdet(z,ls,ph){const c=CIH[z.sicil]||{};
   <label>Sicil no <i>— resmî anahtar; değiştirirseniz eşleşmeler de yeni numaraya taşınır</i></label>
   <input data-zsc="${esc(z.sicil)}" value="${esc(z.sicil)}">
   <label>Okunabilir ad</label><input data-ze="${esc(z.sicil)}|ad" value="${esc(adOf(z))}">
-  <label>Kategori</label><input data-ze="${esc(z.sicil)}|kat" value="${esc(z.kat)}">
+  <label>Kategori</label>${katSecim(z)}
   <label>Resmî ad (cins)</label><textarea data-ze="${esc(z.sicil)}|cins" rows="2">${esc(z.cins)}</textarea>
   <div class="ed2"><div><label>Fiş no</label><input data-ze="${esc(z.sicil)}|fis" value="${esc(z.fis)}" placeholder="2013/Z/623"></div>
    <div><label>Fiş tarihi</label><input data-ze="${esc(z.sicil)}|tarih" value="${esc(z.tarih)}" placeholder="gg/aa/yyyy"></div></div>
@@ -1588,28 +1613,40 @@ addEventListener("pointerdown",e=>{SON_IS=Date.now();IS_SIRA=-1;
 
 function odakNiyeti(t){
  const kap=t.closest(".det")||document,hepsi=[...kap.querySelectorAll(ODAK_SEC)],i=hepsi.indexOf(t);
- if(Date.now()-SON_IS<1500)return IS_SIRA;                       // tıklandı/dokunuldu
- if(Date.now()-SON_TAB<1500){const j=i+(TAB_GERI?-1:1);          // sekme: sıradaki kutu
+ if(t.tagName=="SELECT")return i;                                // açılır liste: odak kutudan çıkmaz
+ const tk=Date.now()-SON_IS,sk=Date.now()-SON_TAB;               // hangisi daha yeniyse niyet odur:
+ if(sk<1500&&sk<=tk){const j=i+(TAB_GERI?-1:1);                  // sekme: sıradaki kutu
   if(j>=0&&j<hepsi.length)return j}
+ if(tk<1500)return IS_SIRA;                                      // tıklandı/dokunuldu
  return i}                                                       // Enter vb.: aynı kutu
 
-function odakGeriVer(sira,zorla){if(sira<0)return;setTimeout(()=>{
+/* Tıklanan/dokunulan hedef bir açılır listeyse: render onu yok ettiği için açılan
+   kutu kapanmış olur, yenisini açarız. Sekmeyle gelindiğinde açmayız — açık liste
+   klavyeyi kendine alır, sekme zinciri kopar. */
+function odakAc(t){return t.tagName!="SELECT"&&Date.now()-SON_IS<1500&&SON_IS>SON_TAB}
+function odakGeriVer(sira,zorla,ac){if(sira<0)return;setTimeout(()=>{
  const a=document.activeElement;if(!zorla&&a&&a!=document.body)return;  // odak yerinde: karışma
  const kap=($("lb")||document).querySelector(".det");if(!kap)return;
  const n=[...kap.querySelectorAll(ODAK_SEC)][sira];if(!n)return;
- n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}},0)}
+ n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}
+ /* Başka bir alandan açılır listeye tıklanmıştı: render o listeyi yok ettiği için
+    açılan kutu da kapanmış olur. Yenisini açıyoruz ki tek tıkla seçim yapılsın. */
+ if(ac&&n.tagName=="SELECT"&&n.showPicker)try{n.showPicker()}catch(e){}},0)}
 
 document.addEventListener("change",e=>{
  const t=e.target;
  if(t.dataset.zsc){const eski=t.dataset.zsc,yn=String(t.value).trim(),nt=odakNiyeti(t);
   if(sicilDegistir(eski,yn)){
    if(typeof etkTemelYenile=="function")etkTemelYenile();  // sicil değişimi fark sayımıyla anlaşılmaz
-   save();render();odakGeriVer(nt)}
+   save();render();odakGeriVer(nt,false,odakAc(t))}
   else render()}                                           // reddedildi: kutu eski değerine dönsün
  else if(t.dataset.ze){const[s,f]=t.dataset.ze.split("|"),nt=odakNiyeti(t);const r=zimBySicil(s);
-  if(r){r.z[f]=t.value;save();render();odakGeriVer(nt)}}
+  if(!r)return;let v=t.value;
+  if(f=="kat"&&v==KAT_YENI){v=katYeniSor();                      // "+ Yeni kategori…"
+   if(v==null){render();return}}                                 // vazgeçildi: liste eski değerine dönsün
+  r.z[f]=v;save();render();odakGeriVer(nt,false,odakAc(t))}
  else if(t.dataset.fe){const[id,f]=t.dataset.fe.split("|"),nt=odakNiyeti(t);const r=fizById(id);
-  if(r){r.it[f]=t.value;save();render();odakGeriVer(nt)}}
+  if(r){r.it[f]=t.value;save();render();odakGeriVer(nt,false,odakAc(t))}}
  else if(t.dataset.ft){const[alan,fid]=t.dataset.ft.split("|");const st=tasiDurum(fid);
   if(alan=="m"){st.m=t.value;const m=ST.mekan.find(x=>x.id==st.m);
    st.b=(((m||{}).bol||[])[0]||{}).id;st.alt=null;st.cab=1;st.sub=1}
@@ -3850,6 +3887,14 @@ const YARDIM = [
    Fiş no · Fiş tarihi · Taşınır kodu · Birim fiyat · Miktar · Proje · Konum · Kişi ·
    Kendi notunuz · Açıklama. Bir alandan çıktığınız anda kaydedilir; sekme ile sıradakine
    geçebilirsiniz.</p>
+   <div class="ipu"><b>Kategori açılır listeden seçilir.</b> Listede, o an kayıtlarınızda
+   kullanılan bütün kategoriler bulunur. Yeni bir tane gerekiyorsa listenin en altındaki
+   <b>+ Yeni kategori…</b> seçeneğini seçin ve adını yazın; o kayda verildiği anda liste
+   kendiliğinden genişler, öteki kayıtlarda da çıkar. Ayrı bir kategori listesi
+   saklanmaz — bir kategori, onu kullanan en az bir kayıt oldukça vardır; son kullanan
+   kayıt da başka bir kategoriye geçerse listeden düşer. Var olan bir adı yeniden
+   yazarsanız (“ekran” gibi) program onu listedeki yazımıyla (“Ekran”) eşler, ikiz
+   kategori açmaz.</div>
    <div class="ipu"><b>Fiyat ve tarih serbest metindir.</b> Program bunların içinde hesap
    yapmaz, yalnız gösterir ve aramaya katar. Resmî listedeki biçimi koruyun:
    fiyat <code>300,00</code>, tarih <code>26/02/2013</code>.</div>
