@@ -31,12 +31,18 @@ section>h2{font-size:12.5px;margin:0 0 8px;color:var(--mut);font-weight:600;text
 .lfil{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:-3px 0 8px}
 .lfil .fl{font-size:11.5px;color:var(--mut);margin-right:1px}
 .chip{display:inline-flex;gap:5px;align-items:center;font-size:12px;line-height:1.75;
- border:1px solid var(--bd);border-radius:999px;padding:1px 10px 1px 7px;cursor:pointer;
- background:var(--card2);color:var(--mut);user-select:none;white-space:nowrap}
+ border:1px solid var(--bd);border-radius:999px;padding:1px 10px 1px 6px;cursor:pointer;
+ background:var(--card2);color:var(--mut);user-select:none;white-space:nowrap;font-family:inherit}
 .chip:hover{border-color:var(--ac)}
-.chip input{margin:0;width:13px;height:13px;accent-color:var(--ac);cursor:pointer}
+.chip .cbx{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;
+ border:1px solid var(--bd);border-radius:3px;background:var(--bg);font-size:10px;line-height:1;font-weight:700}
 .chip.on{background:var(--hl);border-color:var(--ac);color:var(--fg);font-weight:600}
+.chip.on .cbx{background:var(--ac);border-color:var(--ac);color:#fff}
+.chip.off{background:var(--dusbg);border-color:var(--dus);color:var(--dus);text-decoration:line-through}
+.chip.off .cbx{background:var(--dus);border-color:var(--dus);color:#fff;text-decoration:none}
 .chip.gz.on{background:var(--yokbg);border-color:var(--yok);color:var(--yok)}
+.chip.gz.on .cbx{background:var(--yok);border-color:var(--yok)}
+.lfil .fipu{flex-basis:100%;margin:1px 0 0 28px;font-size:10.5px;opacity:.85}
 .lfil .fsep{width:1px;height:17px;background:var(--bd);margin:0 3px}
 #fsif{font-size:11.5px;padding:1px 8px}
 #p-sol>h2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -1794,10 +1800,14 @@ const ETIKET = {
 };
 function etiketAdi(k) { return ETIKET[k] ? ETIKET[k].ad : ""; }
 
-/* ---------- süzme: çoklu seçim ---------- */
-// FSEC boşsa süzme yok (gizlenenler hariç hepsi). Birden çok kutu işaretliyse
-// bunlardan HERHANGİ BİRİNE uyan kalem listelenir (VEYA mantığı).
-let FSEC = new Set();
+/* ---------- süzme: üç durumlu kutucuklar ---------- */
+// Her kutucuk üç durumda olabilir: serbest · GÖSTER (FIN) · GİZLE (FOUT).
+//   · Hiç GÖSTER yoksa taban küme bütün kalemlerdir.
+//   · GÖSTER varsa taban, işaretlenenlerden HERHANGİ BİRİNE uyanlardır (VEYA).
+//   · GİZLE işaretli özelliklerden birine uyan kalem, taban ne olursa olsun çıkarılır.
+// Bir kalem birden çok özellik taşır (bir sarf malzemesi aynı zamanda zimmetsizdir);
+// bu yüzden "sarfı görmek istemiyorum" ancak GİZLE ile anlatılabilir.
+let FIN = new Set(), FOUT = new Set();
 const FILTRELER = [
   ["zimmetli", "Zimmetli", "Bir zimmet kaydıyla eşleşmiş kalemler"],
   ["zimmetsiz", "Zimmetsiz", "Hiçbir zimmet kaydıyla eşleşmemiş kalemler"],
@@ -1805,26 +1815,32 @@ const FILTRELER = [
   ["at", "Atılacak", "Atılacak diye işaretlenmiş kalemler"],
   ["zimlenecek", "Zimmetlenecek", "Zimmetlenecek diye işaretlenmiş kalemler"],
   ["ciklacak", "Çıkarılacak", "Zimmetten çıkarılacak diye işaretlenmiş kalemler"],
-  ["gizli", "Gizli", "Gizlenmiş kalemler — yalnız bunu işaretlerseniz sadece onlar listelenir"]
+  ["gizli", "Gizli", "Gizlenmiş kalemler — gizlenenler ancak bu GÖSTER'deyken listeye girer"]
 ];
-function filtreAdlari() {
-  return [...FSEC].map(k => (FILTRELER.find(x => x[0] === k) || ["", k])[1]);
+function filtreAdi(k) { return (FILTRELER.find(x => x[0] === k) || ["", k])[1]; }
+function filtreOzeti() {
+  const a = [...FIN].map(filtreAdi), b = [...FOUT].map(filtreAdi);
+  if (!a.length && !b.length) return "Hepsi";
+  return (a.length ? a.join(", ") : "Hepsi") + (b.length ? " — hariç " + b.join(", ") : "");
+}
+// Bir kalemin taşıdığı süzme özellikleri
+function kalemOzellikleri(f) {
+  const o = [];
+  if (f._del) o.push("gizli");
+  o.push(zimOfFiz(f.id).length > 0 ? "zimmetli" : "zimmetsiz");
+  if (f.et) o.push(f.et);
+  return o;
 }
 function filtreUyar(f) {
-  if (!FSEC.size) return !f._del;          // süzme yok: gizlenenler dışında hepsi
-  if (f._del) return FSEC.has("gizli");    // gizli kalem yalnız "Gizli" işaretliyken
-  const z = zimOfFiz(f.id).length > 0;
-  for (const k of FSEC) {
-    if (k === "gizli") continue;
-    if (k === "zimmetli" && z) return true;
-    if (k === "zimmetsiz" && !z) return true;
-    if ((f.et || "") === k) return true;
-  }
-  return false;
+  if (f._del && !FIN.has("gizli")) return false;   // gizlenenler ancak istenirse
+  const oz = kalemOzellikleri(f);
+  for (const k of FOUT) if (oz.includes(k)) return false;
+  if (!FIN.size) return true;
+  return oz.some(k => FIN.has(k));
 }
 const _reindex_asil = reindex;
 reindex = function () {
-  trash = FSEC.has("gizli");     // gizlenenleri listeye kat
+  trash = FIN.has("gizli");      // gizlenenleri listeye kat
   _reindex_asil();
   FIX = FIX.filter(filtreUyar);
 };
@@ -1947,7 +1963,15 @@ fdet = function (f, ph, zs) {
    <button class="sm dn" data-fdel="${esc(f.id)}">Sil</button></div></div>`;
 };
 
-/* ---------- süzme satırı: işaret kutuları ---------- */
+/* ---------- süzme satırı: üç durumlu kutucuklar ---------- */
+function filtreDurum(k) { return FIN.has(k) ? 1 : (FOUT.has(k) ? 2 : 0); }
+function filtreCevir(k) {                       // serbest → göster → gizle → serbest
+  const d = filtreDurum(k);
+  FIN.delete(k); FOUT.delete(k);
+  if (d === 0) FIN.add(k);
+  else if (d === 1 && k !== "gizli") FOUT.add(k);   // Gizli'de "gizle" ile "serbest" aynı şey
+  render();
+}
 function filtreKutusuKur() {
   if (!$("xlsb")) {                       // Excel düğmesi üst satırda kalır
     const ust = document.querySelector(".ltabs"); if (!ust) return;
@@ -1959,25 +1983,32 @@ function filtreKutusuKur() {
   }
   const yer = $("lfil"); if (!yer) return;
   if (!yer.firstChild) {
-    yer.innerHTML = `<span class="fl">Süz:</span>` + FILTRELER.map(x =>
-      `<label class="chip${x[0] === "gizli" ? " gz" : ""}" data-fc="${x[0]}" title="${esc(x[2])}">` +
-      `<input type="checkbox" data-fk="${x[0]}"><span>${esc(x[1])}</span></label>`)
-      .join("").replace('<label class="chip gz"', '<span class="fsep"></span><label class="chip gz"') +
-      `<button class="sm" id="fsif" hidden title="Bütün işaretleri kaldır">✕ süzmeyi kaldır</button>`;
-    yer.addEventListener("change", e => {
-      const k = e.target.dataset && e.target.dataset.fk; if (!k) return;
-      if (e.target.checked) FSEC.add(k); else FSEC.delete(k);
-      render();
+    yer.innerHTML = `<span class="fl">Süz:</span>` +
+      `<button type="button" class="sm" id="ftum" title="Gizlenenler dahil bütün kutucukları GÖSTER yapar">Tümü</button>` +
+      FILTRELER.map(x =>
+        `<button type="button" class="chip${x[0] === "gizli" ? " gz" : ""}" data-fc="${x[0]}" ` +
+        `title="${esc(x[2])}"><span class="cbx"></span><span>${esc(x[1])}</span></button>`)
+        .join("").replace('<button type="button" class="chip gz"', '<span class="fsep"></span><button type="button" class="chip gz"') +
+      `<button type="button" class="sm" id="fsif" hidden title="Bütün işaretleri kaldır">✕ süzmeyi kaldır</button>` +
+      `<span class="fl fipu">tıkladıkça: göster → gizle → serbest</span>`;
+    yer.addEventListener("click", e => {
+      const c = e.target.closest("[data-fc]"); if (!c) return;
+      filtreCevir(c.dataset.fc);
     });
-    $("fsif").onclick = () => { FSEC.clear(); render(); };
+    $("ftum").onclick = () => { FOUT.clear(); FILTRELER.forEach(x => FIN.add(x[0])); render(); };
+    $("fsif").onclick = () => { FIN.clear(); FOUT.clear(); render(); };
   }
   FILTRELER.forEach(x => {
     const l = yer.querySelector('[data-fc="' + x[0] + '"]'); if (!l) return;
-    const on = FSEC.has(x[0]);
-    l.classList.toggle("on", on);
-    l.querySelector("input").checked = on;
+    const d = filtreDurum(x[0]);
+    l.classList.toggle("on", d === 1);
+    l.classList.toggle("off", d === 2);
+    l.querySelector(".cbx").textContent = d === 1 ? "✓" : (d === 2 ? "✕" : "");
+    l.setAttribute("aria-label", x[1] + " — " + (d === 1 ? "gösteriliyor" : d === 2 ? "gizleniyor" : "süzmede yok"));
   });
-  $("fsif").hidden = !FSEC.size;
+  const varmi = FIN.size || FOUT.size;
+  $("fsif").hidden = !varmi;
+  $("ftum").className = "sm" + (FIN.size === FILTRELER.length && !FOUT.size ? " p" : "");
 }
 const _render_asil = render;
 render = function () {
@@ -2052,7 +2083,7 @@ function excelAktar() {
     return [f.n || "", f.q || "", etiketAdi(f.et), zs.length ? "Zimmetli" : "Zimmetsiz",
       zs.join(", "), f.d || "", secName(f._sec), fizFoto(f).length, f._del ? "evet" : ""];
   });
-  const ad = "Zimmet Takip listesi — " + (FSEC.size ? filtreAdlari().join(", ") : "Hepsi") +
+  const ad = "Zimmet Takip listesi — " + filtreOzeti() +
     " — " + new Date().toLocaleDateString("tr-TR").replace(/\./g, "-") + ".xlsx";
   const u = URL.createObjectURL(xlsxYap(bas, sat));
   const a = document.createElement("a"); a.href = u; a.download = ad; a.click();
@@ -3273,14 +3304,25 @@ const YARDIM = [
    </ol>
    <p>Listenin üstündeki ikinci satırda <b>süzme kutucukları</b> vardır:
    <b>Zimmetli · Zimmetsiz · Sarf · Atılacak · Zimmetlenecek · Çıkarılacak</b>, ayracın ardından
-   <b>Gizli</b>. Hiçbiri işaretli değilse bütün kalemler listelenir (gizlenenler hariç).</p>
-   <p><b>Birden çok kutu işaretleyebilirsiniz</b> ve işaretlediklerinizden <b>herhangi birine</b>
-   uyan kalemler listelenir. Örneğin <i>Zimmetli</i> ile <i>Zimmetlenecek</i>’i birlikte işaretlerseniz
-   ikisi bir arada görünür. <span class="tus">✕ süzmeyi kaldır</span> bütün işaretleri temizler.</p>
-   <div class="ipu"><b>Gizli</b> kutucuğu ayrı durur. Yalnız onu işaretlerseniz <i>sadece</i>
-   gizlenmiş kalemleri görürsünüz; başka kutularla birlikte işaretlerseniz onlar da listeye katılır.
-   Gizlenmiş kalemler listede <span class="tag t-giz">gizli</span> rozetiyle görünür — silinmiş
-   değildirler, verileri durur.</div>
+   <b>Gizli</b>. Her kutucuk <b>üç durumludur</b>; üstüne tıkladıkça sırayla değişir:</p>
+   <ol>
+    <li><b>serbest</b> (boş) — o özellik süzmeye karışmaz.</li>
+    <li><b>göster</b> (✓ mavi) — listeye alınacaklar.</li>
+    <li><b>gizle</b> (✕ kırmızı, üstü çizili) — listeden çıkarılacaklar.</li>
+   </ol>
+   <p>Hiçbiri <i>göster</i> değilse taban küme bütün kalemlerdir. Birden çok kutucuğu
+   <i>göster</i> yaparsanız bunlardan <b>herhangi birine</b> uyanlar listelenir; örneğin
+   <i>Zimmetli</i> ile <i>Zimmetlenecek</i> birlikte. <i>gizle</i> yapılanlar ise taban ne olursa
+   olsun listeden düşer. <span class="tus">Tümü</span> bütün kutucukları (gizlenenler dahil)
+   <i>göster</i> yapar, <span class="tus">✕ süzmeyi kaldır</span> hepsini serbest bırakır.</p>
+   <div class="ipu"><b>Bir şeyi listeden çıkarmak için <i>gizle</i> kullanın.</b> Bir kalem aynı anda
+   birden çok özellik taşır: bir sarf malzemesi aynı zamanda <i>zimmetsizdir</i>. Bu yüzden
+   “Sarf dışındaki her şeyi <i>göster</i> yapayım” işe yaramaz — sarf malzemeleri Zimmetsiz
+   kutucuğundan yine listeye girer. Doğrusu: yalnız <i>Sarf</i>’ı <b>gizle</b> yapmak.</div>
+   <div class="ipu"><b>Gizli</b> kutucuğu ayrı durur ve iki durumludur. <i>Göster</i> yapıldığında
+   gizlenmiş kalemler listeye katılır; yalnız o <i>göster</i>deyse <b>sadece</b> onları görürsünüz.
+   Listede <span class="tag t-giz">gizli</span> rozetiyle çıkarlar — silinmiş değildirler,
+   verileri durur.</div>
    <div class="ipu"><b>⤓ Excel</b> düğmesi <i>o anda görünen</i> listeyi bir <code>.xlsx</code>
    dosyası olarak indirir: ad, adet, etiket, zimmet durumu, sicil, açıklama, yer, fotoğraf sayısı.
    Önce süzün, sonra aktarın — örneğin yalnız “Atılacak” olanların listesini çıkarabilirsiniz.</div>
