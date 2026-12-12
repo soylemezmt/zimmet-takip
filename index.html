@@ -1526,8 +1526,11 @@ Devam edilsin mi?`)){
   rekey(b,old);save();render()}});
 
 // ---- yedek: veri yedeği / tam yedek --------------------------------------
+// Yedek, kaydın TAMAMIDIR: silinenler defteri ve fotoğraf başlıkları da içinde.
+// (Bunlar eskiden dışarıda kalıyordu; yedeği geri yükleyen defterini kaybediyordu.)
 function veriNesnesi(){return {v:4,zim:ST.zim,fiz:ST.fiz,link:ST.link,mekan:ST.mekan,
- gal:ST.gal||{},gizli:ST.gizli||[],ts:ST.ts}}
+ gal:ST.gal||{},gizli:ST.gizli||[],fbas:ST.fbas||{},silinen:ST.silinen||[],
+ cihaz:ST.cihaz||"",ts:ST.ts}}
 // kayıtta geçen ama dosyaya gömülü OLMAYAN (kullanıcının yüklediği) fotoğraf numaraları
 function yuklenenNumaralar(){const s=new Set();
  const ek=a=>(a||[]).forEach(x=>{if(!FOTO[x])s.add(x)});
@@ -1731,7 +1734,9 @@ $("thb").onclick=()=>{SEL.kucuk=!SEL.kucuk;selKaydet();render()};
 $("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async t=>{try{const o=JSON.parse(t);
  if(o&&o.zim&&o.fiz){
   if(o.link)for(const sc in o.link)o.link[sc]=(o.link[sc]||[]).map(v=>String(v).indexOf(":")<0?"f:"+v:v);
-  ST={v:4,zim:o.zim,fiz:o.fiz,link:o.link||{},mekan:o.mekan||JSON.parse(JSON.stringify(MEKAN0)),gal:o.gal||{},gizli:o.gizli||[],ts:""};
+  // gocur(): eksik alanları tamamlar, eski biçimi taşır ve dosyada ne varsa korur
+  // (silinenler defteri, fotoğraf başlıkları) — elle kurulan nesne bunları düşürüyordu
+  ST=gocur(o);ST.ts="";
   const nf=await fotoGeriYukle(o);await varTazele();
   cur=ST.mekan[0].id;zon=null;cab=null;sub=null;subalt=null;open1=null;save();render();
   if(typeof etkOlay=="function")etkOlay("ice");    // günlükte tek olay olarak görünsün
@@ -3755,7 +3760,8 @@ const YARDIM = [
     icerik: () => `
    <p><b>Dışa aktar</b> dört seçenek sunar:</p>
    <ol>
-    <li><b>Veri yedeği (JSON)</b> — kalemler, zimmet listesi, eşleştirmeler ve kroki.
+    <li><b>Veri yedeği (JSON)</b> — kalemler, zimmet listesi, eşleştirmeler, kroki,
+        etiketler, gizlenenler, <b>silinenler defteri</b> ve fotoğraf başlıkları.
         Küçük dosya; fotoğrafların görüntüsü içinde yoktur.</li>
     <li><b>Tam yedek (fotoğraflı)</b> — yukarıdakilerin hepsi artı bütün fotoğraflar.
         Dosya büyüktür; başka bilgisayara taşımak için budur.</li>
