@@ -726,7 +726,7 @@ function digerZim(){
  ST.mekan.forEach(m=>zimOfMekan(m).forEach(z=>yerli.add(z.sicil)));
  ZIX.forEach(z=>{if(linksOf(z.sicil).some(v=>linkAnahtarlari(v).some(k=>KIX[k])))yerli.add(z.sicil)});
  return ZIX.filter(z=>!yerli.has(z.sicil))}
-function digerSayi(){return SEL.liste=="zim"?digerZim().length:digerFiz().length}
+function digerSayi(){return SEL.liste=="zim"?zimListe(digerZim()).length:digerFiz().length}
 function fizKapsam(){const ks=kapsamAnahtarlari();
  if(SEL.mekan=="diger"&&SEL.kapsam=="secim")return digerFiz();
  if(ks===null)return FIX.slice();
@@ -1095,7 +1095,7 @@ function renderKroki(){
   $("kb").innerHTML=s+`<div class="note"><b>Diğer</b> — hiçbir mekâna bağlı olmayan kalemler.
    Burada krokide gösterilecek bir yer yok.</div>
    <div class="note">Fiziksel: <b>${digerFiz().length}</b> kalem (bölümü hiçbir mekânda tanımlı değil).<br>
-   Zimmet: <b>${digerZim().length}</b> kalem (konumu hiçbir mekânın "zimmet konum adları" listesine
+   Zimmet: <b>${zimListe(digerZim()).length}</b> kalem (konumu hiçbir mekânın "zimmet konum adları" listesine
    uymuyor ve bir eşyayla eşleştirilmemiş).</div>
    ${dn?"":'<div class="note">Etkin listede mekân dışında kalan yok.</div>'}`;
   return}
@@ -1136,12 +1136,12 @@ function editPanel(m,bz){
 function renderZim(){
  const b=$("lb"),h=$("lh"),m=mek(),ON=SECNOT;
  if(term){const t=fold(term);
-  const zf=ZIX.filter(z=>z._k.includes(t)),fn=FIX.filter(f=>f._k.includes(t)).length;
+  const zf=zimListe(ZIX.filter(z=>z._k.includes(t))),fn=FIX.filter(f=>f._k.includes(t)).length;
   h.textContent=`Arama: ${zf.length} zimmet kalemi`;
   b.innerHTML=ON+(fn?`<div class="note">Liste sekmesinde de ${fn} sonuç var — <button class="sm" data-liste="fiz">Liste'ye geç</button></div>`:"")+
    (zf.length?"<ul>"+zf.slice(0,300).map(zrow).join("")+"</ul>":'<div class="empty">Eşleşen zimmet kalemi yok.</div>');return}
  if(SEL.mekan=="diger"&&SEL.kapsam=="secim"){
-  const liste=digerZim();
+  const liste=zimListe(digerZim());
   h.textContent="Diğer — mekâna bağlı olmayan zimmet kalemleri";
   let head=ON+`<div class="note"><b>${liste.length}</b> kalem. Konumları hiçbir mekânın
    "zimmet konum adları" listesine uymuyor ve bir eşyayla eşleştirilmemişler.
@@ -1153,10 +1153,10 @@ function renderZim(){
   b.innerHTML=head+ks.map(k=>`<div class="note">${esc(k)} — ${by[k].length}</div><ul>`+by[k].map(zrow).join("")+"</ul>").join("")+
    (bos.length?`<div class="note">Konum girilmemiş — ${bos.length}</div><ul>`+bos.map(zrow).join("")+"</ul>":"");
   return}
- const tumu=SEL.kapsam=="tumu",liste=zimKapsam(),bz=zon?bolOf(m,zon):null;
+ const tumu=SEL.kapsam=="tumu",liste=zimListe(zimKapsam()),bz=zon?bolOf(m,zon):null;
  h.textContent=tumu?"Zimmet listesi":m.ad+(bz?" · "+bz.ad:"")+" — zimmet";
  let head=ON+(tumu
-  ?`<div class="note">${ZIX.length} kalem. 📍 düğmesi krokide gösterir.</div>`+((zon||cab||SEL.mekan=="diger")?SEC_YOKSAYILDI:"")
+  ?`<div class="note">${liste.length} kalem${liste.length!=ZIX.length?" (süzülmüş — "+ZIX.length+" kayıttan)":""}. 📍 düğmesi krokide gösterir.</div>`+((zon||cab||SEL.mekan=="diger")?SEC_YOKSAYILDI:"")
   :`<div class="note">${esc(m.ad)}${bz?" · "+esc(bz.ad):""} — <b>${liste.length}</b> zimmet kalemi.</div>`);
  head+=(edit?'<div class="acts"><button class="p sm" data-addz="1">+ Zimmet kalemi ekle</button></div>':"");
  if(!liste.length){b.innerHTML=head+`<div class="empty">${bz?ZIM_KAPSAM_NOT:"Bu mekâna kayıtlı zimmet kalemi yok."}</div>`;return}
@@ -1181,11 +1181,11 @@ function sekmeIsik(){const mm=innerWidth<900;
 function sekmeSayilari(){
  if(term){const t=fold(term);
   $("cfiz").textContent=" ("+FIX.filter(f=>f._k.includes(t)).length+" sonuç)";
-  $("czim").textContent=" ("+ZIX.filter(z=>z._k.includes(t)).length+" sonuç)"}
+  $("czim").textContent=" ("+zimListe(ZIX.filter(z=>z._k.includes(t))).length+" sonuç)"}
  else if(SEL.kapsam=="tumu"){
-  $("cfiz").textContent=" ("+FIX.length+")";$("czim").textContent=" ("+ZIX.length+")"}
+  $("cfiz").textContent=" ("+FIX.length+")";$("czim").textContent=" ("+zimListe(ZIX).length+")"}
  else{$("cfiz").textContent=" ("+fizKapsam().length+" / "+FIX.length+")";
-  $("czim").textContent=" ("+zimKapsam().length+" / "+ZIX.length+")"}
+  $("czim").textContent=" ("+zimListe(zimKapsam()).length+" / "+zimListe(ZIX).length+")"}
  $("thb").className="sm"+(SEL.kucuk?" p":"");
  $("thb").title=SEL.kucuk?"Küçük resimleri gizle":"Küçük resimleri göster";
  $("allb").title=SEL.kapsam=="tumu"?"Krokideki seçime göre süz":"Krokideki seçimi yok say, hepsini göster";
@@ -1843,26 +1843,48 @@ const FILTRELER = [
   ["ciklacak", "Çıkarılacak", "Zimmetten çıkarılacak diye işaretlenmiş kalemler"],
   ["gizli", "Gizli", "Gizlenmiş kalemler — gizlenenler ancak bu GÖSTER'deyken listeye girer"]
 ];
-function filtreAdi(k) { return (FILTRELER.find(x => x[0] === k) || ["", k])[1]; }
+// Zimmet Listesi'nin kendi kutucukları — aynı üç durumlu mantık, başka özellikler.
+let ZIN = new Set(), ZOUT = new Set();
+const ZFILTRELER = [
+  ["dus", "Düşecek", "Zimmetten düşecek diye işaretlenmiş kayıtlar"],
+  ["eslesmis", "Eşleşmiş", "Bir kaleme ya da yere bağlanmış kayıtlar"],
+  ["eslesmemis", "Eşleşmemiş", "Hiçbir kaleme ya da yere bağlanmamış kayıtlar"],
+  ["gizli", "Gizli", "Gizlenmiş zimmet kayıtları — ancak bu GÖSTER'deyken listeye girer"]
+];
+// o an hangi listenin kutucukları çiziliyor / işletiliyor
+function filtreKip() { return (typeof SEL === "object" && SEL && SEL.liste === "zim") ? "zim" : "fiz"; }
+function filtreTakimi() {
+  return filtreKip() === "zim"
+    ? { ic: ZIN, dis: ZOUT, tanim: ZFILTRELER }
+    : { ic: FIN, dis: FOUT, tanim: FILTRELER };
+}
+function filtreAdi(k, tanim) { return ((tanim || FILTRELER).find(x => x[0] === k) || ["", k])[1]; }
 /* Süzme seçimi bu tarayıcıda saklanır (SEL gibi): yenileyince sıfırlanmaz.
    Veri dosyasına YAZILMAZ — başkasının listesini süzmek anlamsız olurdu. */
 const FILTRE_KEY = KEY + "-filtre";
-function filtreGecerliMi(k) { return FILTRELER.some(x => x[0] === k); }
 function filtreYukle() {
+  const doldur = (kaynak, hedef, tanim, gizliOlur) => (kaynak || []).forEach(k => {
+    if (tanim.some(x => x[0] === k) && (gizliOlur || k !== "gizli")) hedef.add(k);
+  });
   try {
     const o = JSON.parse(localStorage.getItem(FILTRE_KEY) || "null");
     if (!o) return;
-    (o.in || []).forEach(k => { if (filtreGecerliMi(k)) FIN.add(k); });
-    (o.out || []).forEach(k => { if (filtreGecerliMi(k) && k !== "gizli") FOUT.add(k); });
+    doldur(o.in, FIN, FILTRELER, true); doldur(o.out, FOUT, FILTRELER, false);
+    doldur(o.zin, ZIN, ZFILTRELER, true); doldur(o.zout, ZOUT, ZFILTRELER, false);
     FIN.forEach(k => FOUT.delete(k));           // bir kutucuk iki durumda olamaz
-  } catch (e) { FIN.clear(); FOUT.clear(); }
+    ZIN.forEach(k => ZOUT.delete(k));
+  } catch (e) { FIN.clear(); FOUT.clear(); ZIN.clear(); ZOUT.clear(); }
 }
 function filtreKaydet() {
-  try { localStorage.setItem(FILTRE_KEY, JSON.stringify({ in: [...FIN], out: [...FOUT] })); } catch (e) { }
+  try {
+    localStorage.setItem(FILTRE_KEY, JSON.stringify({
+      in: [...FIN], out: [...FOUT], zin: [...ZIN], zout: [...ZOUT]
+    }));
+  } catch (e) { }
 }
 filtreYukle();
-function filtreOzeti() {
-  const a = [...FIN].map(filtreAdi), b = [...FOUT].map(filtreAdi);
+function filtreOzeti() {       // Excel dosya adı için — hep fiziksel listenin süzmesi
+  const a = [...FIN].map(k => filtreAdi(k, FILTRELER)), b = [...FOUT].map(k => filtreAdi(k, FILTRELER));
   if (!a.length && !b.length) return "Hepsi";
   return (a.length ? a.join(", ") : "Hepsi") + (b.length ? " — hariç " + b.join(", ") : "");
 }
@@ -1881,9 +1903,28 @@ function filtreUyar(f) {
   if (!FIN.size) return true;
   return oz.some(k => FIN.has(k));
 }
+// Bir zimmet kaydının taşıdığı süzme özellikleri
+function zimOzellikleri(z) {
+  const o = [];
+  if (z._del) o.push("gizli");
+  if (z.dus) o.push("dus");
+  o.push(linksOf(z.sicil).length ? "eslesmis" : "eslesmemis");
+  return o;
+}
+function zimUyar(z) {
+  if (z._del && !ZIN.has("gizli")) return false;
+  const oz = zimOzellikleri(z);
+  for (const k of ZOUT) if (oz.includes(k)) return false;
+  if (!ZIN.size) return true;
+  return oz.some(k => ZIN.has(k));
+}
+/* Zimmet listesi ZIX'in kendisi SÜZÜLMEZ: eşleştirme penceresi, kroki sayıları ve
+   "diğer" hesapları ZIX'e bakar. Süzme yalnız SOL LİSTE çizilirken uygulanır. */
+function zimListe(a) { return (a || []).filter(zimUyar); }
+
 const _reindex_asil = reindex;
 reindex = function () {
-  trash = FIN.has("gizli");      // gizlenenleri listeye kat
+  trash = FIN.has("gizli") || ZIN.has("gizli");   // gizlenenleri ham listelere kat
   _reindex_asil();
   FIX = FIX.filter(filtreUyar);
 };
@@ -2008,14 +2049,15 @@ fdet = function (f, ph, zs) {
 };
 
 /* ---------- süzme satırı: üç durumlu kutucuklar ---------- */
-function filtreDurum(k) { return FIN.has(k) ? 1 : (FOUT.has(k) ? 2 : 0); }
+function filtreDurum(k) { const t = filtreTakimi(); return t.ic.has(k) ? 1 : (t.dis.has(k) ? 2 : 0); }
 function filtreCevir(k) {                       // serbest → göster → gizle → serbest
-  const d = filtreDurum(k);
-  FIN.delete(k); FOUT.delete(k);
-  if (d === 0) FIN.add(k);
-  else if (d === 1 && k !== "gizli") FOUT.add(k);   // Gizli'de "gizle" ile "serbest" aynı şey
+  const t = filtreTakimi(), d = filtreDurum(k);
+  t.ic.delete(k); t.dis.delete(k);
+  if (d === 0) t.ic.add(k);
+  else if (d === 1 && k !== "gizli") t.dis.add(k);   // Gizli'de "gizle" ile "serbest" aynı şey
   filtreKaydet(); render();
 }
+let FKIP = null;                                 // satır hangi liste için kurulmuştu
 function filtreKutusuKur() {
   if (!$("xlsb")) {                       // Excel düğmesi üst satırda kalır
     const ust = document.querySelector(".ltabs"); if (!ust) return;
@@ -2026,23 +2068,28 @@ function filtreKutusuKur() {
     ust.insertBefore(x, $("allb"));
   }
   const yer = $("lfil"); if (!yer) return;
-  if (!yer.firstChild) {
+  const t = filtreTakimi(), kip = filtreKip();
+  if (FKIP !== kip) {                     // liste değişti: kutucukları yeniden kur
+    FKIP = kip;
     yer.innerHTML = `<span class="fl">Süz:</span>` +
       `<button type="button" class="sm" id="ftum" title="Gizlenenler dahil bütün kutucukları GÖSTER yapar">Tümü</button>` +
-      FILTRELER.map(x =>
+      t.tanim.map(x =>
         `<button type="button" class="chip${x[0] === "gizli" ? " gz" : ""}" data-fc="${x[0]}" ` +
         `title="${esc(x[2])}"><span class="cbx"></span><span>${esc(x[1])}</span></button>`)
         .join("").replace('<button type="button" class="chip gz"', '<span class="fsep"></span><button type="button" class="chip gz"') +
       `<button type="button" class="sm" id="fsif" hidden title="Bütün işaretleri kaldır">✕ süzmeyi kaldır</button>` +
       `<span class="fl fipu">tıkladıkça: göster → gizle → serbest</span>`;
-    yer.addEventListener("click", e => {
-      const c = e.target.closest("[data-fc]"); if (!c) return;
-      filtreCevir(c.dataset.fc);
-    });
-    $("ftum").onclick = () => { FOUT.clear(); FILTRELER.forEach(x => FIN.add(x[0])); filtreKaydet(); render(); };
-    $("fsif").onclick = () => { FIN.clear(); FOUT.clear(); filtreKaydet(); render(); };
+    if (!yer.dataset.kurulu) {            // tıklama dinleyicisi bir kez bağlanır
+      yer.dataset.kurulu = "1";
+      yer.addEventListener("click", e => {
+        const c = e.target.closest("[data-fc]"); if (!c) return;
+        filtreCevir(c.dataset.fc);
+      });
+    }
+    $("ftum").onclick = () => { const q = filtreTakimi(); q.dis.clear(); q.tanim.forEach(x => q.ic.add(x[0])); filtreKaydet(); render(); };
+    $("fsif").onclick = () => { const q = filtreTakimi(); q.ic.clear(); q.dis.clear(); filtreKaydet(); render(); };
   }
-  FILTRELER.forEach(x => {
+  t.tanim.forEach(x => {
     const l = yer.querySelector('[data-fc="' + x[0] + '"]'); if (!l) return;
     const d = filtreDurum(x[0]);
     l.classList.toggle("on", d === 1);
@@ -2050,17 +2097,14 @@ function filtreKutusuKur() {
     l.querySelector(".cbx").textContent = d === 1 ? "✓" : (d === 2 ? "✕" : "");
     l.setAttribute("aria-label", x[1] + " — " + (d === 1 ? "gösteriliyor" : d === 2 ? "gizleniyor" : "süzmede yok"));
   });
-  const varmi = FIN.size || FOUT.size;
-  $("fsif").hidden = !varmi;
-  $("ftum").className = "sm" + (FIN.size === FILTRELER.length && !FOUT.size ? " p" : "");
+  $("fsif").hidden = !(t.ic.size || t.dis.size);
+  $("ftum").className = "sm" + (t.ic.size === t.tanim.length && !t.dis.size ? " p" : "");
 }
 const _render_asil = render;
 render = function () {
   _render_asil();
   filtreKutusuKur();
-  const zim = SEL.liste === "zim";
-  const f = $("lfil"); if (f) f.style.display = zim ? "none" : "";
-  const x = $("xlsb"); if (x) x.style.display = zim ? "none" : "";
+  const x = $("xlsb"); if (x) x.style.display = (SEL.liste === "zim") ? "none" : "";
 };
 
 /* ---------- Excel (.xlsx) ---------- */
@@ -3718,8 +3762,16 @@ const YARDIM = [
    açtığınızda kutucuklar bıraktığınız gibi gelir. Seçim <b>bu tarayıcıya</b> yazılır —
    veri dosyasına değil; aynı klasörü açan başka biri sizin süzmenizle karşılaşmaz.
    Hepsini serbest bırakmak için <span class="tus">✕ süzmeyi kaldır</span>.</div>
-   <div class="ipu uy">Süzme yalnız <b>fiziksel listede</b> çalışır; Zimmet Listesi sekmesinde
-   satır görünmez.</div>` },
+   <div class="ipu"><b>Zimmet Listesi'nin kendi kutucukları vardır.</b> O sekmeye geçtiğinizde
+   satır değişir ve dört kutucuk çıkar: <b>Düşecek · Eşleşmiş · Eşleşmemiş</b>, ayracın ardından
+   <b>Gizli</b>. Üç durumlu mantık aynıdır. İki listenin süzmesi <b>birbirinden ayrı</b> tutulur
+   ve ayrı ayrı hatırlanır; sekme değiştirince bıraktığınız gibi gelirler.
+   <i>Düşecek</i>'i <b>göster</b> yapmak, zimmetten düşeceklerin listesini tek tıkla verir.</div>
+   <div class="ipu"><b>Süzme eşleştirmeyi kısmaz.</b> Zimmet listesini süzmeniz
+   <span class="tus">Eşleştir</span> penceresindeki adayları ve krokideki bölge sayılarını
+   etkilemez — gizlediğiniz bir kayıt aday olarak yine çıkar. Süzme, sol listeyi ve
+   onun sayılarını (<b>Diğer</b> dahil) belirler.
+   <span class="tus">⤓ Excel</span> yalnız fiziksel liste içindir, zimmet sekmesinde görünmez.</div>` },
 
   {
     id: "zimmet", baslik: "Zimmet kaydını yere bağlama", video: "zimmet",
