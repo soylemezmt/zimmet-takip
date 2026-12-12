@@ -102,6 +102,10 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 .ed{display:grid;gap:6px;margin-top:7px}
 .ed label{font-size:11.5px;color:var(--mut)}
 .ed input,.ed textarea,.ed select{width:100%}
+.ed2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:430px){.ed2{grid-template-columns:minmax(0,1fr)}}
+.ed2 label{display:block}
+.ed label i{font-style:normal;opacity:.75}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
@@ -202,6 +206,7 @@ body.tasima #lb li{opacity:.75}
 .yic{overflow:auto;padding:14px 18px 26px}
 .yic h4{margin:0 0 4px;font-size:19px;font-weight:650}
 .yic .ozet{color:var(--mut);margin:0 0 14px;font-size:14px}
+.yic h3{margin:22px 0 8px;font-size:15.5px;font-weight:650;border-top:1px solid var(--bd);padding-top:16px}
 .yic ol{margin:0 0 14px;padding-left:22px}
 .yic ol li{margin:0 0 9px}
 .yic .ipu{background:var(--card);border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:8px;padding:9px 12px;margin:12px 0;font-size:14px}
@@ -334,6 +339,52 @@ function reindex(){
 function fizById(id){for(const k in ST.fiz){const i=ST.fiz[k].findIndex(x=>x.id==id);if(i>=0)return{sec:k,i,it:ST.fiz[k][i]}}return null}
 function zimBySicil(s){const i=ST.zim.findIndex(z=>z.sicil==s);return i<0?null:{i,z:ST.zim[i]}}
 function linksOf(s){return (ST.link[s]||[]).filter(linkGecerli)}
+
+/* Sicil no kaydın resmî anahtarıdır: ST.link onunla anahtarlanır, CIH (kurulum
+   sırasında gömülen marka/model/sorumlu bilgisi) onunla aranır. Bu yüzden elle
+   değiştirmek düz bir alan düzenlemesi değildir — bağlantılar taşınır, CIH'ten
+   gelen ad ve sorumlu kaydın içine kopyalanır (yoksa sessizce kaybolurdu).
+   Döndürdüğü değer: değişiklik yapıldıysa true. Hata durumunda kullanıcıya
+   söyler ve false döner; çağıran render() ile kutuyu eski değerine döndürür. */
+function sicilDegistir(eski,yeni){
+ yeni=String(yeni==null?"":yeni).trim();
+ if(yeni==eski)return false;
+ if(!yeni){alert("Sicil no boş olamaz.");return false}
+ if(yeni.indexOf("|")>=0){alert("Sicil numarasında | işareti kullanılamaz —\nprogram bağlantıları bu işaretle ayırıyor.");return false}
+ if(zimBySicil(yeni)){alert("Bu sicil no zaten başka bir kayıtta var:\n"+yeni);return false}
+ const r=zimBySicil(eski);if(!r)return false;
+ const z=r.z,c=(typeof CIH=="object"&&CIH&&CIH[eski])||{};
+ if(!z.ad&&c.ad)z.ad=c.ad;                       // CIH eski sicile bağlı: taşı
+ if(!z.sorumlu&&c.sorumlu)z.sorumlu=c.sorumlu;
+ z.sicil=yeni;
+ const ls=ST.link[eski];if(ls){delete ST.link[eski];ST.link[yeni]=ls}
+ if(open1=="z:"+eski)open1="z:"+yeni;
+ if(vurgu&&vurgu.tip=="zim"&&vurgu.id==eski)vurgu.id=yeni;
+ return true}
+
+/* Elle eklenen kayıtlar için çakışmayan bir öneri: YENİ-1, YENİ-2 … */
+function zimYeniSicil(){let i=1;while(zimBySicil("YENİ-"+i))i++;return "YENİ-"+i}
+
+/* Yeni eklenen kayıt listede mutlaka görünsün. Arama kutusu, zimmet süzme
+   kutucukları ve kroki kapsamı onu gizliyor olabilir; sırayla en az gevşetmeden
+   başlayarak açarız. */
+function zimGorunurKil(sc){
+ const gorunur=()=>{reindex();return zimListe(zimKapsam()).some(z=>z.sicil==sc)};
+ const yapilan=[];
+ if(term){term="";const q=$("q");if(q)q.value="";yapilan.push("arama kutusu boşaltıldı")}
+ if(gorunur())return yapilan;
+ const r=zimBySicil(sc);                       // yeni kayıt eşleşmemiştir: yalnız o kutucuk gerekir
+ if(r&&typeof zimUyar=="function"&&!zimUyar(r.z)&&typeof ZIN=="object"&&ZIN&&ZOUT){
+  ZOUT.delete("eslesmemis");
+  if(ZIN.size&&!ZIN.has("eslesmemis"))ZIN.add("eslesmemis");
+  if(typeof filtreKaydet=="function")filtreKaydet();
+  yapilan.push("<b>Eşleşmemiş</b> süzmesi açıldı")}
+ if(gorunur())return yapilan;
+ SEL.kapsam="tumu";selKaydet();yapilan.push("liste <b>Tümü</b> kapsamına alındı");
+ return yapilan}
+
+/* "+ Zimmet kalemi ekle" çubuğu — zimmet listesinin her dalında aynı yerde. */
+function zimEkleCubugu(){return edit?'<div class="acts"><button class="p sm" data-addz="1">+ Zimmet kalemi ekle</button></div>':""}
 function zimOfFiz(id){const r=[];for(const s in ST.link)if((ST.link[s]||[]).includes("f:"+id))r.push(s);return r}
 // eşleşme durumu: yalnız kalem (f:) bağlantıları sayılır, konum bağlantıları değil
 function eslesmeFiz(s){return linksOf(s).filter(v=>linkParca(v)[0]=="f").map(v=>linkParca(v)[1])}
@@ -865,6 +916,7 @@ function zdet(z,ls,ph){const c=CIH[z.sicil]||{};
   ${c.model?`<dt>Model</dt><dd>${esc(c.marka?c.marka+" ":"")}${esc(c.model)}</dd>`:""}
   <dt>Fiş / tarih</dt><dd>${esc(z.fis)} · ${esc(z.tarih)}</dd>
   <dt>Taşınır kodu</dt><dd>${esc(z.kod)}</dd><dt>Birim fiyat</dt><dd>${esc(z.fiyat)} TL</dd>
+  ${(z.miktar&&String(z.miktar)!="1")?`<dt>Miktar</dt><dd>${esc(z.miktar)}</dd>`:""}
   <dt>Konum</dt><dd>${esc(z.konum)||"<i>girilmedi</i>"}</dd>
   ${z.kisi?`<dt>Kişi</dt><dd>${esc(z.kisi)}</dd>`:""}${sorumluOf(z)?`<dt>Sorumlu</dt><dd>${esc(sorumluOf(z))}</dd>`:""}
   ${z.yer?`<dt>Kendi notunuz</dt><dd>${esc(z.yer)}</dd>`:""}${z.proje?`<dt>Proje</dt><dd>${esc(z.proje)}</dd>`:""}
@@ -874,8 +926,17 @@ function zdet(z,ls,ph){const c=CIH[z.sicil]||{};
     <span><button data-gs="${esc(r.sec)}">Krokide</button> <button data-unl="${esc(z.sicil)}|${esc(v)}">Kaldır</button></span></div>`:""}
    return `<div class="lnk"><span>📍 ${esc(linkAd(v))}</span><span>${ks.length?`<button data-gs="${esc(ks[0])}">Krokide</button> `:""}<button data-unl="${esc(z.sicil)}|${esc(v)}">Kaldır</button></span></div>`}).join("")}
  ${edit?`<div class="ed">
+  <label>Sicil no <i>— resmî anahtar; değiştirirseniz eşleşmeler de yeni numaraya taşınır</i></label>
+  <input data-zsc="${esc(z.sicil)}" value="${esc(z.sicil)}">
   <label>Okunabilir ad</label><input data-ze="${esc(z.sicil)}|ad" value="${esc(adOf(z))}">
   <label>Kategori</label><input data-ze="${esc(z.sicil)}|kat" value="${esc(z.kat)}">
+  <label>Resmî ad (cins)</label><textarea data-ze="${esc(z.sicil)}|cins" rows="2">${esc(z.cins)}</textarea>
+  <div class="ed2"><div><label>Fiş no</label><input data-ze="${esc(z.sicil)}|fis" value="${esc(z.fis)}" placeholder="2013/Z/623"></div>
+   <div><label>Fiş tarihi</label><input data-ze="${esc(z.sicil)}|tarih" value="${esc(z.tarih)}" placeholder="gg/aa/yyyy"></div></div>
+  <div class="ed2"><div><label>Taşınır kodu</label><input data-ze="${esc(z.sicil)}|kod" value="${esc(z.kod)}"></div>
+   <div><label>Birim fiyat (TL)</label><input data-ze="${esc(z.sicil)}|fiyat" value="${esc(z.fiyat)}" placeholder="0,00"></div></div>
+  <div class="ed2"><div><label>Miktar</label><input data-ze="${esc(z.sicil)}|miktar" value="${esc(z.miktar==null?"1":z.miktar)}"></div>
+   <div><label>Proje</label><input data-ze="${esc(z.sicil)}|proje" value="${esc(z.proje)}"></div></div>
   <label>Konum</label><input data-ze="${esc(z.sicil)}|konum" value="${esc(z.konum)}">
   <label>Kişi</label><input data-ze="${esc(z.sicil)}|kisi" value="${esc(z.kisi)}">
   <label>Kendi notunuz</label><input data-ze="${esc(z.sicil)}|yer" value="${esc(z.yer)}">
@@ -1139,13 +1200,14 @@ function renderZim(){
   const zf=zimListe(ZIX.filter(z=>z._k.includes(t))),fn=FIX.filter(f=>f._k.includes(t)).length;
   h.textContent=`Arama: ${zf.length} zimmet kalemi`;
   b.innerHTML=ON+(fn?`<div class="note">Liste sekmesinde de ${fn} sonuç var — <button class="sm" data-liste="fiz">Liste'ye geç</button></div>`:"")+
+   zimEkleCubugu()+
    (zf.length?"<ul>"+zf.slice(0,300).map(zrow).join("")+"</ul>":'<div class="empty">Eşleşen zimmet kalemi yok.</div>');return}
  if(SEL.mekan=="diger"&&SEL.kapsam=="secim"){
   const liste=zimListe(digerZim());
   h.textContent="Diğer — mekâna bağlı olmayan zimmet kalemleri";
   let head=ON+`<div class="note"><b>${liste.length}</b> kalem. Konumları hiçbir mekânın
    "zimmet konum adları" listesine uymuyor ve bir eşyayla eşleştirilmemişler.
-   Eşleştirdiğinizde ya da konum adını bir mekâna eklediğinizde buradan çıkarlar.</div>`;
+   Eşleştirdiğinizde ya da konum adını bir mekâna eklediğinizde buradan çıkarlar.</div>`+zimEkleCubugu();
   if(!liste.length){b.innerHTML=head+'<div class="empty">Mekân dışında kalan zimmet kalemi yok.</div>';return}
   const bos=liste.filter(z=>!String(z.konum||"").trim()),dolu=liste.filter(z=>String(z.konum||"").trim());
   const by={};dolu.forEach(z=>{(by[z.konum]=by[z.konum]||[]).push(z)});
@@ -1158,7 +1220,7 @@ function renderZim(){
  let head=ON+(tumu
   ?`<div class="note">${liste.length} kalem${liste.length!=ZIX.length?" (süzülmüş — "+ZIX.length+" kayıttan)":""}. 📍 düğmesi krokide gösterir.</div>`+((zon||cab||SEL.mekan=="diger")?SEC_YOKSAYILDI:"")
   :`<div class="note">${esc(m.ad)}${bz?" · "+esc(bz.ad):""} — <b>${liste.length}</b> zimmet kalemi.</div>`);
- head+=(edit?'<div class="acts"><button class="p sm" data-addz="1">+ Zimmet kalemi ekle</button></div>':"");
+ head+=zimEkleCubugu();
  if(!liste.length){b.innerHTML=head+`<div class="empty">${bz?ZIM_KAPSAM_NOT:"Bu mekâna kayıtlı zimmet kalemi yok."}</div>`;return}
  if(!tumu){b.innerHTML=head+"<ul>"+liste.map(zrow).join("")+"</ul>";return}
  const by={};liste.forEach(z=>{const k=z.konum||"(konum girilmedi)";(by[k]=by[k]||[]).push(z)});
@@ -1468,9 +1530,21 @@ document.addEventListener("click",e=>{
  if((x=T("data-fr"))){const r=fizById(x.dataset.fr);if(r){delete r.it._del;save();render()}return}
  if((x=T("data-add"))){const k=x.dataset.add,id=uid("n");
   (ST.fiz[k]=ST.fiz[k]||[]).push({id,q:"1",n:"Yeni kalem",f:[]});open1="f:"+id;edit=true;save();render();return}
- if((x=T("data-addz"))){const s=prompt("Sicil no:","");if(!s)return;if(zimBySicil(s)){alert("Bu sicil zaten var.");return}
-  ST.zim.push({sicil:s,kat:"",cins:"Yeni zimmet kalemi",fis:"",tarih:"",kod:"",miktar:"1",fiyat:"0,00",yer:"",konum:(mek().kon&&mek().kon[0])||mek().ad,kisi:"",proje:"",acik:"",durum:"elle eklendi"});
-  open1="z:"+s;edit=true;save();render();return}
+ if((x=T("data-addz"))){const oner=zimYeniSicil();
+  let s=prompt("Yeni zimmet kaydının sicil numarası:\n(boş bırakırsanız "+oner+" kullanılır, sonra alandan değiştirebilirsiniz)",oner);
+  if(s===null)return;                                        // Vazgeç
+  s=String(s).trim()||oner;
+  if(s.indexOf("|")>=0){alert("Sicil numarasında | işareti kullanılamaz.");return}
+  if(zimBySicil(s)){alert("Bu sicil no zaten var:\n"+s);return}
+  ST.zim.push({sicil:s,kat:"",cins:"",fis:"",tarih:"",kod:"",miktar:"1",fiyat:"0,00",yer:"",
+   konum:(mek().kon&&mek().kon[0])||mek().ad,kisi:"",proje:"",acik:"",durum:"elle eklendi",
+   sira:String(ST.zim.length+1)});
+  open1="z:"+s;edit=true;
+  const yapilan=zimGorunurKil(s);
+  SECNOT=`<div class="note"><b>${esc(s)}</b> eklendi — alanlarını aşağıdan doldurun.${
+   yapilan.length?" Görünsün diye "+yapilan.join(", ")+".":""}</div>`;
+  save();render();
+  odakGeriVer(0,true);return}   // Sicil no kutusuna odaklan — kayıt da böylece ekrana gelir
  if((x=T("data-upf"))){upTarget={t:"f",id:x.dataset.upf};$("up").click();return}
  if((x=T("data-upb"))){upTarget={t:"b",id:x.dataset.upb};$("up").click();return}
  if(T("data-newm")){const ad=prompt("Yeni mekânın adı:","Yeni oda");if(!ad)return;
@@ -1496,10 +1570,46 @@ document.addEventListener("click",e=>{
 },false);
 
 // ---- field edits ---------------------------------------------------------
+/* Her alan değişikliği render() çağırır, bu da kutuyu yok eder; sekmeyle sıradaki
+   alana geçerken odak boşa düşer. Odak gerçekten kaybolduysa aynı kutuya geri
+   veririz — kullanıcı başka bir yere tıkladıysa karışmayız. */
+/* Bir düzenleme kutusundaki değişiklik save()+render() çağırır, render de kutuyu
+   yok eder — kullanıcının geçmek istediği kutu bile silinmiş olur, odak boşa düşer.
+   Bu yüzden "nereye gitmek istiyordu" sorusunu değişiklik KAYDEDİLMEDEN ÖNCE
+   sorarız; cevap, kutunun panel içindeki sıra numarasıdır (sicil no değişince
+   anahtar değiştiği için sırayı kullanırız). Olay sırası: pointerdown → change. */
+const ODAK_SEC="[data-zsc],[data-ze],[data-fe]";
+let SON_TAB=0,TAB_GERI=false,SON_IS=0,IS_SIRA=-1;
+addEventListener("keydown",e=>{if(e.key=="Tab"){SON_TAB=Date.now();TAB_GERI=e.shiftKey}},true);
+addEventListener("pointerdown",e=>{SON_IS=Date.now();IS_SIRA=-1;
+ const h=e.target&&e.target.closest&&e.target.closest(ODAK_SEC);if(!h)return;   // alan dışı: -1
+ const kap=h.closest(".det")||document;
+ IS_SIRA=[...kap.querySelectorAll(ODAK_SEC)].indexOf(h)},true);
+
+function odakNiyeti(t){
+ const kap=t.closest(".det")||document,hepsi=[...kap.querySelectorAll(ODAK_SEC)],i=hepsi.indexOf(t);
+ if(Date.now()-SON_IS<1500)return IS_SIRA;                       // tıklandı/dokunuldu
+ if(Date.now()-SON_TAB<1500){const j=i+(TAB_GERI?-1:1);          // sekme: sıradaki kutu
+  if(j>=0&&j<hepsi.length)return j}
+ return i}                                                       // Enter vb.: aynı kutu
+
+function odakGeriVer(sira,zorla){if(sira<0)return;setTimeout(()=>{
+ const a=document.activeElement;if(!zorla&&a&&a!=document.body)return;  // odak yerinde: karışma
+ const kap=($("lb")||document).querySelector(".det");if(!kap)return;
+ const n=[...kap.querySelectorAll(ODAK_SEC)][sira];if(!n)return;
+ n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}},0)}
+
 document.addEventListener("change",e=>{
  const t=e.target;
- if(t.dataset.ze){const[s,f]=t.dataset.ze.split("|");const r=zimBySicil(s);if(r){r.z[f]=t.value;save();render()}}
- else if(t.dataset.fe){const[id,f]=t.dataset.fe.split("|");const r=fizById(id);if(r){r.it[f]=t.value;save();render()}}
+ if(t.dataset.zsc){const eski=t.dataset.zsc,yn=String(t.value).trim(),nt=odakNiyeti(t);
+  if(sicilDegistir(eski,yn)){
+   if(typeof etkTemelYenile=="function")etkTemelYenile();  // sicil değişimi fark sayımıyla anlaşılmaz
+   save();render();odakGeriVer(nt)}
+  else render()}                                           // reddedildi: kutu eski değerine dönsün
+ else if(t.dataset.ze){const[s,f]=t.dataset.ze.split("|"),nt=odakNiyeti(t);const r=zimBySicil(s);
+  if(r){r.z[f]=t.value;save();render();odakGeriVer(nt)}}
+ else if(t.dataset.fe){const[id,f]=t.dataset.fe.split("|"),nt=odakNiyeti(t);const r=fizById(id);
+  if(r){r.it[f]=t.value;save();render();odakGeriVer(nt)}}
  else if(t.dataset.ft){const[alan,fid]=t.dataset.ft.split("|");const st=tasiDurum(fid);
   if(alan=="m"){st.m=t.value;const m=ST.mekan.find(x=>x.id==st.m);
    st.b=(((m||{}).bol||[])[0]||{}).id;st.alt=null;st.cab=1;st.sub=1}
@@ -3146,6 +3256,15 @@ async function etkOku() {              // yalnız BU cihazın kaydı
   return [];
 }
 function etkYazGecikmeli() { clearTimeout(ETK_TID); ETK_TID = setTimeout(etkYaz, 1500); }
+
+/* Bazı işlemler fark sayımıyla doğru anlaşılmaz. Sicil no değiştirmek böyledir:
+   kayıt ile bağları eski sicilden yenisine taşınır, bu da farka 1 ekleme +
+   N eşleştirme + N eşleşme kaldırma gibi görünür. Çağıran bu yardımcıyı
+   save()'den HEMEN ÖNCE çağırır: taban yenilenir, save() fark bulamaz ve
+   işlemi tek bir "Düzenleme" olarak sayar. */
+function etkTemelYenile() {
+  try { if (ETK_BASLADI && OTR) { ETK_TEMEL = etkDurum(); ETK_ST = ST; } } catch (e) { }
+}
 let ETK_YAZIYOR = Promise.resolve();
 function etkYaz() {
   clearTimeout(ETK_TID);
@@ -3670,7 +3789,7 @@ const YARDIM = [
 
   {
     id: "kayit", baslik: "Kayıt düzenleme", video: "kayit-duzenleme",
-    ozet: "Kalem ekleme, düzeltme, fotoğraf ekleme ve silme.",
+    ozet: "Kalem ve zimmet kaydı ekleme, düzeltme, fotoğraf ekleme ve silme.",
     icerik: () => `
    <ol>
     <li>Üst çubuktan <span class="tus">Kayıt düzenle</span> kipini açın.</li>
@@ -3711,7 +3830,37 @@ const YARDIM = [
    silinenler defterine yazar. İkisi de geri alınabilir — ayrıntısı “Gizleme, silme ve geri alma”
    bölümünde.</div>
    <div class="ipu uy"><b>Fotoğraflar klasöre yazılır.</b> Her fotoğraf klasörünüzdeki
-   <code>foto</code> içine ayrı bir dosya olarak konur; dosya adını değiştirmeyin.</div>` },
+   <code>foto</code> içine ayrı bir dosya olarak konur; dosya adını değiştirmeyin.</div>
+
+   <h3>Zimmet kaydı ekleme ve düzeltme</h3>
+   <p>Yukarıdakiler <b>fiziksel</b> kalemler içindi. <b>Zimmet Listesi</b> sekmesindeki kayıtlar
+   da aynı kipte elle eklenir ve düzeltilir — resmî listede olmayan ya da yanlış girilmiş
+   bir kaydı beklemeden düzeltebilirsiniz.</p>
+   <ol>
+    <li><span class="tus">Kayıt düzenle</span> kipinde <b>Zimmet Listesi</b> sekmesine geçin.</li>
+    <li>Listenin başındaki <span class="tus">+ Zimmet kalemi ekle</span> düğmesine basın.
+        Sicil numarası sorulur; boş bırakırsanız <code>YENİ-1</code> gibi geçici bir numara
+        verilir ve sonra alanından değiştirebilirsiniz.</li>
+    <li>Yeni kayıt kendiliğinden açılır ve ekranda ortalanır. Arama kutusu, süzme kutucukları
+        ya da kroki kapsamı onu gizliyorsa program bunları gevşetir ve listenin başında neyi
+        değiştirdiğini yazar.</li>
+    <li>Var olan bir kaydı düzeltmek için satırına dokunup alt bölümdeki alanları doldurun.</li>
+   </ol>
+   <p><b>Düzenlenebilen alanlar:</b> Sicil no · Okunabilir ad · Kategori · Resmî ad (cins) ·
+   Fiş no · Fiş tarihi · Taşınır kodu · Birim fiyat · Miktar · Proje · Konum · Kişi ·
+   Kendi notunuz · Açıklama. Bir alandan çıktığınız anda kaydedilir; sekme ile sıradakine
+   geçebilirsiniz.</p>
+   <div class="ipu"><b>Fiyat ve tarih serbest metindir.</b> Program bunların içinde hesap
+   yapmaz, yalnız gösterir ve aramaya katar. Resmî listedeki biçimi koruyun:
+   fiyat <code>300,00</code>, tarih <code>26/02/2013</code>.</div>
+   <div class="ipu uy"><b>Sicil no kaydın anahtarıdır.</b> Değiştirdiğinizde o kaydın bütün
+   eşleşmeleri yeni numaraya taşınır — bağlar kopmaz. Program boş numarayı, başka bir kayıtta
+   kullanılan numarayı ve içinde <code>|</code> geçen numarayı kabul etmez. Numarayı
+   değiştirdikten sonra <b>aynı PDF'i yeniden aktarırsanız</b> eski numaralı kayıt yeni bir
+   kayıt gibi eklenir; PDF aktarımı var olanlara hiç dokunmaz, yalnız eksikleri ekler.</div>
+   <div class="ipu"><b>Elle eklenen kayıt kaybolmaz.</b> Resmî PDF'i yeniden aktarmak var olan
+   kayıtları silmez, üzerine yazmaz; yalnız listede olmayanları ekler. Elle girdiğiniz
+   düzeltmeler de olduğu gibi kalır.</div>` },
 
   {
     id: "etiket", baslik: "Etiketler, süzme ve Excel", video: "etiket",
