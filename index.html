@@ -95,6 +95,16 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 .t-zim{background:var(--zimbg);color:var(--zim)}.t-yok{background:var(--yokbg);color:var(--yok)}
 .t-dus{background:var(--dusbg);color:var(--dus)}.t-giz{background:var(--yokbg);color:var(--yok)}.t-f{background:var(--card2);color:var(--mut)}
 .note{background:var(--card2);border-radius:7px;padding:7px 9px;font-size:12.5px;color:var(--mut);margin:6px 0}
+/* liste grupları: başlık bir düğme, satırlar yalnız açıkken çizilir */
+.grp{display:block}
+.gbas{display:flex;align-items:center;gap:8px;width:100%;text-align:left;cursor:pointer;
+ background:var(--card2);border:0;border-radius:7px;padding:8px 9px;margin:6px 0;
+ font:inherit;font-size:12.5px;color:var(--mut)}
+.gbas:hover{filter:brightness(1.12)}
+.gbas .gok{flex:0 0 auto;font-size:11px;transition:transform .12s;opacity:.8}
+.gbas.ac .gok{transform:rotate(90deg)}
+.gbas .gad{flex:1 1 auto;min-width:0}
+.gbas .gsay{flex:0 0 auto;background:var(--bg);border-radius:10px;padding:1px 8px;font-size:11.5px}
 .crumb{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px;flex-wrap:wrap}
 .det{margin:8px 0 2px;padding:9px;background:var(--bg);border:1px solid var(--bd);border-radius:8px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
@@ -365,30 +375,76 @@ function sicilDegistir(eski,yeni){
 /* Elle eklenen kayıtlar için çakışmayan bir öneri: YENİ-1, YENİ-2 … */
 function zimYeniSicil(){let i=1;while(zimBySicil("YENİ-"+i))i++;return "YENİ-"+i}
 
-/* Kategori açılır listesi. Seçenekler verinin kendisinden gelir: bir kategori,
-   onu kullanan en az bir kayıt oldukça vardır — ayrı bir liste saklanmaz, bu
-   yüzden yedek, PDF aktarımı ve veri biçimi değişmez. Son seçenek yeni ad sorar;
-   KAT_YENI o seçeneğin değeridir ve hiçbir zaman kayda yazılmaz. */
-const KAT_YENI="\u2063yeni";
+/* Açılır listeli alanlar (Kategori, Konum). Seçenekler verinin kendisinden gelir;
+   ayrı bir liste saklanmaz, bu yüzden yedek, PDF aktarımı ve veri biçimi değişmez.
+   Son seçenek yeni ad sorar; SEC_YENI o seçeneğin değeridir ve hiçbir zaman kayda
+   yazılmaz. */
+const SEC_YENI="\u2063yeni";
+
+/* Kategori: kayıtlarda kullanılan bütün kategoriler. Bir kategori, onu kullanan
+   en az bir kayıt oldukça vardır. */
 function katListesi(){const s=new Set();
  for(const z of ST.zim){const k=String(z.kat==null?"":z.kat).trim();if(k)s.add(k)}
  return [...s].sort((a,b)=>a.localeCompare(b,"tr"))}
 
-/* Yeni kategori adını sorar. Vazgeçildiyse (ya da boş bırakıldıysa) null döner.
-   "ekran" yazıldığında var olan "Ekran" kullanılır — listenin ikizlerle
-   dolmaması için. */
-function katYeniSor(){const y=prompt("Yeni kategori adı:","");
+/* Konum: mekânların "zimmet konum adları" (hiç kaydı olmayan mekân da seçilebilsin
+   diye) ve kayıtlarda geçen konumlar. */
+function konListesi(){const s=new Set();
+ for(const m of (ST.mekan||[]))((m.kon&&m.kon.length)?m.kon:[m.ad]).forEach(k=>{
+  k=String(k==null?"":k).trim();if(k)s.add(k)});
+ for(const z of ST.zim){const k=String(z.konum==null?"":z.konum).trim();if(k)s.add(k)}
+ return [...s].sort((a,b)=>a.localeCompare(b,"tr"))}
+
+/* Yeni ad sorar. Vazgeçildiyse (ya da boş bırakıldıysa) null döner. Var olan bir
+   ad yeniden yazılırsa ("ekran") listedeki yazımıyla ("Ekran") eşlenir — liste
+   ikizlerle dolmasın diye. */
+function secYeniSor(baslik,liste){const y=prompt(baslik,"");
  if(y===null)return null;
- const t=String(y).trim();if(!t||t==KAT_YENI)return null;
- const f=fold(t);for(const k of katListesi())if(fold(k)==f)return k;
+ const t=String(y).trim();if(!t||t==SEC_YENI)return null;
+ const f=fold(t);for(const k of liste)if(fold(k)==f)return k;
  return t}
 
-function katSecim(z){const cur=String(z.kat==null?"":z.kat),ls=katListesi();
- if(cur&&ls.indexOf(cur)<0)ls.push(cur);
- return `<select data-ze="${esc(z.sicil)}|kat">
+/* gruplar: [{ad,ogeler}] — ad boşsa optgroup açılmaz. */
+function secKutusu(sicil,alan,deger,gruplar,yeni){
+ const cur=String(deger==null?"":deger);
+ const hepsi=[].concat(...gruplar.map(g=>g.ogeler));
+ if(cur&&hepsi.indexOf(cur)<0)gruplar=gruplar.concat([{ad:"",ogeler:[cur]}]);
+ const sec=k=>`<option value="${esc(k)}"${k==cur?" selected":""}>${esc(k)}</option>`;
+ return `<select data-ze="${esc(sicil)}|${esc(alan)}">
   <option value=""${cur?"":" selected"}>— seçilmedi —</option>
-  ${ls.map(k=>`<option value="${esc(k)}"${k==cur?" selected":""}>${esc(k)}</option>`).join("")}
-  <option value="${esc(KAT_YENI)}">+ Yeni kategori…</option></select>`}
+  ${gruplar.map(g=>!g.ogeler.length?"":g.ad
+    ?`<optgroup label="${esc(g.ad)}">${g.ogeler.map(sec).join("")}</optgroup>`
+    :g.ogeler.map(sec).join("")).join("")}
+  <option value="${esc(SEC_YENI)}">${esc(yeni)}</option></select>`}
+
+function katSecim(z){return secKutusu(z.sicil,"kat",z.kat,
+ [{ad:"",ogeler:katListesi()}],"+ Yeni kategori…")}
+
+/* Konum değişince kayıt yer değiştirir: başka bir gruba, "Diğer"e ya da büsbütün
+   başka bir görünüme gidebilir. Kullanıcı nereye gittiğini görsün diye listenin
+   başına kısa bir not koyarız — ve kayıt bu görünümden çıktıysa açık bırakmayız. */
+function konumNotu(z,v){
+ reindex();
+ const burada=zimListe(zimKapsam()).some(q=>q.sicil==z.sicil);
+ const disi=v&&!mekanOfKonum(v);
+ if(!burada){open1=null;
+  SECNOT=`<div class="note"><b>${esc(z.sicil)}</b> <b>${esc(v||"konum yok")}</b> konumuna geçti ve
+   bu görünümden çıktı${disi?" — hiçbir mekânın &ldquo;zimmet konum adları&rdquo; listesinde yok, <b>Diğer</b> altında":""}.
+   <button class="sm" data-zgo="${esc(z.sicil)}">Kayda git</button></div>`;KONUM_NOTU=true;return}
+ if(disi){SECNOT=`<div class="note"><b>${esc(v)}</b> hiçbir mekânın &ldquo;zimmet konum adları&rdquo;
+   listesinde yok — bu kayıt <b>Diğer</b> altında görünür. Mekâna eklemek için
+   <b>Kroki düzenle</b> panelini kullanın.</div>`;KONUM_NOTU=true;return}
+ if(KONUM_NOTU){SECNOT="";KONUM_NOTU=false}}                      // tanınan ada geçildi: uyarıyı kaldır
+
+/* Konumlar ikiye ayrılır: bir mekânın konum adı olanlar ve olmayanlar. İkincisini
+   seçen kayıt listede "Diğer" altına düşer; kullanıcı bunu seçenek başlığından
+   görsün. */
+let KONUM_NOTU=false;          // SECNOT'taki "Diğer" uyarısı bize mi ait
+function konSecim(z){const mekanli=[],disi=[];
+ for(const k of konListesi())(mekanOfKonum(k)?mekanli:disi).push(k);
+ const g=[{ad:disi.length?"Mekânların konum adları":"",ogeler:mekanli}];
+ if(disi.length)g.push({ad:"Mekân dışı konumlar",ogeler:disi});
+ return secKutusu(z.sicil,"konum",z.konum,g,"+ Yeni konum…")}
 
 /* Yeni eklenen kayıt listede mutlaka görünsün. Arama kutusu, zimmet süzme
    kutucukları ve kroki kapsamı onu gizliyor olabilir; sırayla en az gevşetmeden
@@ -962,7 +1018,7 @@ function zdet(z,ls,ph){const c=CIH[z.sicil]||{};
    <div><label>Birim fiyat (TL)</label><input data-ze="${esc(z.sicil)}|fiyat" value="${esc(z.fiyat)}" placeholder="0,00"></div></div>
   <div class="ed2"><div><label>Miktar</label><input data-ze="${esc(z.sicil)}|miktar" value="${esc(z.miktar==null?"1":z.miktar)}"></div>
    <div><label>Proje</label><input data-ze="${esc(z.sicil)}|proje" value="${esc(z.proje)}"></div></div>
-  <label>Konum</label><input data-ze="${esc(z.sicil)}|konum" value="${esc(z.konum)}">
+  <label>Konum</label>${konSecim(z)}
   <label>Kişi</label><input data-ze="${esc(z.sicil)}|kisi" value="${esc(z.kisi)}">
   <label>Kendi notunuz</label><input data-ze="${esc(z.sicil)}|yer" value="${esc(z.yer)}">
   <label>Açıklama</label><textarea data-ze="${esc(z.sicil)}|acik" rows="2">${esc(z.acik)}</textarea></div>
@@ -1091,6 +1147,27 @@ function kirinti(m,bz){
  else o+=` › <b>${esc(bz.ad)}</b>`;
  return o+`</div>`}
 
+/* ---- açılır kapanır liste grupları --------------------------------------
+   Grup başlığı bir düğmedir; satırlar yalnız grup açıkken çizilir. Kullanıcının
+   elle açtığı/kapattığı gruplar GRUP_ACIK'ta tutulur — bellekte, veriye yazılmaz
+   (sayfa yenilenince varsayılana döner).
+   Varsayılan: grup birden çoksa VE toplam satır ondan çoksa kapalı, yoksa açık. */
+const GRUP_ACIK=new Map();
+const GRUP_ESIK=10;
+function grupCiz(gruplar,ciz,acikMi){
+ const g=gruplar.filter(x=>x.items.length);
+ if(!g.length)return "";
+ const toplam=g.reduce((t,x)=>t+x.items.length,0);
+ const vars=!(g.length>1&&toplam>GRUP_ESIK);
+ return g.map(x=>{
+  const zorla=acikMi?x.items.some(acikMi):false;   // uygulamanın gösterdiği satır gizli kalmasın
+  if(zorla)GRUP_ACIK.set(x.k,true);                // açık kalsın: sebep geçince kapanmasın
+  const acik=zorla||(GRUP_ACIK.has(x.k)?GRUP_ACIK.get(x.k):vars);
+  return `<section class="grp"><button type="button" class="gbas${acik?" ac":""}" data-grp="${esc(x.k)}" aria-expanded="${acik?"true":"false"}"><span class="gok" aria-hidden="true">\u25b8</span><span class="gad">${x.ad}</span><span class="gsay">${x.items.length}</span></button>`+
+   (acik?"<ul>"+x.items.map(ciz).join("")+"</ul>":"")+"</section>"}).join("")}
+function zimAcikMi(z){return open1=="z:"+z.sicil||!!(vurgu&&vurgu.tip=="zim"&&vurgu.id==z.sicil)}
+function fizAcikMi(f){return open1=="f:"+f.id||!!(vurgu&&vurgu.tip=="fiz"&&vurgu.id==f.id)||flash==f._sec}
+
 function renderSol(){SEL.liste=="zim"?renderZim():renderList()}
 
 function renderList(){
@@ -1105,12 +1182,12 @@ function renderList(){
   const items=digerFiz();
   h.textContent="Diğer — mekâna bağlı olmayan kalemler";
   if(!items.length){b.innerHTML='<div class="note">Hiçbir mekâna bağlı olmayan fiziksel kalem yok — 540 kalemin hepsi bir bölüme düşüyor.</div>';return}
-  let o="",son=null;
-  items.forEach(f=>{if(f._sec!==son){if(son!==null)o+="</ul>";son=f._sec;
-    o+=`<div class="note">Bölüm "${esc(son)}" artık hiçbir mekânda tanımlı değil</div><ul>`}
-   o+=frow(f)});
+  const g=[];let son=null;
+  items.forEach(f=>{if(f._sec!==son){son=f._sec;
+    g.push({k:"f:"+son,ad:`Bölüm "${esc(son)}" artık hiçbir mekânda tanımlı değil`,items:[]})}
+   g[g.length-1].items.push(f)});
   b.innerHTML=ON+`<div class="note">Bu kalemlerin bölümü silinmiş ya da yeniden adlandırılmış.
-   Yerine koymak için kalemi bir eşyayla eşleştirin ya da krokide o bölümü yeniden oluşturun.</div>`+o+"</ul>";
+   Yerine koymak için kalemi bir eşyayla eşleştirin ya da krokide o bölümü yeniden oluşturun.</div>`+grupCiz(g,frow,fizAcikMi);
   return}
  const bz=(SEL.kapsam=="secim"&&zon)?bolOf(m,zon):null;
  if(bz){
@@ -1148,10 +1225,11 @@ function renderList(){
    ((edit||kedit)?ekleDugme:"")+`</div>`+
    kBagli.map(z=>`<div class="lnk"><span>🔗 ${esc(adOf(z)||z.kat)} — ${esc(z.sicil)}</span>
     <button data-unl="${esc(z.sicil)}|${esc(kLink)}">Kaldır</button></div>`).join("");
-  let out="";
-  anahtarlar.forEach(k=>{const items=FIX.filter(f=>f._sec==k);if(!items.length)return;
-   out+=(anahtarlar.length>1?`<div class="note">${esc(secShort(k))} — ${items.length}</div>`:"")+
-    "<ul>"+items.map(frow).join("")+"</ul>"});
+  const gb=[];
+  anahtarlar.forEach(k=>{const its=FIX.filter(f=>f._sec==k);
+   if(its.length)gb.push({k:"f:"+k,ad:esc(secShort(k)),items:its})});
+  const out=(anahtarlar.length>1)?grupCiz(gb,frow,fizAcikMi)
+   :gb.map(x=>"<ul>"+x.items.map(frow).join("")+"</ul>").join("");
   b.innerHTML=head+(out||'<div class="empty">Bu bölümde kayıtlı kalem yok.</div>')+
    (edit&&anahtarlar.length==1?`<div class="acts"><button class="p sm" data-add="${esc(anahtarlar[0])}">+ Kalem ekle</button></div>`:"");
   return}
@@ -1163,11 +1241,11 @@ function renderList(){
  else if(!tumu)head+=`<div class="note">${esc(m.ad)} · <b>${items.length}</b> fiziksel kalem.
   Krokiden bir bölge seçin ya da bir kalemin 📍 düğmesine basın.</div>
   <div class="note">Bu mekâna sayılan zimmet konumları: <b>${esc((m.kon||[m.ad]).join(", "))}</b>${kedit?" — Kroki düzenle panelinden değiştirin.":""}</div>`;
- let out="",son=null;
- items.forEach(f=>{if(f._sec!==son){if(son!==null)out+="</ul>";son=f._sec;
-   out+=`<div class="note">${esc(tumu?secName(son):secShort(son))} — ${secCount(son)}</div><ul>`}
-  out+=frow(f)});
- if(son!==null)out+="</ul>";
+ const g=[];let son=null;
+ items.forEach(f=>{if(f._sec!==son){son=f._sec;
+   g.push({k:"f:"+son,ad:esc(tumu?secName(son):secShort(son)),items:[]})}
+  g[g.length-1].items.push(f)});
+ const out=grupCiz(g,frow,fizAcikMi);
  b.innerHTML=head+(out||'<div class="empty">Bu kapsamda fiziksel kalem yok.</div>')}
 
 // ---- kroki pane ----------------------------------------------------------
@@ -1237,8 +1315,9 @@ function renderZim(){
   const bos=liste.filter(z=>!String(z.konum||"").trim()),dolu=liste.filter(z=>String(z.konum||"").trim());
   const by={};dolu.forEach(z=>{(by[z.konum]=by[z.konum]||[]).push(z)});
   const ks=Object.keys(by).sort((a,c)=>by[c].length-by[a].length);
-  b.innerHTML=head+ks.map(k=>`<div class="note">${esc(k)} — ${by[k].length}</div><ul>`+by[k].map(zrow).join("")+"</ul>").join("")+
-   (bos.length?`<div class="note">Konum girilmemiş — ${bos.length}</div><ul>`+bos.map(zrow).join("")+"</ul>":"");
+  const g=ks.map(k=>({k:"z:"+k,ad:esc(k),items:by[k]}));
+  if(bos.length)g.push({k:"z:",ad:"Konum girilmemiş",items:bos});
+  b.innerHTML=head+grupCiz(g,zrow,zimAcikMi);
   return}
  const tumu=SEL.kapsam=="tumu",liste=zimListe(zimKapsam()),bz=zon?bolOf(m,zon):null;
  h.textContent=tumu?"Zimmet listesi":m.ad+(bz?" · "+bz.ad:"")+" — zimmet";
@@ -1250,7 +1329,7 @@ function renderZim(){
  if(!tumu){b.innerHTML=head+"<ul>"+liste.map(zrow).join("")+"</ul>";return}
  const by={};liste.forEach(z=>{const k=z.konum||"(konum girilmedi)";(by[k]=by[k]||[]).push(z)});
  const ks=Object.keys(by).sort((a,c)=>by[c].length-by[a].length);
- b.innerHTML=head+ks.map(k=>`<div class="note">${esc(k)} — ${by[k].length}</div><ul>`+by[k].map(zrow).join("")+"</ul>").join("")}
+ b.innerHTML=head+grupCiz(ks.map(k=>({k:"z:"+k,ad:esc(k),items:by[k]})),zrow,zimAcikMi)}
 
 function setTab(t){
  if(t=="liste"||t=="zimmet")t="sol";
@@ -1501,6 +1580,22 @@ document.addEventListener("click",e=>{
  if((x=T("data-gs"))){goSec(x.dataset.gs);return}
  if((x=T("data-liste"))){SEL.liste=x.dataset.liste;selKaydet();open1=null;
   if(innerWidth<900)setTab("sol");render();return}
+ if((x=T("data-zgo"))){const sc=x.dataset.zgo;if(!zimBySicil(sc))return;
+  SEL.liste="zim";open1="z:"+sc;const y=zimGorunurKil(sc);
+  SECNOT=`<div class="note"><b>${esc(sc)}</b> burada${y.length?" — görünsün diye "+y.join(", "):""}.</div>`;
+  KONUM_NOTU=false;selKaydet();render();kaydirVurgu();return}
+ if((x=T("data-grp"))){const k=x.dataset.grp,el=$("lb"),ust=x.getBoundingClientRect().top;
+  const acikti=x.classList.contains("ac"),kap=x.parentElement;
+  GRUP_ACIK.set(k,!acikti);
+  // kapanan grupta uygulamanın açık tuttuğu bir satır varsa onu da bırak; yoksa
+  // "açık satır gizlenmesin" kuralı grubu hemen yeniden açar, düğme ölü görünür
+  if(acikti&&kap){if(kap.querySelector(".det"))open1=null;
+   if(kap.querySelector("[data-vur]"))vurgu=null;
+   if(kap.querySelector("[data-sec-mark]"))flash=null}
+  render();                                      // yalnız çizim: save() yok, günlüğe işlenmez
+  const y=[...document.querySelectorAll("[data-grp]")].find(n=>n.dataset.grp==k);
+  if(y&&el)el.scrollTop+=y.getBoundingClientRect().top-ust;   // başlık göz hizasında kalsın
+  return}
  if((x=T("data-tg"))){open1=open1==x.dataset.tg?null:x.dataset.tg;render();return}
  if((x=T("data-mk"))){SEL.mekan=x.dataset.mk;zon=null;cab=null;sub=null;subalt=null;open1=null;
   kapsamDaralt();                       // mekân seçmek de bir seçimdir: liste o mekâna daralır
@@ -1642,9 +1737,12 @@ document.addEventListener("change",e=>{
   else render()}                                           // reddedildi: kutu eski değerine dönsün
  else if(t.dataset.ze){const[s,f]=t.dataset.ze.split("|"),nt=odakNiyeti(t);const r=zimBySicil(s);
   if(!r)return;let v=t.value;
-  if(f=="kat"&&v==KAT_YENI){v=katYeniSor();                      // "+ Yeni kategori…"
+  if(v==SEC_YENI){                                               // "+ Yeni …" seçildi
+   v=(f=="konum")?secYeniSor("Yeni konum adı:",konListesi()):secYeniSor("Yeni kategori adı:",katListesi());
    if(v==null){render();return}}                                 // vazgeçildi: liste eski değerine dönsün
-  r.z[f]=v;save();render();odakGeriVer(nt,false,odakAc(t))}
+  r.z[f]=v;save();
+  if(f=="konum")konumNotu(r.z,v);                                 // kayıt yer değiştirdi: durumu anlat
+  render();odakGeriVer(nt,false,odakAc(t))}
  else if(t.dataset.fe){const[id,f]=t.dataset.fe.split("|"),nt=odakNiyeti(t);const r=fizById(id);
   if(r){r.it[f]=t.value;save();render();odakGeriVer(nt,false,odakAc(t))}}
  else if(t.dataset.ft){const[alan,fid]=t.dataset.ft.split("|");const st=tasiDurum(fid);
@@ -3760,7 +3858,18 @@ const YARDIM = [
    </ol>
    <div class="ipu"><b>Küçük resimler</b> düğmesi küçük resimleri gizler/gösterir;
    <b>Tümünü göster</b> kroki seçimini bırakıp bütün listeyi getirir.</div>
-   <p>Hiçbir bölgeye konulmamış kalemler kroki sekmelerindeki <b>Diğer</b> başlığında toplanır.</p>` },
+   <p>Hiçbir bölgeye konulmamış kalemler kroki sekmelerindeki <b>Diğer</b> başlığında toplanır.</p>
+   <h3>Açılır kapanır gruplar</h3>
+   <p>Sol liste gruplara ayrıldığında — fiziksel listede bölmelere, zimmet listesinde konumlara —
+   her grup başlığı bir düğmedir: üstüne dokununca o grup açılır, yeniden dokununca kapanır.
+   Başlığın sağındaki sayı grupta kaç satır olduğunu söyler. Bu her iki liste için de geçerlidir.</p>
+   <div class="ipu"><b>Varsayılan:</b> grup birden çoksa <b>ve</b> toplam satır ondan fazlaysa
+   gruplar kapalı başlar; daha kısa listelerde ve tek gruplu görünümlerde açık gelir. Elle
+   açtıklarınız siz kapatana kadar açık kalır — ama bu, kayıtla birlikte saklanmaz: sayfayı
+   yenilediğinizde yeniden varsayılana döner.</div>
+   <div class="ipu"><b>Aradığınız satır gizli kalmaz.</b> Açık bir kaydın, <span class="tus">📍</span>
+   ile gidilen kalemin ya da yeni eklenen kaydın grubu kendiliğinden açılır. Bir grubu kapatmak,
+   içindeki açık kaydı da kapatır. Arama sonuçları gruplanmaz, tek liste olarak gelir.</div>` },
 
   {
     id: "arama", baslik: "Arama ve süzme", video: "arama",
@@ -3895,6 +4004,13 @@ const YARDIM = [
    kayıt da başka bir kategoriye geçerse listeden düşer. Var olan bir adı yeniden
    yazarsanız (“ekran” gibi) program onu listedeki yazımıyla (“Ekran”) eşler, ikiz
    kategori açmaz.</div>
+   <div class="ipu"><b>Konum da açılır listeden seçilir.</b> Listede mekânlarınızın
+   &ldquo;zimmet konum adları&rdquo; (henüz kaydı olmayan mekânlar dahil) ve kayıtlarda geçen
+   öteki konumlar bulunur; ikinci öbek <b>Mekân dışı konumlar</b> başlığı altındadır.
+   <b>+ Yeni konum…</b> ile yeni bir ad yazabilirsiniz — ama bu ad hiçbir mekânın konum
+   adları listesinde yoksa kayıt <b>Diğer</b> altında görünür; program bunu listenin başında
+   da söyler. Kalıcı çözüm, adı <span class="tus">Kroki düzenle</span> panelinden o mekânın
+   konum adlarına eklemektir.</div>
    <div class="ipu"><b>Fiyat ve tarih serbest metindir.</b> Program bunların içinde hesap
    yapmaz, yalnız gösterir ve aramaya katar. Resmî listedeki biçimi koruyun:
    fiyat <code>300,00</code>, tarih <code>26/02/2013</code>.</div>
