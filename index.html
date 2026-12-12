@@ -326,6 +326,7 @@ function reindex(){
  ST.zim.forEach(z=>{const c=CIH[z.sicil]||{};
   z._k=fold([z.sicil,z.kat,z.cins,z.fis,z.tarih,z.kod,z.fiyat,z.yer,z.konum,z.kisi,z.proje,z.acik,z.durum,
    z.ad||c.ad,z.sorumlu||c.sorumlu,c.marka,c.model,
+   z.dus?"zimmetten düşecek":"",                      // "düşecek" diye aranabilsin (fold Türkçe'yi sadeleştirir)
    String(z.fiyat).replace(/\./g,""),String(z.fiyat).replace(/\./g,"").replace(",",".")].join(" "))});
  FIX.forEach(f=>f._k=fold(f.n+" "+secName(f._sec)));
  KEYZIM={};ZIX.forEach(z=>(ST.link[z.sicil]||[]).forEach(v=>{if(linkGecerli(v))
@@ -850,7 +851,7 @@ function zrow(z){
  <div class="hd"><div class="tgw" data-tg="z:${esc(z.sicil)}">
   ${thumbCell(ph)}</div>
   <div class="nmx" data-tg="z:${esc(z.sicil)}"><b>${esc(ad||z.kat||"—")}</b>
-   <span class="tag t-zim">zimmetli</span>${ls.length?`<span class="tag t-f">${ls.length} eşleşme</span>`:'<span class="tag t-yok">eşleşmedi</span>'}${z._del?'<span class="tag t-giz">gizli</span>':""}
+   <span class="tag t-zim">zimmetli</span>${ls.length?`<span class="tag t-f">${ls.length} eşleşme</span>`:'<span class="tag t-yok">eşleşmedi</span>'}${z.dus?'<span class="tag t-cik">zimmetten düşecek</span>':""}${z._del?'<span class="tag t-giz">gizli</span>':""}
    <div class="s"><b>${esc(z.sicil)}</b> · ${esc(z.fiyat)} TL</div>
    <div class="s clamp">${esc(z.cins)}</div></div>
   <button class="loc" data-jz="${esc(z.sicil)}" title="Krokide göster">📍 ${z.konum?esc(z.konum):"konum yok"} ›</button>
@@ -878,7 +879,11 @@ function zdet(z,ls,ph){const c=CIH[z.sicil]||{};
   <label>Konum</label><input data-ze="${esc(z.sicil)}|konum" value="${esc(z.konum)}">
   <label>Kişi</label><input data-ze="${esc(z.sicil)}|kisi" value="${esc(z.kisi)}">
   <label>Kendi notunuz</label><input data-ze="${esc(z.sicil)}|yer" value="${esc(z.yer)}">
-  <label>Açıklama</label><textarea data-ze="${esc(z.sicil)}|acik" rows="2">${esc(z.acik)}</textarea></div>`:""}
+  <label>Açıklama</label><textarea data-ze="${esc(z.sicil)}|acik" rows="2">${esc(z.acik)}</textarea></div>
+  <div class="etsat"><span class="s">İşaret:</span>
+   <button class="sm${z.dus?" p":""}" data-zdus="${esc(z.sicil)}"
+    title="Bu zimmet kaydı zimmetten düşecek diye işaretlensin (eşleşmesi olsun olmasın)">Zimmetten düşecek</button>
+   ${z.dus?'<span class="s">— işareti kaldırmak için yeniden basın</span>':""}</div>`:""}
  <div class="acts"><button class="p sm" data-mz="${esc(z.sicil)}">Eşleştir</button>
   ${z._del?`<button class="sm" data-zr="${esc(z.sicil)}">Geri al</button>`:`<button class="sm dn" data-zd="${esc(z.sicil)}">Sil</button>`}</div></div>`}
 
@@ -1455,6 +1460,8 @@ document.addEventListener("click",e=>{
  if((x=T("data-unl"))){const[s,id]=x.dataset.unl.split("|"),idp=String(id).indexOf(":")<0?"f:"+id:id;
   ST.link[s]=(ST.link[s]||[]).filter(v=>v!=id&&v!=idp);
   save();render();if(!$("mw").hidden)drawMatch();return}
+ if((x=T("data-zdus"))){const r=zimBySicil(x.dataset.zdus);if(!r)return;
+  if(r.z.dus)delete r.z.dus;else r.z.dus=true;save();render();return}
  if((x=T("data-zd"))){const r=zimBySicil(x.dataset.zd);if(r&&confirm("Gizlensin mi? Silinmez — Silinenler'den geri alınır."))	{r.z._del=true;save();render()}return}
  if((x=T("data-zr"))){const r=zimBySicil(x.dataset.zr);if(r){delete r.z._del;save();render()}return}
  if((x=T("data-fd"))){const r=fizById(x.dataset.fd);if(r&&confirm("Gizlensin mi? Silinmez — Silinenler'den geri alınır.")){r.it._del=true;save();render()}return}
@@ -1971,7 +1978,8 @@ fdet = function (f, ph, zs) {
   const zim = zs.map(s => {
     const r = zimBySicil(s); if (!r) return "";
     const ak = zdAcik[f.id + "~" + s];
-    return `<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z) || r.z.kat)}</span>
+    return `<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z) || r.z.kat)}${
+      r.z.dus ? ' <span class="tag t-cik">zimmetten düşecek</span>' : ""}</span>
      <span><button class="sm" data-zdet="${esc(f.id)}~${esc(s)}">${ak ? "Detayı gizle" : "Detay"}</button>
      <button data-unl="${esc(s)}|f:${esc(f.id)}">Kaldır</button></span></div>` +
       (ak ? `<div class="zdw">${zimOzet(r.z)}</div>` : "");
@@ -3698,6 +3706,14 @@ const YARDIM = [
    <div class="ipu"><b>⤓ Excel</b> düğmesi <i>o anda görünen</i> listeyi bir <code>.xlsx</code>
    dosyası olarak indirir: ad, adet, etiket, zimmet durumu, sicil, açıklama, yer, fotoğraf sayısı.
    Önce süzün, sonra aktarın — örneğin yalnız “Atılacak” olanların listesini çıkarabilirsiniz.</div>
+   <div class="ipu"><b>Zimmet kaydının kendi işareti ayrıdır.</b> Yukarıdaki etiketler
+   <i>fiziksel</i> kalemlere verilir. Bir <b>zimmet kaydını</b> düşürmeye karar verdiyseniz,
+   Zimmet Listesi'nde <span class="tus">Kayıt düzenle</span> kipinde kaydı açın ve
+   <b>İşaret</b> satırındaki <span class="tus">Zimmetten düşecek</span> düğmesine basın —
+   kaydın fiziksel bir kalemle <b>eşleşmiş olması gerekmez</b>. Aynı düğme işareti kaldırır.
+   İşaretli kayıtlar listede <span class="tag t-cik">zimmetten düşecek</span> rozetiyle çıkar;
+   hepsini bir arada görmek için arama kutusuna <b>düşecek</b> yazın. Kayıt bir kalemle
+   eşleşmişse rozet o kalemin ayrıntısında da görünür.</div>
    <div class="ipu"><b>Süzme seçiminiz hatırlanır.</b> Sayfayı yenilediğinizde ya da ertesi gün
    açtığınızda kutucuklar bıraktığınız gibi gelir. Seçim <b>bu tarayıcıya</b> yazılır —
    veri dosyasına değil; aynı klasörü açan başka biri sizin süzmenizle karşılaşmaz.
