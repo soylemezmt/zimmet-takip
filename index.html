@@ -132,6 +132,19 @@ body.tasima #lb li{opacity:.75}
 .tasiw{border-top:1px dashed var(--bd);padding-top:7px;margin-top:7px}
 .esl{font-size:11px;color:var(--yok);background:var(--yokbg);border-radius:6px;padding:1px 6px;margin-top:4px;display:inline-block}
 .cand.esd{background:var(--card2)}
+/* kullanım istatistikleri */
+#mc.genis{max-width:min(1180px,97vw)}
+.ist-ust{margin:2px 0 8px}
+.ist{max-height:62vh}
+.ist h3{font-size:13px;margin:14px 0 6px}
+.ist h3:first-child{margin-top:2px}
+.ist-t{border-collapse:collapse;width:100%;font-size:11.5px;margin-bottom:4px}
+.ist-t th,.ist-t td{border:1px solid var(--bd);padding:3px 6px;text-align:right;white-space:nowrap}
+.ist-t th{background:var(--card2);color:var(--mut);font-weight:600;position:sticky;top:0}
+.ist-t th:first-child,.ist-t td:first-child{text-align:left}
+.ist-t td:nth-child(2),.ist-t td:nth-child(3),.ist-t td:nth-child(4){text-align:left}
+.ist-t tbody tr:nth-child(even){background:var(--card2)}
+.ist-not{margin-top:12px}
 .scroll{max-height:62vh;overflow:auto}
 .empty{color:var(--mut);padding:14px 2px;font-size:13.5px}
 .banner{border-radius:8px;padding:8px 10px;font-size:12.5px;margin:0 12px;background:var(--card2);color:var(--mut)}
@@ -1721,6 +1734,7 @@ $("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async 
   ST={v:4,zim:o.zim,fiz:o.fiz,link:o.link||{},mekan:o.mekan||JSON.parse(JSON.stringify(MEKAN0)),gal:o.gal||{},gizli:o.gizli||[],ts:""};
   const nf=await fotoGeriYukle(o);await varTazele();
   cur=ST.mekan[0].id;zon=null;cab=null;sub=null;subalt=null;open1=null;save();render();
+  if(typeof etkOlay=="function")etkOlay("ice");    // günlükte tek olay olarak görünsün
   alert("İçe aktarıldı."+(nf?NL+nf+" fotoğraf da geri yüklendi.":""))}
  else alert("Geçersiz dosya.")}catch(x){alert("Geçersiz dosya.")}});
  e.target.value=""};
@@ -1818,6 +1832,23 @@ const FILTRELER = [
   ["gizli", "Gizli", "Gizlenmiş kalemler — gizlenenler ancak bu GÖSTER'deyken listeye girer"]
 ];
 function filtreAdi(k) { return (FILTRELER.find(x => x[0] === k) || ["", k])[1]; }
+/* Süzme seçimi bu tarayıcıda saklanır (SEL gibi): yenileyince sıfırlanmaz.
+   Veri dosyasına YAZILMAZ — başkasının listesini süzmek anlamsız olurdu. */
+const FILTRE_KEY = KEY + "-filtre";
+function filtreGecerliMi(k) { return FILTRELER.some(x => x[0] === k); }
+function filtreYukle() {
+  try {
+    const o = JSON.parse(localStorage.getItem(FILTRE_KEY) || "null");
+    if (!o) return;
+    (o.in || []).forEach(k => { if (filtreGecerliMi(k)) FIN.add(k); });
+    (o.out || []).forEach(k => { if (filtreGecerliMi(k) && k !== "gizli") FOUT.add(k); });
+    FIN.forEach(k => FOUT.delete(k));           // bir kutucuk iki durumda olamaz
+  } catch (e) { FIN.clear(); FOUT.clear(); }
+}
+function filtreKaydet() {
+  try { localStorage.setItem(FILTRE_KEY, JSON.stringify({ in: [...FIN], out: [...FOUT] })); } catch (e) { }
+}
+filtreYukle();
 function filtreOzeti() {
   const a = [...FIN].map(filtreAdi), b = [...FOUT].map(filtreAdi);
   if (!a.length && !b.length) return "Hepsi";
@@ -1970,7 +2001,7 @@ function filtreCevir(k) {                       // serbest → göster → gizle
   FIN.delete(k); FOUT.delete(k);
   if (d === 0) FIN.add(k);
   else if (d === 1 && k !== "gizli") FOUT.add(k);   // Gizli'de "gizle" ile "serbest" aynı şey
-  render();
+  filtreKaydet(); render();
 }
 function filtreKutusuKur() {
   if (!$("xlsb")) {                       // Excel düğmesi üst satırda kalır
@@ -1995,8 +2026,8 @@ function filtreKutusuKur() {
       const c = e.target.closest("[data-fc]"); if (!c) return;
       filtreCevir(c.dataset.fc);
     });
-    $("ftum").onclick = () => { FOUT.clear(); FILTRELER.forEach(x => FIN.add(x[0])); render(); };
-    $("fsif").onclick = () => { FIN.clear(); FOUT.clear(); render(); };
+    $("ftum").onclick = () => { FOUT.clear(); FILTRELER.forEach(x => FIN.add(x[0])); filtreKaydet(); render(); };
+    $("fsif").onclick = () => { FIN.clear(); FOUT.clear(); filtreKaydet(); render(); };
   }
   FILTRELER.forEach(x => {
     const l = yer.querySelector('[data-fc="' + x[0] + '"]'); if (!l) return;
@@ -2501,6 +2532,7 @@ async function yedektenYukle(o, fotolar) {
   await varTazele();
   cur = ST.mekan[0].id; zon = null; cab = null; sub = null; subalt = null; open1 = null;
   save(); render(); seritYaz();
+  if (typeof etkOlay === "function") etkOlay("ice");   // etkinlik günlüğüne tek olay olarak geçsin
   alert("İçe aktarıldı." + (n ? NL + n + " fotoğraf da geri yüklendi." : ""));
 }
 
@@ -2898,6 +2930,341 @@ DEPOLAR.klasor.baglan = async function (kok) {
   return r;
 };
 /* kilit.json fotoğraf/veri sayımına karışmasın diye bilgi amaçlı not */
+
+/* ===========================================================
+   Etkinlik günlüğü ve kullanım istatistikleri
+   -----------------------------------------------------------
+   Kim ne zaman açtı, ne kadar kaldı, kaç kalem ekledi/sildi/gizledi,
+   kaç eşleştirme kurdu, kaç eşleşmeyi kaldırdı, kaç kalem taşıdı.
+
+   Nerede durur?
+   · Klasör kipinde  : veri klasöründe  etkinlik-<cihaz>.json
+     Her cihazın KENDİ dosyası vardır; iki kişi aynı dosyaya yazmaz,
+     Drive çakışma kopyası üretmez, veri.json'a hiç dokunulmaz.
+     Bu yüzden görüntüleme kipindeki (kilidi olmayan) kullanıcı da kaydedilir.
+   · Tarayıcı kipinde: localStorage.
+
+   Sayım nasıl yapılır?
+   Her kayıttan önce ve sonra verinin "sayılabilir özeti" çıkarılır, ikisinin
+   farkı oturumun sayaçlarına eklenir. Böylece hangi düğmeye basıldığını bilmek
+   gerekmez. Veri topluca değişmişse (içe aktarma, klasörden tazeleme, devralma)
+   taban yenilenir ve o fark KİMSEYE yazılmaz — başkasının işi size sayılmasın diye.
+
+   Dışarıya hiçbir şey gönderilmez; günlük yalnız sizin klasörünüzdedir.
+   =========================================================== */
+
+const ETK_LS = KEY + "-etkinlik";          // tarayıcı kipinde günlüğün yeri
+const ETK_SAHIP = KEY + "-sahip";          // bu cihazda istatistik ekranı görünsün mü
+const ETK_SIN = 400;                       // cihaz başına saklanan oturum sayısı
+const ETK_AD = c => "etkinlik-" + String(c || "bilinmeyen").replace(/[^A-Za-z0-9_-]/g, "") + ".json";
+const ETK_ALAN = [
+  ["ekle", "Ekleme"], ["sil", "Kalıcı silme"], ["giz", "Gizleme"], ["gos", "Geri alma"],
+  ["esl", "Eşleştirme"], ["esd", "Eşleşme kaldırma"], ["tas", "Taşıma"],
+  ["fot", "Fotoğraf +"], ["fsil", "Fotoğraf −"],
+  ["duz", "Düzenleme"], ["ice", "İçe aktarma"]
+];
+function etkBosSayac() { const n = {}; ETK_ALAN.forEach(x => n[x[0]] = 0); return n; }
+
+let ETK_LISTE = [];        // bu cihazın oturumları (eskiden yeniye)
+let OTR = null;            // şu anki oturum kaydı
+let ETK_TEMEL = null;      // sayım tabanı
+let ETK_ST = null;         // tabanın alındığı ST nesnesi (kimlik denetimi)
+let ETK_TID = 0;           // gecikmeli yazma
+
+/* ---------- verinin sayılabilir özeti ---------- */
+function etkDurum() {
+  const kalem = new Set(), gizli = new Set(), bag = new Set(), yer = {};
+  let foto = 0;
+  for (const k in (ST.fiz || {})) for (const it of (ST.fiz[k] || [])) {
+    const id = "f:" + it.id;
+    kalem.add(id); if (it._del) gizli.add(id); yer[id] = k;
+    foto += (it.f || []).length;
+  }
+  for (const z of (ST.zim || [])) {
+    const id = "z:" + z.sicil;
+    kalem.add(id); if (z._del) gizli.add(id);
+  }
+  for (const s in (ST.link || {})) for (const v of (ST.link[s] || [])) bag.add(s + "|" + v);
+  const g = ST.gal || {}; for (const k in g) foto += (g[k] || []).length;
+  for (const m of (ST.mekan || [])) for (const b of (m.bol || [])) {
+    foto += (b.foto || []).length;
+    const c = b.cfoto || {}; for (const i in c) foto += (c[i] || []).length;
+  }
+  return { kalem, gizli, bag, yer, foto, silinen: (ST.silinen || []).length };
+}
+function etkFark(a, b) {
+  const art = (x, y) => { let n = 0; y.forEach(v => { if (!x.has(v)) n++; }); return n; };
+  const eks = (x, y) => { let n = 0; x.forEach(v => { if (!y.has(v)) n++; }); return n; };
+  let tas = 0;
+  for (const id in b.yer) if (a.yer[id] && a.yer[id] !== b.yer[id]) tas++;
+  const sil = Math.max(0, b.silinen - a.silinen);         // silinenler defterine giren
+  const geri = Math.max(0, a.silinen - b.silinen);        // defterden geri alınan
+  const f = etkBosSayac();
+  f.ekle = Math.max(0, art(a.kalem, b.kalem) - geri);     // geri alma yeni ekleme sayılmasın
+  f.sil = sil;
+  f.giz = art(a.gizli, b.gizli);
+  f.gos = eks(a.gizli, b.gizli);
+  f.esl = art(a.bag, b.bag);
+  f.esd = eks(a.bag, b.bag);
+  f.tas = tas;
+  f.fot = Math.max(0, b.foto - a.foto);
+  f.fsil = Math.max(0, a.foto - b.foto);
+  return f;
+}
+function etkFarkVar(f) { return ETK_ALAN.some(x => f[x[0]] > 0); }
+
+/* ---------- oturum ---------- */
+function etkKim() {
+  const a = (typeof kilitAd === "function" && kilitAd()) || "";
+  return String(a).trim();
+}
+function etkCihaz() {
+  try { return (typeof kilitCihaz === "function" && kilitCihaz()) || "bilinmeyen"; }
+  catch (e) { return "bilinmeyen"; }
+}
+function etkYeniOturum() {
+  return {
+    id: "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    c: etkCihaz(), ad: etkKim(), bas: Date.now(), son: Date.now(),
+    kip: "g",                       // "g" yalnız baktı · "d" değişiklik yaptı
+    depo: (DEPO && DEPO.ad) || "", n: etkBosSayac()
+  };
+}
+let ETK_BASLADI = false;
+function etkBaslat() {
+  if (ETK_BASLADI || typeof ST === "undefined" || !ST) return;
+  ETK_BASLADI = true;
+  ETK_TEMEL = etkDurum(); ETK_ST = ST;
+  OTR = etkYeniOturum();
+  ETK_LISTE = [OTR];          // dosyadakiler etkYaz() içinde birleştirilir
+  etkYaz();
+  if (IST_ISTENDI) { IST_ISTENDI = false; setTimeout(istatistikAc, 200); }
+}
+/* Taban yenile: toplu veri değişiminden sonra, SAYMADAN. */
+function etkTabanYenile() { ETK_TEMEL = etkDurum(); ETK_ST = ST; }
+
+/* Elle sayılan olaylar (içe aktarma gibi, farktan okunamayanlar) */
+function etkOlay(tip, adet) {
+  if (!OTR || !OTR.n.hasOwnProperty(tip)) return;
+  OTR.n[tip] += (adet || 1); OTR.kip = "d"; OTR.son = Date.now();
+  etkYazGecikmeli();
+}
+
+/* ---------- save kancası: her kayıtta farkı say ---------- */
+const _save_gunluk = save;
+save = function () {
+  const sonuc = _save_gunluk.apply(this, arguments);
+  try {
+    if (!ETK_BASLADI || !OTR) return sonuc;
+    const simdi = etkDurum();
+    const toplu = (ETK_ST !== ST);                       // ST tümden değişmiş: başkasının işi
+    const engelli = (typeof salt === "function" && salt());  // görüntüleme kipi: yazılmadı
+    if (!toplu && !engelli && ETK_TEMEL) {
+      const f = etkFark(ETK_TEMEL, simdi);
+      if (etkFarkVar(f)) { ETK_ALAN.forEach(x => OTR.n[x[0]] += f[x[0]]); }
+      else OTR.n.duz++;                                   // sayılabilir bir şey değişmedi: alan düzenlemesi
+      OTR.kip = "d"; OTR.son = Date.now();
+      etkYazGecikmeli();
+    }
+    ETK_TEMEL = simdi; ETK_ST = ST;
+  } catch (e) { }
+  return sonuc;
+};
+
+/* ---------- günlük dosyası ---------- */
+function etkKlasor() {
+  return (DEPO && DEPO.ad === "klasor" && DEPOLAR.klasor.kok) ? DEPOLAR.klasor.kok : null;
+}
+async function etkOku() {              // yalnız BU cihazın kaydı
+  const kok = etkKlasor();
+  if (kok) {
+    try {
+      const f = await dosyaOku(kok, ETK_AD(etkCihaz()));
+      if (f) { const o = JSON.parse(await f.text()); if (o && Array.isArray(o.otr)) return o.otr; }
+    } catch (e) { }
+    return [];
+  }
+  try { const o = JSON.parse(localStorage.getItem(ETK_LS) || "null"); if (o && Array.isArray(o.otr)) return o.otr; }
+  catch (e) { }
+  return [];
+}
+function etkYazGecikmeli() { clearTimeout(ETK_TID); ETK_TID = setTimeout(etkYaz, 1500); }
+let ETK_YAZIYOR = Promise.resolve();
+function etkYaz() {
+  clearTimeout(ETK_TID);
+  if (!OTR) return ETK_YAZIYOR;
+  OTR.ad = etkKim(); OTR.depo = (DEPO && DEPO.ad) || "";
+  ETK_YAZIYOR = ETK_YAZIYOR.then(async () => {
+    // aynı cihazda ikinci bir sekme varsa onun oturumlarını ezmeyelim
+    let onceki = [];
+    try { onceki = await etkOku(); } catch (e) { onceki = []; }
+    const benim = {}; ETK_LISTE.forEach(r => { if (r && r.id) benim[r.id] = r; });
+    onceki.forEach(r => { if (r && r.id && !benim[r.id]) { benim[r.id] = r; ETK_LISTE.push(r); } });
+    ETK_LISTE.sort((a, b) => (a.bas || 0) - (b.bas || 0));
+    if (ETK_LISTE.length > ETK_SIN) {
+      ETK_LISTE = ETK_LISTE.slice(ETK_LISTE.length - ETK_SIN);
+      if (ETK_LISTE.indexOf(OTR) < 0) ETK_LISTE.push(OTR);
+    }
+    const metin = JSON.stringify({ v: 1, cihaz: etkCihaz(), otr: ETK_LISTE });
+    const kok = etkKlasor();
+    if (kok) { try { await dosyaYaz(kok, ETK_AD(etkCihaz()), metin); } catch (e) { } }
+    try { localStorage.setItem(ETK_LS, metin); } catch (e) { }
+  }).catch(() => { });
+  return ETK_YAZIYOR;
+}
+/* bütün cihazların günlükleri (istatistik ekranı için) */
+async function etkHepsi() {
+  const out = [], gor = {};
+  const ekle = r => { if (r && r.id && !gor[r.id]) { gor[r.id] = 1; out.push(r); } };
+  const kok = etkKlasor();
+  if (kok) {
+    try {
+      for await (const [ad, h] of kok.entries()) {
+        if (!/^etkinlik-.+\.json$/i.test(ad)) continue;
+        try { const f = await h.getFile(); const o = JSON.parse(await f.text()); (o.otr || []).forEach(ekle); }
+        catch (e) { }
+      }
+    } catch (e) { }
+  } else {
+    try { const o = JSON.parse(localStorage.getItem(ETK_LS) || "null"); if (o) (o.otr || []).forEach(ekle); }
+    catch (e) { }
+  }
+  ETK_LISTE.forEach(ekle);                       // henüz yazılmamış olabilir
+  out.sort((a, b) => (b.bas || 0) - (a.bas || 0));
+  return out;
+}
+
+/* ---------- oturum canlı tutma ---------- */
+addEventListener("pagehide", () => { if (OTR) { OTR.son = Date.now(); try { localStorage.setItem(ETK_LS, JSON.stringify({ v: 1, cihaz: etkCihaz(), otr: ETK_LISTE })); } catch (e) { } } });
+addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && OTR) OTR.son = Date.now(); });
+let ETK_SAYAC = 0;
+setInterval(() => {
+  if (!OTR || document.visibilityState !== "visible") return;
+  OTR.son = Date.now();
+  if (++ETK_SAYAC % 5 === 0) etkYaz();        // beş dakikada bir "son görülme" dosyaya da işlensin
+}, 60000);
+
+/* ---------- istatistik ekranı (yalnız işaretli cihazda) ---------- */
+/* istatistik penceresi geniştir; başka pencereler eski genişliğinde kalsın */
+const _mwAc_gunluk = mwAc;
+mwAc = function () { $("mc").classList.remove("genis"); return _mwAc_gunluk.apply(this, arguments); };
+
+function sahipMi() { try { return localStorage.getItem(ETK_SAHIP) === "1"; } catch (e) { return false; } }
+function sahipYap(v) {
+  try { v ? localStorage.setItem(ETK_SAHIP, "1") : localStorage.removeItem(ETK_SAHIP); } catch (e) { }
+  const b = $("isb"); if (b) b.hidden = !sahipMi();
+}
+function etkSure(r) {
+  const d = Math.max(0, (r.son || r.bas) - (r.bas || 0)), dk = Math.round(d / 60000);
+  return dk < 1 ? "<1 dk" : dk < 60 ? dk + " dk" : Math.floor(dk / 60) + " sa " + (dk % 60) + " dk";
+}
+function etkTarih(ms) { try { return new Date(ms).toLocaleString("tr-TR"); } catch (e) { return ""; } }
+function etkAdi(r) { return (r.ad || "").trim() || "(ad girilmedi · " + (r.c || "?") + ")"; }
+function etkToplam(r) { return ETK_ALAN.reduce((t, x) => t + (+(r.n || {})[x[0]] || 0), 0); }
+
+function etkKisiOzet(a) {
+  const m = {};
+  a.forEach(r => {
+    const k = etkAdi(r), o = m[k] || (m[k] = { ad: k, otr: 0, ilk: r.bas, son: r.son || r.bas, sure: 0, n: etkBosSayac(), cihaz: new Set() });
+    o.otr++; o.ilk = Math.min(o.ilk, r.bas); o.son = Math.max(o.son, r.son || r.bas);
+    o.sure += Math.max(0, (r.son || r.bas) - r.bas);
+    o.cihaz.add(r.c || "?");
+    ETK_ALAN.forEach(x => o.n[x[0]] += (+(r.n || {})[x[0]] || 0));
+  });
+  return Object.values(m).sort((x, y) => y.son - x.son);
+}
+async function istatistikAc() {
+  mwAc("Kullanım istatistikleri", '<div class="note">Günlükler okunuyor…</div>');
+  const a = await etkHepsi();
+  const kisi = etkKisiOzet(a);
+  const bas = ETK_ALAN.map(x => `<th>${esc(x[1])}</th>`).join("");
+  const kSatir = kisi.map(k => `<tr><td><b>${esc(k.ad)}</b><div class="s">${k.cihaz.size} cihaz</div></td>
+    <td>${k.otr}</td><td>${esc(etkTarih(k.ilk))}</td><td>${esc(etkTarih(k.son))}</td>
+    <td>${Math.round(k.sure / 60000)} dk</td>` +
+    ETK_ALAN.map(x => `<td>${k.n[x[0]] || ""}</td>`).join("") + `</tr>`).join("");
+  const oSatir = a.slice(0, 200).map(r => `<tr><td>${esc(etkAdi(r))}</td>
+    <td>${esc(etkTarih(r.bas))}</td><td>${esc(etkSure(r))}</td>
+    <td>${r.kip === "d" ? "düzenledi" : "baktı"}</td>` +
+    ETK_ALAN.map(x => `<td>${(r.n || {})[x[0]] || ""}</td>`).join("") + `</tr>`).join("");
+  const kalemN = Object.values(ST.fiz || {}).reduce((t, v) => t + v.length, 0);
+  const bagN = Object.values(ST.link || {}).reduce((t, v) => t + v.length, 0);
+  mwAc("Kullanım istatistikleri", `
+   <div class="s ist-ust">${a.length} oturum · ${kisi.length} kullanıcı ·
+    ${esc(etkKlasor() ? "klasördeki bütün cihazların günlükleri" : "yalnız bu tarayıcının günlüğü")}</div>
+   <div class="scroll ist">
+    <h3>Kim ne yapmış</h3>
+    <table class="ist-t"><thead><tr><th>Kim</th><th>Oturum</th><th>İlk giriş</th><th>Son görülme</th><th>Toplam süre</th>${bas}</tr></thead>
+     <tbody>${kSatir || '<tr><td colspan="16">Henüz kayıt yok.</td></tr>'}</tbody></table>
+    <h3>Oturumlar <span class="s">(en yenisi başta, en çok 200)</span></h3>
+    <table class="ist-t"><thead><tr><th>Kim</th><th>Giriş</th><th>Süre</th><th>Kip</th>${bas}</tr></thead>
+     <tbody>${oSatir || '<tr><td colspan="15">Henüz kayıt yok.</td></tr>'}</tbody></table>
+    <h3>Verinin bugünkü durumu</h3>
+    <div class="s">${kalemN} kalem · ${(ST.zim || []).length} zimmet kaydı · ${bagN} eşleşme ·
+     ${(ST.mekan || []).length} mekân · ${(ST.silinen || []).length} silinen kalem ·
+     son kayıt ${esc(ST.ts || "—")}</div>
+    <div class="note ist-not"><b>Bu sayıların sınırı</b> — günlük yalnız <b>verinin kendi klasöründe</b> tutulur;
+     dışarıya hiçbir şey gönderilmez. Bu yüzden burada görünenler, aynı klasörü açmış cihazlardır.
+     Ad, kişinin kendi yazdığı addır; adını yazmamış olan cihaz numarasıyla görünür.
+     Programı kendi verisiyle kullanan başka biri bu listeye girmez.
+     Ekran yalnız <b>bu cihazda</b> açıktır; ama program tarayıcıda çalıştığı için
+     bu bir parola koruması değil, yalnız gizlemedir.</div>
+   </div>
+   <div class="acts"><button class="sm" id="istcsv">⤓ CSV indir</button>
+    <button class="sm" id="istyen">Yenile</button>
+    <button class="sm" id="istgiz">Bu cihazda gizle</button></div>`);
+  $("mc").classList.add("genis");
+  $("istcsv").onclick = () => etkCsv(a);
+  $("istyen").onclick = () => istatistikAc();
+  $("istgiz").onclick = () => {
+    if (!confirm("Kullanım düğmesi bu cihazda gizlensin mi?" + NL + NL +
+      "Geri getirmek için adres satırının sonuna #kullanim yazıp sayfayı açın.")) return;
+    sahipYap(false); mwKapat();
+  };
+}
+function etkCsv(a) {
+  const bas = ["Kim", "Cihaz", "Giriş", "Son etkinlik", "Süre (dk)", "Kip", "Depo"]
+    .concat(ETK_ALAN.map(x => x[1]));
+  const satir = a.map(r => [etkAdi(r), r.c || "", etkTarih(r.bas), etkTarih(r.son || r.bas),
+    Math.round(Math.max(0, (r.son || r.bas) - r.bas) / 60000), r.kip === "d" ? "düzenledi" : "baktı", r.depo || ""]
+    .concat(ETK_ALAN.map(x => (r.n || {})[x[0]] || 0)));
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const metin = "﻿" + [bas].concat(satir).map(s => s.map(q).join(";")).join("\r\n");
+  const u = URL.createObjectURL(new Blob([metin], { type: "text/csv;charset=utf-8" }));
+  const el = document.createElement("a");
+  el.href = u; el.download = "zimmet-kullanim-" + new Date().toISOString().slice(0, 10) + ".csv";
+  el.click(); setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+
+/* ---------- düğme ve açılış ---------- */
+(function istDugme() {
+  const bar = document.querySelector("header .bar"); if (!bar) return;
+  const b = document.createElement("button");
+  b.id = "isb"; b.className = "sm"; b.textContent = "📊 Kullanım";
+  b.title = "Kim ne zaman girmiş, ne yapmış";
+  b.hidden = !sahipMi();
+  b.onclick = () => istatistikAc();
+  bar.insertBefore(b, $("ybb"));
+})();
+// adres satırının sonundaki #kullanim bu cihazı "sahip" işaretler
+let IST_ISTENDI = false;
+function istAnahtar() {
+  const h = decodeURIComponent(location.hash || "").toLowerCase();
+  if (h !== "#kullanim" && h !== "#kullanım") return;
+  sahipYap(true);
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
+  if (ETK_BASLADI) istatistikAc(); else IST_ISTENDI = true;   // veri yüklenmemişse bekle
+}
+istAnahtar();
+// sayfa zaten açıkken adres satırına yazılırsa tarayıcı yeniden yüklemez; bunu yakalayalım
+addEventListener("hashchange", istAnahtar);
+
+/* ilk çizimden sonra oturumu başlat (ST ve DEPO hazır olur) */
+const _render_gunluk = render;
+render = function () {
+  const r = _render_gunluk.apply(this, arguments);
+  if (!ETK_BASLADI) setTimeout(etkBaslat, 0);
+  return r;
+};
 
 /* ===========================================================
    Yardım — kullanım kılavuzu
@@ -3326,6 +3693,10 @@ const YARDIM = [
    <div class="ipu"><b>⤓ Excel</b> düğmesi <i>o anda görünen</i> listeyi bir <code>.xlsx</code>
    dosyası olarak indirir: ad, adet, etiket, zimmet durumu, sicil, açıklama, yer, fotoğraf sayısı.
    Önce süzün, sonra aktarın — örneğin yalnız “Atılacak” olanların listesini çıkarabilirsiniz.</div>
+   <div class="ipu"><b>Süzme seçiminiz hatırlanır.</b> Sayfayı yenilediğinizde ya da ertesi gün
+   açtığınızda kutucuklar bıraktığınız gibi gelir. Seçim <b>bu tarayıcıya</b> yazılır —
+   veri dosyasına değil; aynı klasörü açan başka biri sizin süzmenizle karşılaşmaz.
+   Hepsini serbest bırakmak için <span class="tus">✕ süzmeyi kaldır</span>.</div>
    <div class="ipu uy">Süzme yalnız <b>fiziksel listede</b> çalışır; Zimmet Listesi sekmesinde
    satır görünmez.</div>` },
 
@@ -3468,6 +3839,36 @@ const YARDIM = [
    <div class="ipu uy"><b>Bulut gecikmesine dikkat.</b> Drive değişiklikleri anında taşımaz.
    Sıradaki kişi, öncekinin eşitlemesi bitmeden (bulut simgesi yeşillenmeden) başlamasın.
    Kilit bu yüzden iki buçuk dakika boyunca geçerli sayılır.</div>` },
+
+  {
+    id: "gunluk", baslik: "Kim ne yapmış — kullanım günlüğü",
+    ozet: "Giriş saatleri ve kişi başına işlem sayıları.",
+    icerik: () => `
+   <p>Program, aynı veriyi kullanan herkesin <b>ne zaman girdiğini, ne kadar kaldığını</b> ve
+   <b>kaç işlem yaptığını</b> kendi klasörüne yazar. Sayılanlar: ekleme, kalıcı silme, gizleme,
+   geri alma, <b>eşleştirme</b>, <b>eşleşme kaldırma</b>, taşıma, fotoğraf ekleme/kaldırma,
+   düzenleme ve içe aktarma.</p>
+   <p><b>Ekranı açmak:</b> adres satırının sonuna <code>#kullanim</code> yazıp sayfayı açın.
+   O andan sonra üst çubukta <span class="tus">📊 Kullanım</span> düğmesi çıkar ve
+   <b>yalnız o cihazda</b> kalır. Ekrandaki <span class="tus">Bu cihazda gizle</span> düğmesi
+   onu geri kaldırır. <span class="tus">⤓ CSV indir</span> bütün günlüğü Excel'de açılacak
+   biçimde verir.</p>
+   <p><b>Nerede durur?</b> Klasör kipinde veri klasörüne, her cihaz için ayrı bir
+   <code>etkinlik-&lt;cihaz&gt;.json</code> dosyası yazılır. Böylece iki kişi aynı dosyaya yazmaz,
+   <code>veri.json</code>'a hiç dokunulmaz ve <b>görüntüleme kipindeki</b> kişinin girişi de
+   kaydedilir. Tarayıcı kipinde günlük yalnız o tarayıcıda durur.</p>
+   <div class="ipu"><b>Ad, kişinin kendi yazdığı addır</b> — ortak klasörde düzenlemeye ilk
+   başlarken sorulan ad. Yazmamış olan, cihaz numarasıyla görünür. Aynı kişi iki bilgisayarda
+   iki cihaz sayılır.</div>
+   <div class="ipu"><b>Başkasının işi size yazılmaz.</b> Klasörden tazeleme, kilidi devralma ya da
+   içe aktarma gibi verinin topluca değiştiği anlarda sayaç durdurulur; o fark kimseye eklenmez.
+   Görüntüleme kipinde yapılmaya çalışılan, kaydedilmediği için sayılmaz da.</div>
+   <div class="ipu uy"><b>Bu bir parola koruması değildir.</b> Program tamamen tarayıcıda çalışır;
+   düğmenin gizli olması yalnız <i>gizlemedir</i>. Klasöre erişimi olan biri günlük dosyalarını
+   okuyabilir. Gerçek bir erişim ayrımı ancak sunucuyla olurdu.</div>
+   <div class="ipu uy"><b>Dışarıya hiçbir şey gitmez.</b> Günlük yalnız sizin klasörünüzdedir;
+   programın kendisi hiçbir sunucuya bağlanmaz. Bu yüzden burada görünenler, <i>sizin</i>
+   verinizi açmış cihazlardır — programı kendi verisiyle kullanan başkaları listeye girmez.</div>` },
 
   {
     id: "silinen", baslik: "Gizleme, silme ve geri alma", video: "silinen",
