@@ -271,7 +271,7 @@ body.tasima #lb li{opacity:.75}
 <script>
 const SEED={"zim": [], "fiz": {}}, FOTO={}, NM0={}, CIH={}, GAL={"cab": {}, "sh": {}}, MEKAN0=[{"id": "m1", "ad": "Mekan 1", "kon": ["Mekan 1"], "w": 320, "h": 240, "bol": [{"id": "b1", "ad": "Alan 1", "tip": "alan", "x": 20, "y": 20, "w": 160, "h": 100, "foto": []}]}];
 const KEY="zimmet-takip-v2";
-const SURUM="da\u011f\u0131t\u0131m 2026-12-12";
+const SURUM="da\u011f\u0131t\u0131m 2026-12-14";
 const $=i=>document.getElementById(i);
 function fold(s){return String(s==null?"":s).replace(/[İIı]/g,"i").replace(/[Şş]/g,"s").replace(/[Ğğ]/g,"g")
  .replace(/[Üü]/g,"u").replace(/[Öö]/g,"o").replace(/[Çç]/g,"c").toLowerCase()}
@@ -1103,12 +1103,14 @@ function drawMatch(){
   head=`<b>${esc(linkAd(mkey))}</b><div class="s">${ks.length} bölüm · ${n} fiziksel kalem</div>`;
   linked=zimOfLink(mkey).filter(z=>linksOf(z.sicil).includes(mkey)).map(z=>z.sicil);
   const base=linkAd(mkey);
-  cands=ZIX.filter(z=>!z._del&&!linked.includes(z.sicil))
+  cands=esSirala(ZIX.filter(z=>!z._del&&!linked.includes(z.sicil))
    .map(z=>({z,sc:q?(z._k.includes(q)?99:0)
      :score(base,[adOf(z),z.kat,z.cins].join(" "))+(takma.includes(fold(z.konum||""))?2:0)}))
    .filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,60)
-   .map(x=>`<div class="cand"><div class="nmx"><b>${esc(adOf(x.z)||x.z.kat)}</b>
-    <div class="s">${esc(x.z.sicil)} · ${esc(x.z.konum||"konum yok")} · ${esc(x.z.cins)}</div></div>
+   .map(x=>Object.assign(x,{es:eslesmeFiz(x.z.sicil)})))
+   .map(x=>`<div class="cand${x.es.length?" esd":""}"><div class="nmx"><b>${esc(adOf(x.z)||x.z.kat)}</b>
+    <div class="s">${esc(x.z.sicil)} · ${esc(x.z.konum||"konum yok")} · ${esc(x.z.cins)}</div>${
+     esRozet(x.es.map(a=>{const r=fizById(a);return r?r.it.n:a}))}</div>
     <span class="sc">${x.sc==99?"arama":x.sc+" puan"}</span>
     <button class="p sm" data-ln="${esc(x.z.sicil)}|${esc(mkey)}">Bağla</button></div>`).join("")}
  else{const r=fizById(mkey),f=r.it;
@@ -1125,7 +1127,9 @@ function drawMatch(){
     <button class="p sm" data-ln="${esc(x.z.sicil)}|f:${esc(mkey)}">Bağla</button></div>`).join("")}
  const lh=linked.map(k=>{
   if(mode=="z")return `<div class="lnk"><span>🔗 ${esc(linkAd(k))}</span><button data-unl="${esc(mkey)}|${esc(k)}">Kaldır</button></div>`;
-  const r=zimBySicil(k);return r?`<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z)||r.z.kat)}</span><button data-unl="${esc(k)}|f:${esc(mkey)}">Kaldır</button></div>`:""}).join("");
+  const r=zimBySicil(k);if(!r)return "";
+  const v=mode=="k"?mkey:"f:"+mkey;      // konum kipinde mkey zaten bir bağlantı değeri ("b:lab/C")
+  return `<div class="lnk"><span>🔗 ${esc(r.z.sicil)} — ${esc(adOf(r.z)||r.z.kat)}</span><button data-unl="${esc(k)}|${esc(v)}">Kaldır</button></div>`}).join("");
  $("mc").innerHTML=`<div class="mh"><div>${head}</div><button class="sm" id="mx">Kapat</button></div>
   ${lh?`<div class="note">Bağlı olanlar</div>${lh}`:""}
   <div class="note">${mode=="k"?"Bu konumun tamamına bağlanacak zimmet kalemini seçin. Adaylar ad benzerliğine ve konum adına göre sıralı.":"Adaylar ad benzerliğine göre sıralı. Bulamazsanız arayın."}${
@@ -4102,10 +4106,12 @@ const YARDIM = [
    bağlantı satırında <span class="tus">Detay</span> düğmesi çıkar. Basınca sicil, kategori,
    resmî ad, fiş ve tarih, taşınır kodu, birim fiyat, konum ve kişi bilgileri yerinde açılır —
    Zimmet Listesi sekmesine geçmeniz gerekmez. <span class="tus">Detayı gizle</span> ile kapanır.</p>
-   <p><b>Zaten eşleşmiş adaylar.</b> Eşleştirme penceresinde başka bir kayıtla eşleşmiş olan
-   adaylar <span class="tus">⚠ Zaten eşleşmiş</span> etiketiyle işaretlenir ve listenin
-   <b>sonunda</b> yer alır — boştakiler yukarıda kalır. Konum bağlantıları (dolap, bölge, mekân)
-   bu sayıma girmez.</p>
+   <p><b>Zaten eşleşmiş adaylar.</b> Her iki eşleştirme penceresi de aynı çalışır — bir kalemin
+   <span class="tus">Eşleştir</span>'i ve buradaki <span class="tus">🔗 Buraya zimmet bağla</span>:
+   başka bir kayıtla eşleşmiş olan adaylar <span class="tus">⚠ Zaten eşleşmiş</span> etiketiyle
+   işaretlenir, arka planları koyulaşır ve listenin <b>sonunda</b> yer alır — boştakiler yukarıda
+   kalır. Konum bağlantıları (dolap, bölge, mekân) bu sayıma girmez; bir kayıt bir yere bağlıyken
+   de eşleşmemiş sayılır.</p>
    <div class="ipu uy"><span class="tus">Kaldır</span> düğmesi yalnız <b>bağlantıyı</b> koparır;
    ne zimmet kaydını ne de kalemi siler.</div>
    <div class="ipu uy"><b>Çoklu eşleşme.</b> Bir kalemi ikinci bir zimmet kaydıyla (ya da bir zimmet kaydını ikinci bir kalemle) bağlarken program mevcut eşleşmeleri gösterip onay ister. <b>Engellemez</b> — bir zimmet kaydı gerçekten birden çok parçadan oluşuyorsa onaylayıp devam edebilirsiniz.</div>` },
