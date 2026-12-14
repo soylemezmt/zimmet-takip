@@ -4,9 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 :root{--bg:#fff;--fg:#17191c;--mut:#5f6773;--card:#f4f5f7;--card2:#e9ecef;--bd:#d2d7de;--ac:#2563eb;--hl:#dbeafe;
---zim:#15803d;--zimbg:#dcfce7;--yok:#b45309;--yokbg:#fef3c7;--dus:#b91c1c;--dusbg:#fee2e2}
+--zim:#15803d;--zimbg:#dcfce7;--yok:#b45309;--yokbg:#fef3c7;--dus:#b91c1c;--dusbg:#fee2e2;
+--bel:#be123c;--belbg:#ffe4e6;--belzf:#fff5f6;--belsh:#f3dfe3}
 @media(prefers-color-scheme:dark){:root{--bg:#131619;--fg:#e9eaec;--mut:#99a1ad;--card:#1d2126;--card2:#272c33;--bd:#39414b;--ac:#6fa0ff;--hl:#1b3566;
---zim:#86efac;--zimbg:#14532d;--yok:#fcd34d;--yokbg:#4a3209;--dus:#fca5a5;--dusbg:#4c1313}}
+--zim:#86efac;--zimbg:#14532d;--yok:#fcd34d;--yokbg:#4a3209;--dus:#fca5a5;--dusbg:#4c1313;
+--bel:#fda4af;--belbg:#4c1d2b;--belzf:#211a1c;--belsh:#36252a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--bd);padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
@@ -50,6 +52,7 @@ section>h2{font-size:12.5px;margin:0 0 8px;color:var(--mut);font-weight:600;text
 svg{width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:8px;display:block}
 #plan.ked{touch-action:none}
 .z{fill:var(--bg);stroke:var(--fg);stroke-width:1.4;cursor:pointer}
+.z.bel{fill:var(--belzf)}
 .z:hover{fill:var(--hl)}.z.on{fill:var(--hl);stroke:var(--ac);stroke-width:3}.z.hit{stroke:#e11d48;stroke-width:3}
 #plan.ked .z{cursor:move}
 .rz{fill:var(--ac);stroke:#fff;stroke-width:1;cursor:nwse-resize}
@@ -57,6 +60,7 @@ text{fill:var(--fg);font-size:11px;pointer-events:none}.cnt{font-size:9.5px;fill
 .kir{fill:var(--mut)}
 .cl{font-size:9px;fill:var(--mut)}
 .sh{fill:var(--card2);stroke:var(--bd);stroke-width:.8;cursor:pointer}
+.sh.bel{fill:var(--belsh)}
 .sh:hover{fill:var(--hl)}.sh.mt{fill:var(--bg)}
 .sh.on{fill:var(--hl);stroke:var(--ac);stroke-width:2}
 .sh.cabon{stroke:var(--ac);stroke-width:1.3}
@@ -67,6 +71,7 @@ text{fill:var(--fg);font-size:11px;pointer-events:none}.cnt{font-size:9.5px;fill
 .g{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
 ul{list-style:none;margin:0;padding:0}
 li{padding:7px 2px;border-bottom:1px solid var(--bd)}li:last-child{border-bottom:0}
+li.bel{background:var(--belzf)}
 li[data-sec-mark]{background:var(--hl);border-radius:7px}
 li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);transition:box-shadow .3s}
 .hd{display:flex;gap:9px;align-items:flex-start}
@@ -94,6 +99,7 @@ li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);tra
 .thumbs img{width:76px;height:76px;object-fit:cover;border-radius:7px;border:1px solid var(--bd);cursor:zoom-in;background:var(--card2)}
 .tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:999px;margin-left:5px;white-space:nowrap}
 .t-zim{background:var(--zimbg);color:var(--zim)}.t-yok{background:var(--yokbg);color:var(--yok)}
+.t-bel{background:var(--belbg);color:var(--bel)}
 .t-dus{background:var(--dusbg);color:var(--dus)}.t-giz{background:var(--yokbg);color:var(--yok)}.t-f{background:var(--card2);color:var(--mut)}
 .note{background:var(--card2);border-radius:7px;padding:7px 9px;font-size:12.5px;color:var(--mut);margin:6px 0}
 /* liste grupları: başlık bir düğme, satırlar yalnız açıkken çizilir */
@@ -331,6 +337,12 @@ function secShort(k){const o=KIX[k];if(!o)return NM0[k]||k;
  if(b.tip=="alt"){const a=b.alt.find(x=>x.k==k);return a&&a.ad!="Genel"?b.ad+" · "+a.ad:b.ad}
  return b.ad}
 function secCount(k){return (ST.fiz[k]||[]).filter(x=>!x._del).length}
+/* "Henüz işaretlenmemiş" kalem: hiçbir zimmet kaydına bağlı DEĞİL ve ne
+   zimmetlenecek, ne sarf, ne atılacak, ne çıkarılacak diye işaretlenmiş --
+   yani hakkında daha bir karar verilmemiş. Listede ve krokide gül rengiyle
+   gösterilir. Gizlenenler sayılmaz: onlar zaten listeden çıkarılmış sayılır. */
+function belirsizMi(f,zimmetli){return !f._del&&!zimmetli&&!f.et}
+function secBel(k,zs){return (ST.fiz[k]||[]).filter(x=>belirsizMi(x,zs.has(x.id))).length}
 function bolCount(b){return keysOf(b).reduce((t,k)=>t+secCount(k),0)}
 
 // ---- indexes -------------------------------------------------------------
@@ -896,10 +908,10 @@ function fizZimSet(){const s=new Set();
   if(typeof v=="string"&&v.slice(0,2)=="f:")s.add(v.slice(2))});
  return s}
 function bolKirilim(b,zs){
- const o={zim:0,zsiz:0,zle:0,sarf:0,at:0,cik:0,giz:0};
+ const o={zim:0,zsiz:0,zle:0,sarf:0,at:0,cik:0,giz:0,bel:0};
  keysOf(b).forEach(k=>(ST.fiz[k]||[]).forEach(it=>{
   if(it._del){o.giz++;return}
-  if(zs.has(it.id))o.zim++;else o.zsiz++;
+  if(zs.has(it.id))o.zim++;else{o.zsiz++;if(!it.et)o.bel++}
   if(it.et=="sarf")o.sarf++;else if(it.et=="at")o.at++;
   else if(it.et=="zimlenecek")o.zle++;else if(it.et=="ciklacak")o.cik++}));
  return o}
@@ -973,8 +985,9 @@ function planSvg(){
   if(yer&&yer.kisa)PLAN_KISA=true;
   const kt=yer?yer.L.map((t,i)=>{const oy=44+i*(yer.fs+2);
    return `<text class="kir" style="font-size:${yer.fs}px" data-ox="8" data-oy="${oy}" x="${b.x+8}" y="${b.y+oy}">${esc(t)}</text>`}).join(""):"";
-  return `<g><title>${esc(b.ad+" — "+c+" kalem"+(tam.length?": "+tam.join(", "):""))}</title>`+
-   `<rect class="z${on?" on":""}${hit?" hit":""}" data-b="${esc(b.id)}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3"/>`+
+  return `<g><title>${esc(b.ad+" — "+c+" kalem"+(tam.length?": "+tam.join(", "):"")+
+    (kir.bel?" · "+kir.bel+" kalem henüz işaretlenmedi":""))}</title>`+
+   `<rect class="z${on?" on":""}${hit?" hit":""}${kir.bel?" bel":""}" data-b="${esc(b.id)}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3"/>`+
    `<text data-ox="8" data-oy="18" x="${b.x+8}" y="${b.y+18}">${ic}${esc(b.ad)}</text>`+
    `<text class="cnt" data-ox="8" data-oy="32" x="${b.x+8}" y="${b.y+32}">${c} kalem${b.tip=="dolap"?" · "+b.sayi+" dolap":""}${(b.foto||[]).length?" · 📷"+b.foto.length:""}</text>`+
    kt+
@@ -983,7 +996,7 @@ function planSvg(){
 
 // ---- cabinet rack: cabinets laid out in rows, each split into shelves -----
 function rackSvg(b){
- const cols=Math.ceil(b.sayi/b.sira), W=320, pad=4;
+ const cols=Math.ceil(b.sayi/b.sira), W=320, pad=4, zsR=fizZimSet();
  const cw=(W-pad*2)/cols, lab=15, shh=15, ch=lab+b.bolme*shh, H=pad*2+b.sira*(ch+8);
  let s=`<svg viewBox="0 0 ${W} ${H}" id="rack">`;
  for(let i=1;i<=b.sayi;i++){
@@ -993,9 +1006,9 @@ function rackSvg(b){
   s+=`<rect class="cb${dolapSecili?" on":""}" data-cabhd="${i}" x="${x+1}" y="${y+1}" width="${cw-3}" height="${lab-2}"/>`+
      `<text class="cl" x="${x+cw/2}" y="${y+11}" text-anchor="middle">Dolap ${i}${cabFoto(b,i).length?" 📷":""}</text>`;
   for(let j=1;j<=b.bolme;j++){
-   const k=cabKey(b,i,j), n=secCount(k), on=cab==i&&sub==j;
+   const k=cabKey(b,i,j), n=secCount(k), on=cab==i&&sub==j, bl=secBel(k,zsR);
    const yy=y+lab+(j-1)*shh;
-   s+=`<rect class="sh${on?" on":""}${dolapSecili?" cabon":""}${n?"":" mt"}${KEYZIM[k]?" zm":""}" data-cab="${i}" data-sub="${j}" x="${x+1}" y="${yy}" width="${cw-3}" height="${shh-1.5}"/>`+
+   s+=`<rect class="sh${bl?" bel":""}${on?" on":""}${dolapSecili?" cabon":""}${n?"":" mt"}${KEYZIM[k]?" zm":""}" data-cab="${i}" data-sub="${j}" x="${x+1}" y="${yy}" width="${cw-3}" height="${shh-1.5}"/>`+
       `<text class="sl" x="${x+5}" y="${yy+shh-5.5}">${i}.${j}</text>`+
       `<text class="sn" x="${x+cw-6}" y="${yy+shh-5.5}" text-anchor="end">${n||""}</text>`}}
  return s+`</svg>`}
@@ -1121,11 +1134,13 @@ function zdet(z,ls,ph){const c=CIH[z.sicil]||{};
 
 function frow(f){
  const op=open1=="f:"+f.id, ph=fizFoto(f), zs=zimOfFiz(f.id);
- return `<li data-fid="${esc(f.id)}"${flash==f._sec?' data-sec-mark="1"':""}${vurgu&&vurgu.tip=="fiz"&&vurgu.id==f.id?' data-vur="1" class="vur"':""}>
+ const vur1=vurgu&&vurgu.tip=="fiz"&&vurgu.id==f.id, bel=belirsizMi(f,zs.length>0);
+ const sn=(vur1?"vur ":"")+(bel?"bel":"");
+ return `<li data-fid="${esc(f.id)}"${flash==f._sec?' data-sec-mark="1"':""}${vur1?' data-vur="1"':""}${sn.trim()?` class="${sn.trim()}"`:""}>
  <div class="hd"${edit?` draggable="true" data-drag="${esc(f.id)}"`:""}><div class="tgw" data-tg="f:${esc(f.id)}">${thumbCell(ph)}</div>
   <span class="qty" data-tg="f:${esc(f.id)}">${esc(f.q)}</span>
   <div class="nmx" data-tg="f:${esc(f.id)}">${esc(f.n)}
-   ${zs.length?'<span class="tag t-zim">zimmetli</span>':'<span class="tag t-f">zimmetsiz</span>'}${f._del?'<span class="tag t-giz">gizli</span>':""}
+   ${zs.length?'<span class="tag t-zim">zimmetli</span>':`<span class="tag ${bel?"t-bel":"t-f"}">zimmetsiz</span>`}${f._del?'<span class="tag t-giz">gizli</span>':""}
    <div class="s">${esc(secShort(f._sec))}${ph.length>1?" · "+ph.length+" foto":""}</div></div>
   <button class="loc" data-jf="${esc(f.id)}" title="Krokide göster">📍 ›</button>
  </div>${op?fdet(f,ph,zs):""}</li>`}
@@ -1359,8 +1374,8 @@ function renderKroki(){
   return}
  if(bz&&bz.tip=="dolap"&&!kedit){
   s+=`<div class="crumb"><button class="sm" data-back="1">‹ Kroki</button> <b>${esc(bz.ad)}</b> — ${bz.sayi} dolap, ${bz.sira} sıra, dolap başına ${bz.bolme} bölme</div>`+rackSvg(bz)+
-   `<div class="s" style="margin-top:6px">Bir rafa/bölmeye dokunun. Dolu bölmeler koyu, sayılar kalem adedidir.</div>`}
- else{s+=planSvg()+`<div class="s" style="margin-top:6px">${kedit?"Bölgeleri sürükleyin; sağ alt köşeden boyutlandırın.":"Bir bölgeye dokunun. Kırmızı çerçeve arama sonucudur."} Sayının altındaki küçük satır kırılımdır${PLAN_KISA?' (<b>zim</b> zimmetli, <b>zimsiz</b> zimmetsiz, <b>zimlenecek</b> zimmetlenecek, <b>atıl</b> atılacak, <b>çıkar</b> çıkarılacak, <b>giz</b> gizli)':""}; tam dökümü için bölgenin üstüne gelin.</div>`}
+   `<div class="s" style="margin-top:6px">Bir rafa/bölmeye dokunun. Dolu bölmeler koyu, sayılar kalem adedidir. Gül rengi bölmelerde henüz işaretlenmemiş kalem var.</div>`}
+ else{s+=planSvg()+`<div class="s" style="margin-top:6px">${kedit?"Bölgeleri sürükleyin; sağ alt köşeden boyutlandırın.":"Bir bölgeye dokunun. Kırmızı çerçeve arama sonucudur."} Sayının altındaki küçük satır kırılımdır${PLAN_KISA?' (<b>zim</b> zimmetli, <b>zimsiz</b> zimmetsiz, <b>zimlenecek</b> zimmetlenecek, <b>atıl</b> atılacak, <b>çıkar</b> çıkarılacak, <b>giz</b> gizli)':""}; tam dökümü için bölgenin üstüne gelin. Gül rengi bölgelerde zimmetsiz olduğu hâlde zimmetlenecek/sarf/atılacak diye işaretlenmemiş kalem var.</div>`}
  if(kedit)s+=editPanel(m,bz);
  $("kb").innerHTML=s}
 
@@ -4040,7 +4055,9 @@ const YARDIM = [
    değildir — bir kalem hem zimmetli hem <i>sarf</i> işaretli olabilir. Bölge darsa yazı küçülür,
    gerekirse adlar kısalır (<b>zim</b>, <b>zimsiz</b>, <b>zimlenecek</b>, <b>atıl</b>,
    <b>çıkar</b>, <b>giz</b>); tam dökümü görmek için bölgenin üstüne gelin. Bu sayılar soldaki
-   süzme kutucuklarından etkilenmez — kroki her zaman bölgedeki her şeyi sayar.</div>
+   süzme kutucuklarından etkilenmez — kroki her zaman bölgedeki her şeyi sayar.
+   İçinde böyle karar verilmemiş kalem bulunan bölgeler ve dolap bölmeleri de aynı gül
+   rengiyle boyanır; kaç tanesi olduğu bölgenin ipucu balonunda yazar.</div>
    <div class="ipu"><b>Küçük resimler</b> düğmesi küçük resimleri gizler/gösterir;
    <b>Tümünü göster</b> kroki seçimini bırakıp bütün listeyi getirir.</div>
    <p>Hiçbir bölgeye konulmamış kalemler kroki sekmelerindeki <b>Diğer</b> başlığında toplanır.</p>
@@ -4221,6 +4238,11 @@ const YARDIM = [
     <li>Etiketi vermek için <span class="tus">Kayıt düzenle</span> kipinde kalemi açın ve
         <b>Etiket</b> satırındaki düğmeye basın. Aynı düğmeye bir daha basmak etiketi kaldırır.</li>
    </ol>
+   <div class="ipu"><b>Gül rengi satırlar.</b> Bir kalem hiçbir zimmet kaydına bağlı değilse
+   <b>ve</b> hiç etiket almamışsa — yani hakkında daha karar verilmemişse — satırı hafif gül
+   rengine boyanır, <span class="tag t-bel">zimmetsiz</span> rozeti de gül rengi olur. Kalemi
+   bir zimmet kaydıyla eşleştirince ya da ona bir etiket verince satır normale döner. Böylece
+   uzun listede "sırada ne var" bir bakışta görünür. Gizlenmiş kalemler boyanmaz.</div>
    <p>Listenin üstündeki ikinci satırda <b>süzme kutucukları</b> vardır:
    <b>Zimmetli · Zimmetsiz · Sarf · Atılacak · Zimmetlenecek · Çıkarılacak</b>, ayracın ardından
    <b>Gizli</b>. Her kutucuk <b>üç durumludur</b>; üstüne tıkladıkça sırayla değişir:</p>
