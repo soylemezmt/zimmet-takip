@@ -3113,6 +3113,12 @@ async function kilitYaz() {
 }
 async function kilitSil() {
   KIL.bas = 0;
+  // Aynı tarayıcının iki sekmesi aynı dosyayı paylaşır: öteki sekme kilidi
+  // devralmışsa onun isteğini silmeyelim.
+  try {
+    const f = await dosyaOku(DEPOLAR.klasor.kok, kilitDosyam());
+    if (f) { const o = JSON.parse(await f.text()); if (o && o.sekme && o.sekme !== KIL.sekme) return; }
+  } catch (e) { }
   try { await DEPOLAR.klasor.kok.removeEntry(kilitDosyam()); } catch (e) { }
 }
 function kilitYas(k) { return k ? Math.max(0, Date.now() - (+k.t || 0)) : Infinity; }
