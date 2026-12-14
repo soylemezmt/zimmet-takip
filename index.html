@@ -278,7 +278,7 @@ body.tasima #lb li{opacity:.75}
 <script>
 const SEED={"zim": [], "fiz": {}}, FOTO={}, NM0={}, CIH={}, GAL={"cab": {}, "sh": {}}, MEKAN0=[{"id": "m1", "ad": "Mekan 1", "kon": ["Mekan 1"], "w": 320, "h": 240, "bol": [{"id": "b1", "ad": "Alan 1", "tip": "alan", "x": 20, "y": 20, "w": 160, "h": 100, "foto": []}]}];
 const KEY="zimmet-takip-v2";
-const SURUM="da\u011f\u0131t\u0131m 2026-12-14";
+const SURUM="da\u011f\u0131t\u0131m 2026-12-15";
 const $=i=>document.getElementById(i);
 function fold(s){return String(s==null?"":s).replace(/[İIı]/g,"i").replace(/[Şş]/g,"s").replace(/[Ğğ]/g,"g")
  .replace(/[Üü]/g,"u").replace(/[Öö]/g,"o").replace(/[Çç]/g,"c").toLowerCase()}
@@ -342,6 +342,10 @@ function secCount(k){return (ST.fiz[k]||[]).filter(x=>!x._del).length}
    yani hakkında daha bir karar verilmemiş. Listede ve krokide gül rengiyle
    gösterilir. Gizlenenler sayılmaz: onlar zaten listeden çıkarılmış sayılır. */
 function belirsizMi(f,zimmetli){return !f._del&&!zimmetli&&!f.et}
+/* Zimmet kaydında karşılığı: hiç eşleşmemiş (kalem bulunamamış) ya da birden
+   çok yere bağlanmış kayıtlar. İkisi de elden geçmek ister: biri eksik, öteki
+   şüpheli. Tam olarak bir bağlantısı olan kayıt "yerine oturmuş" sayılır. */
+function zimBelirsizMi(z,n){return !z._del&&n!==1}
 function secBel(k,zs){return (ST.fiz[k]||[]).filter(x=>belirsizMi(x,zs.has(x.id))).length}
 function bolCount(b){return keysOf(b).reduce((t,k)=>t+secCount(k),0)}
 
@@ -1082,11 +1086,13 @@ function zrow(z){
  ls.forEach(v=>{const q=linkParca(v);
   if(q[0]=="f"){const r=fizById(q[1]);if(r)fizFoto(Object.assign({id:q[1]},r.it)).forEach(x=>ph.push(x))}
   else linkFoto(v).forEach(x=>ph.push(x))});
- return `<li data-zs="${esc(z.sicil)}"${vurgu&&vurgu.tip=="zim"&&vurgu.id==z.sicil?' data-vur="1" class="vur"':""}>
+ const vur1=vurgu&&vurgu.tip=="zim"&&vurgu.id==z.sicil, bel=zimBelirsizMi(z,ls.length);
+ const sn=(vur1?"vur ":"")+(bel?"bel":"");
+ return `<li data-zs="${esc(z.sicil)}"${vur1?' data-vur="1"':""}${sn.trim()?` class="${sn.trim()}"`:""}>
  <div class="hd"><div class="tgw" data-tg="z:${esc(z.sicil)}">
   ${thumbCell(ph)}</div>
   <div class="nmx" data-tg="z:${esc(z.sicil)}"><b>${esc(ad||z.kat||"—")}</b>
-   <span class="tag t-zim">zimmetli</span>${ls.length?`<span class="tag t-f">${ls.length} eşleşme</span>`:'<span class="tag t-yok">eşleşmedi</span>'}${z.dus?'<span class="tag t-cik">zimmetten düşecek</span>':""}${z._del?'<span class="tag t-giz">gizli</span>':""}
+   <span class="tag t-zim">zimmetli</span>${ls.length?`<span class="tag ${bel?"t-bel":"t-f"}">${ls.length} eşleşme</span>`:'<span class="tag t-bel">eşleşmedi</span>'}${z.dus?'<span class="tag t-cik">zimmetten düşecek</span>':""}${z._del?'<span class="tag t-giz">gizli</span>':""}
    <div class="s"><b>${esc(z.sicil)}</b> · ${esc(z.fiyat)} TL</div>
    <div class="s clamp">${esc(z.cins)}</div></div>
   <button class="loc" data-jz="${esc(z.sicil)}" title="Krokide göster">📍 ${z.konum?esc(z.konum):"konum yok"} ›</button>
@@ -4315,6 +4321,12 @@ const YARDIM = [
    işaretlenir, arka planları koyulaşır ve listenin <b>sonunda</b> yer alır — boştakiler yukarıda
    kalır. Konum bağlantıları (dolap, bölge, mekân) bu sayıma girmez; bir kayıt bir yere bağlıyken
    de eşleşmemiş sayılır.</p>
+   <div class="ipu"><b>Gül rengi satırlar.</b> Zimmet Listesi'nde <b>tam olarak bir</b> kaleme ya da
+   yere bağlanmamış kayıtlar hafif gül rengine boyanır: hiç eşleşmemiş olanlar
+   (<span class="tag t-bel">eşleşmedi</span>) ve birden çok yere bağlanmış olanlar
+   (<span class="tag t-bel">2 eşleşme</span>). İkisi de elden geçmek ister — biri eksik, öteki
+   şüpheli. Tek bağlantısı olan kayıt yerine oturmuş sayılır ve boyanmaz; gizlenmiş kayıtlar da
+   boyanmaz. Fiziksel listedeki gül rengiyle aynı anlamı taşır: "buraya bakmak gerek".</div>
    <div class="ipu uy"><span class="tus">Kaldır</span> düğmesi yalnız <b>bağlantıyı</b> koparır;
    ne zimmet kaydını ne de kalemi siler.</div>
    <div class="ipu uy"><b>Çoklu eşleşme.</b> Bir kalemi ikinci bir zimmet kaydıyla (ya da bir zimmet kaydını ikinci bir kalemle) bağlarken program mevcut eşleşmeleri gösterip onay ister. <b>Engellemez</b> — bir zimmet kaydı gerçekten birden çok parçadan oluşuyorsa onaylayıp devam edebilirsiniz.</div>` },
