@@ -54,6 +54,7 @@ svg{width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);borde
 #plan.ked .z{cursor:move}
 .rz{fill:var(--ac);stroke:#fff;stroke-width:1;cursor:nwse-resize}
 text{fill:var(--fg);font-size:11px;pointer-events:none}.cnt{font-size:9.5px;fill:var(--mut)}
+.kir{fill:var(--mut)}
 .cl{font-size:9px;fill:var(--mut)}
 .sh{fill:var(--card2);stroke:var(--bd);stroke-width:.8;cursor:pointer}
 .sh:hover{fill:var(--hl)}.sh.mt{fill:var(--bg)}
@@ -879,15 +880,104 @@ const SEC_YOKSAYILDI='<div class="note">Kroki seçimi yok sayılıyor — <b>Se�
 const ZIM_KAPSAM_NOT="Zimmet kayıtlarında konum yalnız oda düzeyinde tutulur; bu bölümde "+
  "zimmetli kalem görünmesi için zimmet kalemini buradaki bir eşya ya da dolapla eşleştirin.";
 
+// ---- bölge kırılımı ------------------------------------------------------
+/* Krokide "N kalem"in altına küçük harflerle kırılım yazılır:
+   zimmetli · zimmetsiz · zimmetlenecek · sarf · atılacak, en sonda "+N gizli".
+   Tanımlar sol listenin süzme kutucuklarıyla AYNIDIR (bkz. kalemOzellikleri,
+   t3_ek.js): zimmetli = bir zimmet kaydının "f:" bağlantısı var; sarf/atılacak/
+   zimmetlenecek = kalemin et alanı; gizli = _del.
+   Üstteki "N kalem" gizlenenleri saymaz (secCount), bu yüzden zimmetli+zimmetsiz
+   her zaman N'e eşittir; gizli sayısı toplamın dışında olduğu belli olsun diye
+   "+" ile yazılır. Etiketler zimmetli/zimmetsiz'in ALT KIRILIMI DEĞİLDİR: bir
+   kalem hem zimmetli hem "sarf" işaretli olabilir, bu yüzden liste düzdür.
+   Süzme kutucukları buraya karışmaz -- kroki her zaman tam sayıyı gösterir. */
+function fizZimSet(){const s=new Set();
+ for(const k in ST.link)(ST.link[k]||[]).forEach(v=>{
+  if(typeof v=="string"&&v.slice(0,2)=="f:")s.add(v.slice(2))});
+ return s}
+function bolKirilim(b,zs){
+ const o={zim:0,zsiz:0,zle:0,sarf:0,at:0,cik:0,giz:0};
+ keysOf(b).forEach(k=>(ST.fiz[k]||[]).forEach(it=>{
+  if(it._del){o.giz++;return}
+  if(zs.has(it.id))o.zim++;else o.zsiz++;
+  if(it.et=="sarf")o.sarf++;else if(it.et=="at")o.at++;
+  else if(it.et=="zimlenecek")o.zle++;else if(it.et=="ciklacak")o.cik++}));
+ return o}
+// [tam ad, kısa ad] -- dar bölgelerde kısası kullanılır, altta açıklaması yazılır
+const KIR_AD={zim:["zimmetli","zim"],zsiz:["zimmetsiz","zimsiz"],
+ zle:["zimmetlenecek","zimlenecek"],sarf:["sarf","sarf"],at:["atılacak","atıl"],
+ cik:["çıkarılacak","çıkar"]};
+const KIR_SIRA=["zim","zsiz","zle","sarf","at","cik"];
+function kirParca(o,kisa){
+ const t=[];KIR_SIRA.forEach(k=>{if(o[k])t.push(KIR_AD[k][kisa?1:0]+" "+o[k])});
+ if(o.giz)t.push("+"+o.giz+(kisa?" giz":" gizli"));
+ return t}
+/* SVG metni kendiliğinden sarmaz; genişliği ölçüp satırlara biz bölüyoruz.
+   Harf genişlikleri kullanılan yazı tipinden bir kez ölçülüp saklanır: kaba bir
+   tahmin dar bölgelerde ya taşmaya ya da boş yere kısaltmaya yol açıyordu. */
+let KIR_W=null;
+function kirOlcu(){
+ if(KIR_W)return KIR_W;
+ try{
+  const NS="http://www.w3.org/2000/svg";
+  const sv=document.createElementNS(NS,"svg");
+  sv.setAttribute("style","position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden");
+  const tx=document.createElementNS(NS,"text");tx.setAttribute("style","font-size:100px");
+  sv.appendChild(tx);document.body.appendChild(sv);
+  const w=s=>{tx.textContent=s;return tx.getComputedTextLength()};
+  const m={};
+  for(const c of "abcçdefgğhıijklmnoöprsştuüvyzwxq0123456789+·.…")m[c]=w(c.repeat(10))/1000;
+  m._=w("n".repeat(10))/1000;                        // tabloda olmayan karakter
+  m[" "]=(w(Array(10).fill("n").join(" "))-w("n".repeat(10)))/9/100;
+  sv.remove();
+  if(m.n>0)KIR_W=m}catch(e){}
+ return KIR_W}
+function metinEn(s,fs){const m=kirOlcu();
+ if(!m)return s.length*.6*fs;                        // ölçemedik: kaba tahmin
+ let w=0;for(const c of s)w+=(c in m?m[c]:m._);
+ return w*fs*1.02}
+function kirSatirla(parca,en,fs){
+ const L=[];let c="";
+ parca.forEach(p=>{const d=c?c+" · "+p:p;
+  if(c&&metinEn(d,fs)>en){L.push(c);c=p}else c=d});
+ if(c)L.push(c);return L}
+/* Sığdırma: önce tam adlar, sonra kısa adlar; her ikisinde de yazı tipi küçülür.
+   Hiçbiri sığmazsa son satır "…" ile kesilir -- tam döküm zaten ipucu balonunda. */
+const KIR_KADEME=[[0,8.5],[0,7.6],[1,8.5],[1,7.6],[1,6.8]];
+function kirYerlesim(b,kir){
+ const en=Math.max(20,b.w-12-(kedit?10:0));
+ let son=null;
+ for(const kd of KIR_KADEME){
+  const kisa=kd[0], fs=kd[1], mx=Math.floor((b.h-47)/(fs+2))+1;
+  if(mx<1)continue;
+  const L=kirSatirla(kirParca(kir,kisa),en,fs);
+  son={L:L,fs:fs,kisa:kisa,mx:mx};
+  if(L.length<=mx)return son}
+ if(!son)return null;                       // bölge bu satıra zaten alçak
+ const L=son.L.slice(0,son.mx);
+ let s=L[L.length-1];                       // "…" de yere sığsın
+ while(metinEn(s+" …",son.fs)>en&&s.indexOf(" · ")>=0)s=s.slice(0,s.lastIndexOf(" · "));
+ L[L.length-1]=s+" …";
+ return {L:L,fs:son.fs,kisa:son.kisa}}
+
 // ---- floor plan ----------------------------------------------------------
+let PLAN_KISA=false;      // krokide kısaltma kullanıldı mı (altına açıklama yazılsın)
 function planSvg(){
- const m=mek(), hz=hitZones();
+ const m=mek(), hz=hitZones(), zs=fizZimSet();
+ PLAN_KISA=false;
  const body=(m.bol||[]).map(b=>{
   const c=bolCount(b), on=zon==b.id, hit=hz.has(b.id);
   const ic=b.tip=="dolap"?"▦ ":b.tip=="alt"?"▤ ":"";
-  return `<g><rect class="z${on?" on":""}${hit?" hit":""}" data-b="${esc(b.id)}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3"/>`+
-   `<text x="${b.x+8}" y="${b.y+18}">${ic}${esc(b.ad)}</text>`+
-   `<text class="cnt" x="${b.x+8}" y="${b.y+32}">${c} kalem${b.tip=="dolap"?" · "+b.sayi+" dolap":""}${(b.foto||[]).length?" · 📷"+b.foto.length:""}</text>`+
+  const kir=bolKirilim(b,zs), tam=kirParca(kir,false);
+  const yer=tam.length?kirYerlesim(b,kir):null;
+  if(yer&&yer.kisa)PLAN_KISA=true;
+  const kt=yer?yer.L.map((t,i)=>{const oy=44+i*(yer.fs+2);
+   return `<text class="kir" style="font-size:${yer.fs}px" data-ox="8" data-oy="${oy}" x="${b.x+8}" y="${b.y+oy}">${esc(t)}</text>`}).join(""):"";
+  return `<g><title>${esc(b.ad+" — "+c+" kalem"+(tam.length?": "+tam.join(", "):""))}</title>`+
+   `<rect class="z${on?" on":""}${hit?" hit":""}" data-b="${esc(b.id)}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3"/>`+
+   `<text data-ox="8" data-oy="18" x="${b.x+8}" y="${b.y+18}">${ic}${esc(b.ad)}</text>`+
+   `<text class="cnt" data-ox="8" data-oy="32" x="${b.x+8}" y="${b.y+32}">${c} kalem${b.tip=="dolap"?" · "+b.sayi+" dolap":""}${(b.foto||[]).length?" · 📷"+b.foto.length:""}</text>`+
+   kt+
    (kedit?`<rect class="rz" data-rz="${esc(b.id)}" x="${b.x+b.w-9}" y="${b.y+b.h-9}" width="9" height="9"/>`:"")+`</g>`}).join("");
  return `<svg viewBox="0 0 ${m.w} ${m.h}" id="plan" class="${kedit?"ked":""}">${body}</svg>`}
 
@@ -1270,7 +1360,7 @@ function renderKroki(){
  if(bz&&bz.tip=="dolap"&&!kedit){
   s+=`<div class="crumb"><button class="sm" data-back="1">‹ Kroki</button> <b>${esc(bz.ad)}</b> — ${bz.sayi} dolap, ${bz.sira} sıra, dolap başına ${bz.bolme} bölme</div>`+rackSvg(bz)+
    `<div class="s" style="margin-top:6px">Bir rafa/bölmeye dokunun. Dolu bölmeler koyu, sayılar kalem adedidir.</div>`}
- else{s+=planSvg()+`<div class="s" style="margin-top:6px">${kedit?"Bölgeleri sürükleyin; sağ alt köşeden boyutlandırın.":"Bir bölgeye dokunun. Kırmızı çerçeve arama sonucudur."}</div>`}
+ else{s+=planSvg()+`<div class="s" style="margin-top:6px">${kedit?"Bölgeleri sürükleyin; sağ alt köşeden boyutlandırın.":"Bir bölgeye dokunun. Kırmızı çerçeve arama sonucudur."} Sayının altındaki küçük satır kırılımdır${PLAN_KISA?' (<b>zim</b> zimmetli, <b>zimsiz</b> zimmetsiz, <b>zimlenecek</b> zimmetlenecek, <b>atıl</b> atılacak, <b>çıkar</b> çıkarılacak, <b>giz</b> gizli)':""}; tam dökümü için bölgenin üstüne gelin.</div>`}
  if(kedit)s+=editPanel(m,bz);
  $("kb").innerHTML=s}
 
@@ -1507,8 +1597,8 @@ document.addEventListener("pointermove",e=>{
   drag.b.h=Math.max(24,Math.min(m.h-drag.b.y,sn(drag.bh+dy)))}
  const g=document.querySelector(`[data-b="${CSS.escape(drag.b.id)}"]`);
  if(g){g.setAttribute("x",drag.b.x);g.setAttribute("y",drag.b.y);g.setAttribute("width",drag.b.w);g.setAttribute("height",drag.b.h);
-  const t=g.parentNode.querySelectorAll("text");if(t[0]){t[0].setAttribute("x",drag.b.x+8);t[0].setAttribute("y",drag.b.y+18)}
-  if(t[1]){t[1].setAttribute("x",drag.b.x+8);t[1].setAttribute("y",drag.b.y+32)}
+  g.parentNode.querySelectorAll("text").forEach(t=>{      // ad, sayı ve kırılım satırları
+   t.setAttribute("x",drag.b.x+(+t.dataset.ox||0));t.setAttribute("y",drag.b.y+(+t.dataset.oy||0))});
   const h=g.parentNode.querySelector("[data-rz]");if(h){h.setAttribute("x",drag.b.x+drag.b.w-9);h.setAttribute("y",drag.b.y+drag.b.h-9)}}
  e.preventDefault()},true);
 document.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(d.moved){save();render()}else render()},true);
@@ -3942,6 +4032,15 @@ const YARDIM = [
     <li><b>Sağ bölüm</b> — kroki. Önce mekânlar (ör. <i>Odam</i>), içinde bölgeler, dolap bölgelerinde
         dolaplar ve bölmeler.</li>
    </ol>
+   <div class="ipu"><b>Krokideki sayılar.</b> Her bölgede önce o bölgedeki toplam kalem sayısı,
+   hemen altında küçük harflerle kırılımı yazar: <i>zimmetli</i>, <i>zimmetsiz</i>,
+   <i>zimmetlenecek</i>, <i>sarf</i>, <i>atılacak</i>, <i>çıkarılacak</i> — sıfır olanlar yazılmaz.
+   Gizlenmiş kalemler toplama girmez, bu yüzden en sona <i>+2 gizli</i> gibi ayrıca eklenir:
+   <b>zimmetli + zimmetsiz</b> her zaman üstteki toplamı verir. Etiketler bunun alt kırılımı
+   değildir — bir kalem hem zimmetli hem <i>sarf</i> işaretli olabilir. Bölge darsa yazı küçülür,
+   gerekirse adlar kısalır (<b>zim</b>, <b>zimsiz</b>, <b>zimlenecek</b>, <b>atıl</b>,
+   <b>çıkar</b>, <b>giz</b>); tam dökümü görmek için bölgenin üstüne gelin. Bu sayılar soldaki
+   süzme kutucuklarından etkilenmez — kroki her zaman bölgedeki her şeyi sayar.</div>
    <div class="ipu"><b>Küçük resimler</b> düğmesi küçük resimleri gizler/gösterir;
    <b>Tümünü göster</b> kroki seçimini bırakıp bütün listeyi getirir.</div>
    <p>Hiçbir bölgeye konulmamış kalemler kroki sekmelerindeki <b>Diğer</b> başlığında toplanır.</p>
