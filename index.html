@@ -3070,8 +3070,10 @@ async function kilitHepsiniOku() {
         const k = JSON.parse(await (await h.getFile()).text());
         if (!k || !k.sekme) continue;
         k.dosya = ad;
-        // Eski sürümde bas/dev yok. Uzun süredir oradaymış gibi sayalım ki yeni
-        // sürüm ona yol versin; iki kişi aynı anda yazmaktansa biri beklesin.
+        // Eski sürümde bas/dev yok. Böyle bir istek TAZEYSE her zaman öne geçer:
+        // o sekme yeni kilit dosyalarını göremediği için kendi başına yazmayı
+        // sürdürür; iki kişinin aynı anda yazmaması ancak bizim beklememizle olur.
+        k.eski = k.bas ? 0 : 1;
         if (!k.bas) k.bas = (+k.t || 0) - KILIT_OMUR;
         k.dev = +k.dev || 0;
         o.push(k);
@@ -3092,7 +3094,8 @@ function kilitSec(hepsi) {
   if (!hepsi || !hepsi.length) return null;
   const taze = hepsi.filter(k => !kilitBayat(k));
   if (taze.length) return taze.slice().sort((a, b) =>
-    (b.dev - a.dev) || (a.bas - b.bas) || (a.sekme < b.sekme ? -1 : 1))[0];
+    (b.eski - a.eski) || (b.dev - a.dev) || (a.bas - b.bas) ||
+    (a.sekme < b.sekme ? -1 : 1))[0];
   return hepsi.slice().sort((a, b) => (+b.t || 0) - (+a.t || 0))[0];
 }
 async function kilitOku() {
@@ -3193,6 +3196,14 @@ async function kilitBakim() {
 /* Kullanıcı "Devral" dedi */
 async function kilitDevral() {
   const k = await kilitOku();
+  if (k && !kilitBayat(k) && k.eski && k.sekme !== KIL.sekme) {
+    alert("Bu klasörü eski sürümde kalmış bir sekme düzenliyor" +
+      ((k.ad || "").trim() ? " (" + (k.ad || "").trim() + ")" : "") + "." + NL + NL +
+      "O sekme yeni kilit dosyalarını göremez; devralsanız da yazmayı sürdürür ve " +
+      "ikiniz birbirinizin işini silersiniz." + NL + NL +
+      "Karşı taraf sayfasını Ctrl+F5 ile yenilesin, sonra devralabilirsiniz.");
+    return false;
+  }
   if (k && !kilitBayat(k) && k.sekme !== KIL.sekme) {
     const kim = (k.ad || "").trim() || "başka biri";
     if (!confirm(kim + " az önce (" + Math.round(kilitYas(k) / 1000) + " sn) etkindi." + NL + NL +
