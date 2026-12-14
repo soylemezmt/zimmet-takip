@@ -5,10 +5,10 @@
 <style>
 :root{--bg:#fff;--fg:#17191c;--mut:#5f6773;--card:#f4f5f7;--card2:#e9ecef;--bd:#d2d7de;--ac:#2563eb;--hl:#dbeafe;
 --zim:#15803d;--zimbg:#dcfce7;--yok:#b45309;--yokbg:#fef3c7;--dus:#b91c1c;--dusbg:#fee2e2;
---bel:#be123c;--belbg:#ffe4e6;--belzf:#fff5f6;--belsh:#f3dfe3;--belrow:rgba(190,18,60,.07)}
+--bel:#be123c;--belbg:#ffe4e6;--belzf:#fff5f6;--belsh:#f3dfe3;--belrow:rgba(190,18,60,.07);--dusrow:rgba(180,83,9,.11)}
 @media(prefers-color-scheme:dark){:root{--bg:#131619;--fg:#e9eaec;--mut:#99a1ad;--card:#1d2126;--card2:#272c33;--bd:#39414b;--ac:#6fa0ff;--hl:#1b3566;
 --zim:#86efac;--zimbg:#14532d;--yok:#fcd34d;--yokbg:#4a3209;--dus:#fca5a5;--dusbg:#4c1313;
---bel:#fda4af;--belbg:#4c1d2b;--belzf:#211a1c;--belsh:#36252a;--belrow:rgba(253,164,175,.09)}}
+--bel:#fda4af;--belbg:#4c1d2b;--belzf:#211a1c;--belsh:#36252a;--belrow:rgba(253,164,175,.09);--dusrow:rgba(252,211,77,.10)}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--bd);padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
@@ -72,6 +72,7 @@ text{fill:var(--fg);font-size:11px;pointer-events:none}.cnt{font-size:9.5px;fill
 ul{list-style:none;margin:0;padding:0}
 li{padding:7px 2px;border-bottom:1px solid var(--bd)}li:last-child{border-bottom:0}
 li.bel{background:var(--belrow)}
+li.dus{background:var(--dusrow)}
 li[data-sec-mark]{background:var(--hl);border-radius:7px}
 li.vur{background:var(--hl);border-radius:8px;box-shadow:0 0 0 2px var(--ac);transition:box-shadow .3s}
 .hd{display:flex;gap:9px;align-items:flex-start}
@@ -346,6 +347,12 @@ function belirsizMi(f,zimmetli){return !f._del&&!zimmetli&&!f.et}
    çok yere bağlanmış kayıtlar. İkisi de elden geçmek ister: biri eksik, öteki
    şüpheli. Tam olarak bir bağlantısı olan kayıt "yerine oturmuş" sayılır. */
 function zimBelirsizMi(z,n){return !z._del&&n!==1}
+/* Eşleşmesi olmayan ama "zimmetten düşecek" diye işaretlenmiş kayıt ayrı durur:
+   onda eşleşme ARANMIYOR zaten, kalem elden çıkacak. Bu yüzden gül rengi (="bak
+   buraya") değil kehribar (="biliniyor, beklemede") alır. Birden çok eşleşmesi
+   olan bir kayıt düşecek olsa bile gül renginde kalır: orada ayıklanacak bir
+   karışıklık var demektir. */
+function zimDusBosMu(z,n){return !z._del&&n===0&&!!z.dus}
 function secBel(k,zs){return (ST.fiz[k]||[]).filter(x=>belirsizMi(x,zs.has(x.id))).length}
 function bolCount(b){return keysOf(b).reduce((t,k)=>t+secCount(k),0)}
 
@@ -1086,13 +1093,14 @@ function zrow(z){
  ls.forEach(v=>{const q=linkParca(v);
   if(q[0]=="f"){const r=fizById(q[1]);if(r)fizFoto(Object.assign({id:q[1]},r.it)).forEach(x=>ph.push(x))}
   else linkFoto(v).forEach(x=>ph.push(x))});
- const vur1=vurgu&&vurgu.tip=="zim"&&vurgu.id==z.sicil, bel=zimBelirsizMi(z,ls.length);
- const sn=(vur1?"vur ":"")+(bel?"bel":"");
+ const vur1=vurgu&&vurgu.tip=="zim"&&vurgu.id==z.sicil;
+ const dusBos=zimDusBosMu(z,ls.length), bel=!dusBos&&zimBelirsizMi(z,ls.length);
+ const sn=(vur1?"vur ":"")+(dusBos?"dus":(bel?"bel":""));
  return `<li data-zs="${esc(z.sicil)}"${vur1?' data-vur="1"':""}${sn.trim()?` class="${sn.trim()}"`:""}>
  <div class="hd"><div class="tgw" data-tg="z:${esc(z.sicil)}">
   ${thumbCell(ph)}</div>
   <div class="nmx" data-tg="z:${esc(z.sicil)}"><b>${esc(ad||z.kat||"—")}</b>
-   <span class="tag t-zim">zimmetli</span>${ls.length?`<span class="tag ${bel?"t-bel":"t-f"}">${ls.length} eşleşme</span>`:'<span class="tag t-bel">eşleşmedi</span>'}${z.dus?'<span class="tag t-cik">zimmetten düşecek</span>':""}${z._del?'<span class="tag t-giz">gizli</span>':""}
+   <span class="tag t-zim">zimmetli</span>${ls.length?`<span class="tag ${bel?"t-bel":"t-f"}">${ls.length} eşleşme</span>`:`<span class="tag ${dusBos?"t-yok":"t-bel"}">eşleşmedi</span>`}${z.dus?'<span class="tag t-cik">zimmetten düşecek</span>':""}${z._del?'<span class="tag t-giz">gizli</span>':""}
    <div class="s"><b>${esc(z.sicil)}</b> · ${esc(z.fiyat)} TL</div>
    <div class="s clamp">${esc(z.cins)}</div></div>
   <button class="loc" data-jz="${esc(z.sicil)}" title="Krokide göster">📍 ${z.konum?esc(z.konum):"konum yok"} ›</button>
@@ -4327,6 +4335,11 @@ const YARDIM = [
    (<span class="tag t-bel">2 eşleşme</span>). İkisi de elden geçmek ister — biri eksik, öteki
    şüpheli. Tek bağlantısı olan kayıt yerine oturmuş sayılır ve boyanmaz; gizlenmiş kayıtlar da
    boyanmaz. Fiziksel listedeki gül rengiyle aynı anlamı taşır: "buraya bakmak gerek".</div>
+   <div class="ipu"><b>Kehribar satırlar.</b> Eşleşmesi olmayan bir kayıt
+   <span class="tus">Zimmetten düşecek</span> diye işaretlenmişse gül değil <b>kehribar</b>
+   (açık sarı) renk alır: orada aranacak bir kalem yok, eşya zaten elden çıkacak. Böylece
+   "bulunamadı" ile "bulunmasına gerek yok" birbirine karışmaz. Birden çok eşleşmesi olan bir
+   kayıt düşecek olsa da gül renginde kalır — orada ayıklanacak bir karışıklık vardır.</div>
    <div class="ipu uy"><span class="tus">Kaldır</span> düğmesi yalnız <b>bağlantıyı</b> koparır;
    ne zimmet kaydını ne de kalemi siler.</div>
    <div class="ipu uy"><b>Çoklu eşleşme.</b> Bir kalemi ikinci bir zimmet kaydıyla (ya da bir zimmet kaydını ikinci bir kalemle) bağlarken program mevcut eşleşmeleri gösterip onay ister. <b>Engellemez</b> — bir zimmet kaydı gerçekten birden çok parçadan oluşuyorsa onaylayıp devam edebilirsiniz.</div>` },
