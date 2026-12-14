@@ -2999,22 +2999,34 @@ document.addEventListener("click", e => {
 }, true);
 
 /* ===========================================================
-   Ortak klasörde çalışma kilidi  (kilit.json)
+   Ortak klasörde çalışma kilidi  (kilit-<cihaz>.json)
    Amaç: Google Drive / OneDrive gibi paylaşılan bir klasörde
    iki kişinin aynı anda yazıp birbirinin işini silmesini önlemek.
    Yalnız KLASÖR kipinde çalışır; tarayıcı kipinde kilit yoktur.
    =========================================================== */
 
-const KILIT_AD = "kilit.json";
+const KILIT_ON = "kilit-";     // her cihaz kendi dosyasını yazar: kilit-<cihaz>.json
 const KILIT_TAZELE = 25000;    // kilidi kaç ms'de bir tazeleyelim
 const KILIT_OMUR = 150000;     // bu süredir tazelenmemiş kilit "bayat" sayılır
                                // (bulut eşitleme gecikmesi için bilerek geniş)
 const KILIT_BAK = 40000;       // görüntüleme kipindeyken kaç ms'de bir bakalım
 
+/* Neden tek dosya değil de cihaz başına bir dosya?
+   Google Drive / OneDrive, iki cihaz aynı anda TEK dosyaya yazınca onu kopyalayıp
+   "kilit (1).json" yapar. Program yalnız "kilit.json"a bakarsa herkes kendi
+   kopyasını okur, hepsi kendini kilidin sahibi sanır ve kilit sessizce çöker —
+   iki kişi aynı anda yazmaya başlar. Her cihaz yalnız kendi dosyasına yazarsa
+   çakışacak dosya kalmaz. Sahibi, bayatlamamış istekler arasından HERKES AYNI
+   kuralla seçer: önce devralma sırası (dev), eşitse ilk isteyen (bas). Böylece
+   bulut eşitlemesi tamamlandığında iki taraf da aynı sonuca varır. */
+
 let KIL = {
   sekme: "t" + Math.random().toString(36).slice(2, 9),
   cihaz: "", ad: "",
   bende: false, sahip: null, bakimTid: 0, sonBakis: 0,
+  bas: 0,           // bu sekme kilidi ilk ne zaman istedi (tazelemede değişmez)
+  dev: 0,           // kaçıncı devralma — en büyüğü kazanır
+  hepsi: [],        // son okumada görülen bütün istekler
   biraktim: false   // kullanıcı "Düzenlemeyi bırak" dedi: kendiliğinden geri alma
 };
 
@@ -3044,21 +3056,64 @@ function kilitVar() { return DEPO && DEPO.ad === "klasor" && DEPOLAR.klasor.kok;
 /* başkası düzenliyorsa biz salt okuruz */
 function salt() { return kilitVar() && !KIL.bende; }
 
-async function kilitOku() {
+function kilitDosyam() { return KILIT_ON + kilitCihaz() + ".json"; }
+/* "kilit.json" (eski sürüm), "kilit-abc.json", Drive'ın ürettiği "kilit (1).json":
+   hepsi bir istek dosyasıdır, hepsi okunur. */
+function kilitDosyaMi(ad) { return /^kilit.*\.json$/i.test(ad); }
+
+async function kilitHepsiniOku() {
+  const o = [];
   try {
-    const f = await dosyaOku(DEPOLAR.klasor.kok, KILIT_AD);
-    if (!f) return null;
-    const o = JSON.parse(await f.text());
-    return (o && o.sekme) ? o : null;
-  } catch (e) { return null; }
+    for await (const [ad, h] of DEPOLAR.klasor.kok.entries()) {
+      if (!kilitDosyaMi(ad) || (h.kind && h.kind !== "file")) continue;
+      try {
+        const k = JSON.parse(await (await h.getFile()).text());
+        if (!k || !k.sekme) continue;
+        k.dosya = ad;
+        // Eski sürümde bas/dev yok. Uzun süredir oradaymış gibi sayalım ki yeni
+        // sürüm ona yol versin; iki kişi aynı anda yazmaktansa biri beklesin.
+        if (!k.bas) k.bas = (+k.t || 0) - KILIT_OMUR;
+        k.dev = +k.dev || 0;
+        o.push(k);
+      } catch (e) { }
+    }
+  } catch (e) { return []; }
+  // aynı sekmenin birden çok kopyası (bulut çakışması) varsa en tazesi kalsın
+  const m = new Map();
+  for (const k of o) {
+    const v = m.get(k.sekme);
+    if (!v || (+k.t || 0) > (+v.t || 0)) m.set(k.sekme, k);
+  }
+  return [...m.values()];
+}
+/* Taze istek varsa sahibi odur; hiç taze istek yoksa en son görülen bayat istek
+   döner — şerit "kilit bayat" diyebilsin, ama kimse kendiliğinden devralmasın. */
+function kilitSec(hepsi) {
+  if (!hepsi || !hepsi.length) return null;
+  const taze = hepsi.filter(k => !kilitBayat(k));
+  if (taze.length) return taze.slice().sort((a, b) =>
+    (b.dev - a.dev) || (a.bas - b.bas) || (a.sekme < b.sekme ? -1 : 1))[0];
+  return hepsi.slice().sort((a, b) => (+b.t || 0) - (+a.t || 0))[0];
+}
+async function kilitOku() {
+  KIL.hepsi = await kilitHepsiniOku();
+  return kilitSec(KIL.hepsi);
+}
+function kilitBaskalari() {
+  return (KIL.hepsi || []).filter(k => k.sekme !== KIL.sekme && !kilitBayat(k));
 }
 async function kilitYaz() {
-  const o = { sekme: KIL.sekme, cihaz: kilitCihaz(), ad: kilitAd(), t: Date.now(), g: new Date().toLocaleString("tr-TR") };
-  try { await dosyaYaz(DEPOLAR.klasor.kok, KILIT_AD, JSON.stringify(o)); return true; }
+  if (!KIL.bas) KIL.bas = Date.now();
+  const o = {
+    sekme: KIL.sekme, cihaz: kilitCihaz(), ad: kilitAd(),
+    bas: KIL.bas, dev: KIL.dev, t: Date.now(), g: new Date().toLocaleString("tr-TR")
+  };
+  try { await dosyaYaz(DEPOLAR.klasor.kok, kilitDosyam(), JSON.stringify(o)); return true; }
   catch (e) { return false; }
 }
 async function kilitSil() {
-  try { await DEPOLAR.klasor.kok.removeEntry(KILIT_AD); } catch (e) { }
+  KIL.bas = 0;
+  try { await DEPOLAR.klasor.kok.removeEntry(kilitDosyam()); } catch (e) { }
 }
 function kilitYas(k) { return k ? Math.max(0, Date.now() - (+k.t || 0)) : Infinity; }
 function kilitBayat(k) { return kilitYas(k) > KILIT_OMUR; }
@@ -3106,12 +3161,16 @@ async function kilitBakim() {
   const k = await kilitOku();
   KIL.sonBakis = Date.now();
   if (KIL.bende) {
-    // kilidi başkası devralmışsa düzenlemeyi bırakalım
+    // kilidi başkası devraldıysa ya da bizden önce isteyen ortaya çıktıysa bırakalım
     if (k && k.sekme !== KIL.sekme) {
+      const once = k.dev === KIL.dev && k.bas < KIL.bas;   // devralan değil, bizden önce başlamış
       KIL.bende = false; KIL.sahip = k; edit = false; kedit = false;
+      await kilitSil();                 // isteğimizi geri çekelim, ortalık karışmasın
       $("edb").className = "sm"; $("kdb").className = "sm";
       render();
-      alert("Düzenlemeyi " + ((k.ad || "").trim() || "başka biri") + " devraldı." +
+      alert((once
+        ? "Klasörü " + ((k.ad || "").trim() || "başka biri") + " zaten düzenliyormuş."
+        : "Düzenlemeyi " + ((k.ad || "").trim() || "başka biri") + " devraldı.") +
         NL + "Görüntüleme kipine geçtiniz; kaydedilmemiş son değişiklikleriniz yazılmayabilir.");
     } else { await kilitYaz(); }
   } else if (!k && !KIL.biraktim) {
@@ -3137,6 +3196,9 @@ async function kilitDevral() {
   if (!kilitAd()) kilitAdSor();
   await klasordenTazele();            // devralırken klasördeki en güncel veriyi al
   KIL.biraktim = false;
+  // devralan, o an açık olan bütün isteklerin bir sıra önüne geçsin
+  KIL.dev = 1 + kilitBaskalari().reduce((m, x) => Math.max(m, x.dev), 0);
+  KIL.bas = Date.now();
   KIL.bende = await kilitYaz();
   KIL.sahip = null;
   kilitBakimKur(); seritYaz(); render();
@@ -3148,6 +3210,7 @@ async function kilitBirak() {
   edit = false; kedit = false;
   $("edb").className = "sm"; $("kdb").className = "sm";
   await kilitSil();
+  KIL.dev = 0;
   KIL.bende = false; KIL.sahip = null; KIL.biraktim = true;
   kilitBakimKur(); seritYaz(); render();
 }
@@ -3194,7 +3257,9 @@ seritYaz = function () {
   const b = $("bn");
   let s = "";
   if (KIL.bende) {
+    const baska = kilitBaskalari().length;
     s = ` · <b class="kl-bende">🔓 Düzenleme sizde</b>${kilitAd() ? " (" + esc(kilitAd()) + ")" : ""}` +
+      (baska ? ` <b class="kl-salt" title="Bulut eşitlemesi tamamlanınca biri görüntüleme kipine geçecek.">⚠ ${baska} cihaz daha istedi</b>` : "") +
       ` <button class="sm" id="klad" title="Adınızı değiştirin">✎</button>` +
       ` <button class="sm" id="klbirak">Düzenlemeyi bırak</button>`;
   } else {
@@ -3220,7 +3285,7 @@ seritYaz = function () {
 
 /* --- sekme kapanırken kilidi bırak --- */
 addEventListener("pagehide", () => {
-  if (kilitVar() && KIL.bende) { try { DEPOLAR.klasor.kok.removeEntry(KILIT_AD); } catch (e) { } }
+  if (kilitVar() && KIL.bende) { try { DEPOLAR.klasor.kok.removeEntry(kilitDosyam()); } catch (e) { } }
 });
 addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && kilitVar() && !KIL.bende) {
@@ -3768,7 +3833,7 @@ function gorselOrtak() {
   let s = "";
   s += svgKutu(222, 16, 156, 60, "", true);
   s += svgNot(300, 36, "☁ ORTAK KLASÖR", true);
-  s += svgNot(300, 56, "veri.json · foto/ · kilit.json", true);
+  s += svgNot(300, 56, "veri.json · foto/ · kilit-<cihaz>.json", true);
   const kisi = [[22, "Siz", true], [222, "Asistan 1", false], [422, "Asistan 2", false]];
   kisi.forEach(k => {
     s += svgKutu(k[0], 120, 156, 54, "", k[2]);
@@ -4228,7 +4293,17 @@ const YARDIM = [
    ile değiştirebilirsiniz.</div>
    <div class="ipu uy"><b>Bulut gecikmesine dikkat.</b> Drive değişiklikleri anında taşımaz.
    Sıradaki kişi, öncekinin eşitlemesi bitmeden (bulut simgesi yeşillenmeden) başlamasın.
-   Kilit bu yüzden iki buçuk dakika boyunca geçerli sayılır.</div>` },
+   Kilit bu yüzden iki buçuk dakika boyunca geçerli sayılır.</div>
+   <div class="ipu"><b>Kilit nasıl tutulur?</b> Her cihaz klasöre yalnız kendi
+   <code>kilit-&lt;cihaz&gt;.json</code> dosyasını yazar; kimse kimsenin dosyasına dokunmaz.
+   Düzenleme, o an açık isteklerden <b>ilk başlayanındır</b>; <span class="tus">Düzenlemeyi
+   devral</span> diyen öne geçer. Herkes aynı kuralla seçtiği için bulut eşitlemesi bitince
+   iki taraf da aynı kişiyi sahibi sayar ve öteki kendiliğinden görüntüleme kipine geçer.</div>
+   <div class="ipu uy"><b>Eski sürümde bir aksaklık vardı.</b> Kilit tek bir
+   <code>kilit.json</code> dosyasıydı; iki cihaz aynı anda yazınca Drive dosyayı kopyalayıp
+   <code>kilit (1).json</code> yapıyor, herkes kendi kopyasını okuyup kendini sahibi sanıyordu.
+   Klasörünüzde böyle <code>kilit (1).json</code> gibi artıklar kaldıysa zararı yoktur,
+   silebilirsiniz. Herkesin sayfayı bir kez yenilemesi (Ctrl+F5) yeter.</div>` },
 
   {
     id: "gunluk", baslik: "Kim ne yapmış — kullanım günlüğü",
